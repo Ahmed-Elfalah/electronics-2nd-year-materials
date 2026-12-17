@@ -158,7 +158,7 @@ No 010 migration file exists in the current tree. Do not infer or invent one. Gi
 
 ## 9. What is not yet verified
 
-See PROJECT_STATUS.md. The repository audit did not query live Pages, Supabase migration history/RLS, OAuth settings, Drive permissions, Edge Function deployments, Vault secrets, or cron jobs. The latest main commit is from 2026-11-28; GitHub may have changed since the audit. PR #5 was open and not mergeable at inspection time.
+See PROJECT_STATUS.md. The repository audit did not query live Pages, Supabase migration history/RLS, OAuth settings, Drive permissions, Edge Function deployments, Vault secrets, or cron jobs. The latest main commit is from 2026-11-28; GitHub may have changed since the audit. PR #5 was open and not mergeable at inspection time. The Project Brain documentation itself is proposed in PR #11 and is not in main until that PR is merged.
 
 ## 10. Continuation sequence
 
