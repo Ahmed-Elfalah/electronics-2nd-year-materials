@@ -26,8 +26,9 @@ The main branch contains a substantial static student portal, multi-term catalog
 Latest successful workflow found:
 - Workflow: Portal Security and Regression Tests.
 - Run ID: 50177192847.
-- PR #11 head commit: d608705 (Project Brain documentation branch).
-- Job: node-tests; conclusion: success.
+- PR #11 initial documentation commit: d608705; current PR head after status/changelog follow-up edits: 29d4944.
+- Job: node-tests; conclusion: success on the initial documentation commit.
+- No separate Actions run was found for the final documentation-only follow-up commit (29d4944).
 - The immediately preceding application-code baseline also passed on PR #10 head commit 51ff3e0 in run 46178885921.
 
 Explicit test totals in that run:
