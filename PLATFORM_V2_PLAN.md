@@ -3,7 +3,7 @@
 **Date:** 2026-12-18 (Cairo)  
 **Status:** Product direction approved; engineering design proposed; no implementation or production changes authorized by this plan.  
 **Baseline:** main 0f1c854 (Project Brain merged); application baseline b6f1c1e (PR #10).  
-**Immediate next task:** V2-R01, read-only current-state and parity review.
+**Current task:** V2-R01, partial. See [V2_R01_REVIEW.md](V2_R01_REVIEW.md) for evidence. The recursive Drive inventory and static folder comparison are complete; exact Supabase project access and browser verification are blocked. R02 is not approved.
 
 ## Goal
 
@@ -67,7 +67,7 @@ Privacy gate: update the existing privacy notice before deployment; explain indi
 5. Smoke-test existing auth, material publish/view routes and current activity logs using approved test accounts; avoid production data mutations.
 6. Assess backend file access, quotas, delivery/range support and ZIP constraints; prepare technical alternatives and risks for R02.
 
-No coding, deployment, database writes, Drive writes or permission changes are part of R01. Record evidence and blockers in PROJECT_STATUS.md and the next review report.
+No coding, deployment, database writes, Drive writes or permission changes are part of R01. The review found 58 Drive folders (51 registered, seven unregistered), 126 file entries including 96 PDFs, and approximately 347 MB of reported sizes. The target Supabase project denied migration-history access; do not substitute a different project. Record evidence and blockers in PROJECT_STATUS.md and the next review report.
 
 ## Final owner acceptance scenario
 
