@@ -158,7 +158,11 @@ No 010 migration file exists in the current tree. Do not infer or invent one. Gi
 
 ## 9. What is not yet verified
 
-See PROJECT_STATUS.md. The repository audit did not query live Pages, Supabase migration history/RLS, OAuth settings, Drive permissions, Edge Function deployments, Vault secrets, or cron jobs. The latest main commit is from 2026-11-28; GitHub may have changed since the audit. PR #5 was open and not mergeable at inspection time. The Project Brain documentation itself is proposed in PR #11 and is not in main until that PR is merged.
+See PROJECT_STATUS.md. The repository audit did not query live Pages, Supabase migration history/RLS, OAuth settings, Drive permissions, Edge Function deployments, Vault secrets, or cron jobs. The last audited application-code commit is b6f1c1e from 2026-11-28; GitHub may have changed since the audit. PR #5 was open and not mergeable at inspection time. The Project Brain documentation was merged via PR #11 at 0f1c854; final-head CI run 50177426084 passed.
+
+## Platform V2 — future direction
+
+The owner approved the product goal of self-service academic/material administration, recursive Drive synchronization, in-platform PDF viewing and folder/selection downloads, and detailed privacy-aware student activity timelines. See [PLATFORM_V2_PLAN.md](PLATFORM_V2_PLAN.md). This is planning, not current capability; the existing catalog and security constraints remain in effect until an approved migration.
 
 ## 10. Continuation sequence
 
