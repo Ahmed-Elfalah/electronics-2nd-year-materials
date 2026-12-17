@@ -2,6 +2,14 @@
 
 GitHub commits and PR diffs remain the detailed source of truth.
 
+## 2026-12-18 — V2-R01 partial review
+
+- Recursively inventoried 58 folders in the published term Drive root; 126 non-folder entries, 96 PDFs and ~347 MB of reported sizes.
+- Matched all 51 unique static registry folder IDs; found seven additional folders in Java (19 direct file entries, 12 PDF).
+- Confirmed public reader permission on root and sampled PDF, and identified a possible duplicate Playbook with different IDs.
+- Exact configured Supabase project denied read access; public Pages/admin web-reader attempts failed. Full live parity and authenticated smoke tests remain blocked.
+- Added V2_R01_REVIEW.md; no code, data, permissions or live settings changed. R01 remains partial.
+
 ## 2026-12-18 — Platform V2 planning
 
 - Owner approved self-service academic/material management, Drive as storage, in-platform PDF viewing and downloads, and expanded student activity timelines.
