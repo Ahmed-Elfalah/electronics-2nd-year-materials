@@ -16,6 +16,7 @@ The main branch contains a substantial static student portal, multi-term catalog
 - Main commit: 2026-11-28 19:00:59 UTC — “Organize course materials and polish PDF preview (#10)”.
 - PRs #1–#4 and #6–#10 are merged.
 - PR #5 remains open: “Show account email and event details in admin analytics”.
+- PR #11 is the Project Brain documentation PR on docs/project-brain-2026-12-18 (14 documentation/readme files); it is open and was reported mergeable=true. Main does not contain these docs until PR #11 is merged.
 - PR #5 branch: admin-account-activity-details. GitHub reported mergeable=false; the reason was not established. No Actions run or combined status was found for its head. Do not assume its changes are in main.
 - PR #5 touches js/admin/app.js, js/admin/supabase-adapter.js, and js/tracker.js. It adds event-property chips to user/session timelines, user email in the activity table, a clearer session-ended label, and a tracker classification refinement.
 - 18 branches were visible at inspection time, including historical feature/fix branches. No cleanup was performed.
@@ -24,9 +25,10 @@ The main branch contains a substantial static student portal, multi-term catalog
 
 Latest successful workflow found:
 - Workflow: Portal Security and Regression Tests.
-- Run ID: 46178885921.
-- PR #10 head commit: 51ff3e0.
+- Run ID: 50177192847.
+- PR #11 head commit: d608705 (Project Brain documentation branch).
 - Job: node-tests; conclusion: success.
+- The immediately preceding application-code baseline also passed on PR #10 head commit 51ff3e0 in run 46178885921.
 
 Explicit test totals in that run:
 - Core suite 37/37.
@@ -92,5 +94,6 @@ Verify the actual Supabase target and applied migration history, RLS, Edge Funct
 | Date | Scope | Result |
 |---|---|---|
 | 2026-12-18 | Repository tree, catalog, source, migrations, tests, PRs, branches, latest CI | Reviewed; live Pages/Supabase/Drive not verified |
+| 2026-12-18 | Project Brain PR #11 | 14 documentation/readme files; CI run 50177192847 succeeded; PR remains unmerged |
 | 2026-11-28 | PR #10 CI head commit | Workflow run 46178885921 succeeded |
 | 2026-11-05 | Historical staging/security report | 001–005 staging verification reported; see original report |
