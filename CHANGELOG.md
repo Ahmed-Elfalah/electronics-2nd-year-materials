@@ -2,6 +2,12 @@
 
 GitHub commits and PR diffs remain the detailed source of truth.
 
+## 2026-12-18 — Platform V2 planning
+
+- Owner approved self-service academic/material management, Drive as storage, in-platform PDF viewing and downloads, and expanded student activity timelines.
+- Documented staged review, delivery gates, privacy limits and migration constraints in PLATFORM_V2_PLAN.md; next task is V2-R01, read-only baseline review.
+- No application code, database, Drive content or live settings changed.
+
 ## 2026-12-18 — Project Brain created
 
 - Inspected repository tree, catalog, generated registry, JavaScript/admin modules, migration inventory, Edge Functions, tests, CI workflow, branches, PRs, and recent CI evidence.
@@ -9,7 +15,7 @@ GitHub commits and PR diffs remain the detailed source of truth.
 - Recorded the current 83-entity catalog and eight additions from migration 016.
 - Recorded stale PR #5 and unknown live Pages/Supabase/Drive deployment state.
 - This documentation work does not change application code, catalog data, migrations, or live services.
-- Opened PR #11 with 14 documentation/README files. GitHub Actions run 50177192847 passed on the initial documentation commit d608705. Follow-up edits to PROJECT_STATUS.md, PROJECT_BRAIN.md, and CHANGELOG.md were documentation-only; no separate run was found for those follow-up commits. The PR remains open and unmerged.
+- Opened PR #11 with 14 documentation/README files. GitHub Actions run 50177192847 passed on the initial documentation commit d608705. Final-head CI run 50177426084 also passed. PR #11 was squash-merged into main at 0f1c854.
 
 ## 2026-11-28 — Latest main baseline
 
