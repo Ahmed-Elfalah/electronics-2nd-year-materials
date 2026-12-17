@@ -9,7 +9,7 @@ GitHub commits and PR diffs remain the detailed source of truth.
 - Recorded the current 83-entity catalog and eight additions from migration 016.
 - Recorded stale PR #5 and unknown live Pages/Supabase/Drive deployment state.
 - This documentation work does not change application code, catalog data, migrations, or live services.
-- Opened PR #11 with 14 documentation/README files. Its GitHub Actions run 50177192847 completed successfully; the PR remains open and unmerged.
+- Opened PR #11 with 14 documentation/README files. GitHub Actions run 50177192847 passed on the initial documentation commit d608705. Follow-up edits to PROJECT_STATUS.md, PROJECT_BRAIN.md, and CHANGELOG.md advanced the branch to 29d4944; no separate run was found for that docs-only follow-up. The PR remains open and unmerged.
 
 ## 2026-11-28 — Latest main baseline
 
