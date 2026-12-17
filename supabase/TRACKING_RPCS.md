@@ -1,3 +1,5 @@
+> **Current documentation note (2026-12-18):** Historical migration/runtime guide. This guide's migration inventory stops at 009 and its production-status statement is historical. Migrations 011–020 now exist in the repository. Check PROJECT_STATUS.md and the actual target database migration history before applying or describing any migration as live.
+>
 # Secure Tracking RPCs and Browser Session Lifecycle
 
 This document describes the current browser-to-Supabase tracking contract.

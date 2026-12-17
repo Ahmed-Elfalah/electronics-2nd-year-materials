@@ -5,6 +5,22 @@
 
 ---
 
+## Project Brain — AI and Developer Handoff
+
+This repository includes maintained context so a new AI agent can continue without reconstructing chat history.
+
+Start here:
+- [Agent rules](AGENTS.md)
+- [Project Brain](PROJECT_BRAIN.md)
+- [Current status and evidence](PROJECT_STATUS.md)
+- [Architecture](ARCHITECTURE.md)
+- [Decisions](DECISIONS.md)
+- [Next steps](ROADMAP.md)
+- [Change history](CHANGELOG.md)
+- [Copy/paste AI handoff prompt](AI_HANDOFF.md)
+
+Repository code and Git history do not prove that Pages, Supabase migrations, Google OAuth, Drive permissions, Edge Functions, Vault secrets, or cron are currently live. Verify the relevant environment before making deployment claims or production changes.
+
 ### 🌐 رابط الموقع التفاعلي الحي (Live Map):
 👉 **[اضغط هنا لفتح خريطة المواد التفاعلية](https://ahmed77khaled.github.io/electronics-2nd-year-materials/)**
 

@@ -1,0 +1,137 @@
+# Architecture — Electronics 2nd Year Materials
+
+## Runtime topology
+
+- GitHub Pages serves static HTML, CSS, JavaScript, generated term pages, and registry files.
+- Google Identity Services provides the sign-in credential.
+- Supabase Auth validates identity and maintains the browser session.
+- Supabase PostgreSQL stores catalog records, profiles, sessions, events, notifications, receipts, published resources, and Drive import metadata.
+- Supabase RPCs mediate tracking, publishing, notifications, and privileged operations.
+- Supabase Edge Functions handle admin account deletion and scheduled Drive scanning.
+- Google Drive stores the actual materials. The portal stores and presents Drive links; it does not host the PDFs itself.
+- There is no application server or frontend framework in this repository.
+
+## Catalog-to-site pipeline
+
+Source inputs:
+- data/catalog.json — levels and term metadata.
+- data/terms/year-2-t1.json — published second-year first-term subject/resource tree.
+- data/terms/year-2-t2.json, year-3-t1.json, year-3-t2.json — planned terms.
+
+Processing:
+- scripts/catalog.js validates, normalizes, and flattens catalog data.
+- scripts/build-portal.js renders term pages and registry outputs.
+- templates/term-page.html and templates/term-materials.html provide page shells.
+- templates/resource-registry.ts provides registry lookup behavior.
+- scripts/seed-supabase.js imports catalog rows into Supabase using an elevated server-side key.
+
+Generated outputs:
+- index.html
+- year-2/term-2/index.html
+- year-3/term-1/index.html
+- year-3/term-2/index.html
+- data/resourceRegistry.js
+- data/resource-registry.json
+- data/resourceRegistry.ts
+
+Edit catalog/templates and regenerate; do not hand-edit generated outputs.
+
+## Student browser modules
+
+- js/config.js — public Supabase URL/publishable key and public integration configuration.
+- js/auth-ui.js — Google sign-in gate, profile controls, logout, and admin-link visibility.
+- js/supabase-client.js — client initialization, auth helpers, UUID mapping, RPC wrappers.
+- js/tracker.js — events, authenticated sessions, anonymous gate visits, focus/visibility/idle logic, heartbeats.
+- js/portal-terms.js — term picker, saved preference, OAuth return preservation, shareable material handling.
+- js/material-catalog.js and js/material-updates.js — dynamic published materials and shared-file display/preview.
+- js/portal-notifications.js — student popup/inbox/read state.
+- js/portal-search.js — Arabic-normalized search, category filters, keyboard shortcuts.
+- js/credit-marquee.js — animated credits banner.
+
+Preserve script load order in templates/term-page.html.
+
+## Authentication and telemetry sequence
+
+1. Signed-out visitor sees the mandatory Google login gate.
+2. Anonymous tracker can create a random visitor UUID and per-tab session UUID and record a login-gate page view. This data is isolated from student activity.
+3. Google Identity produces a credential; Supabase Auth validates it.
+4. Authenticated-entry RPC records login_success and the first authenticated page_view.
+5. Engagement session starts only after meaningful interaction while visible, focused, and authenticated.
+6. Database derives session owner from auth.uid().
+7. Events use the database session UUID, validated course/resource UUIDs, allowlisted event names, and compact allowlisted properties.
+8. Heartbeats run approximately every 30 seconds; database credits no more than 45 seconds per recent heartbeat.
+9. Blur, hidden tab, idle, sign-out, and unload flows pause/close sessions with in-flight heartbeat protection.
+
+Portal active time is approximate and excludes external Drive/YouTube time.
+
+## Admin dashboard
+
+The admin app is a static hash-routed SPA:
+- admin/index.html — shell.
+- js/admin/contract.js — AdminData contract.
+- js/admin/ui.js — shared formatting/rendering.
+- js/admin/app.js — routes/views.
+- js/admin/supabase-adapter.js — live data access.
+- js/admin/mock-adapter.js — local fabricated preview.
+- js/admin/materials.js — material publishing.
+- js/admin/notifications.js — notifications and withdrawal.
+- js/admin/drive-upload.js — Drive upload/selection.
+- js/admin/drive-suggestions.js — Drive import suggestions.
+
+Current routes: overview, users/user details, visitors, sessions/session details, logs, courses, resources, reports, materials, notifications.
+
+If an AdminData method changes, update the contract, live adapter, mock adapter, UI, tests, and docs together.
+
+## Material publishing and notifications
+
+1. Admin chooses level, term, subject, and valid destination folder.
+2. Admin supplies a Drive file and title.
+3. Frontend calls AdminData.publishMaterial.
+4. Adapter invokes the protected publication RPC.
+5. Database validates admin membership, title, Drive URL, destination, and course/term relationship.
+6. File is inserted as a published child resource with a key derived from destination resource key and Drive file ID.
+7. Student portal fetches published files for the current term and adds them to the matching folder.
+8. Optional notification is created during publication. General notifications are cross-term; file notifications are term-scoped.
+9. Admin may withdraw a notification; the file remains published.
+
+## Drive import scanner
+
+Migration 015 creates scanner tables and RPCs. get_drive_import_sources derives watched folders from published catalog folders. The drive-import-scan Edge Function reads Drive metadata and submits scan results. First scan establishes a baseline; later new files become admin suggestions. The admin reviews each suggestion and uses the normal publish workflow.
+
+Intended schedule is every five minutes via pg_cron/pg_net, with endpoint/token in Supabase Vault and function secrets. Live setup is not proven by source code.
+
+## Database model
+
+Core analytics: profiles, admin_users, courses, resources, sessions, activity_events.
+
+Anonymous gate analytics: anonymous_visitors, anonymous_sessions, anonymous_activity_events.
+
+Notifications: portal_notifications, portal_notification_receipts.
+
+Terms: study_levels, portal_terms, courses.term_key.
+
+Drive import: drive_import_sources, drive_import_files.
+
+Exact schema, indexes, constraints, policies, and grants live in migration SQL.
+
+## Security model
+
+- RLS is enabled on protected tables.
+- Browser roles do not have broad direct write access to tracking/admin data.
+- Tracking uses narrow SECURITY DEFINER RPCs; identity comes from auth.uid().
+- Admin views/functions check is_admin().
+- admin-delete-user validates caller JWT and database admin membership, and blocks self/admin deletion.
+- Drive scanner uses a separate private token.
+- Never ship privileged keys to browser assets or Git.
+
+Static tests do not prove live PostgreSQL RLS enforcement.
+
+## Deployment
+
+- Static host: GitHub Pages.
+- CI: .github/workflows/portal-tests.yml.
+- Generated consistency check: node scripts/build-portal.js --check.
+- Main regression suite: node tests/test-suite.js.
+- Workflow also runs multi-term, shareable-sheet, resource-drilldown, and admin acceptance tests.
+
+CI does not test live Supabase, Google OAuth, Drive permissions, Vault, cron, or current Pages reachability.

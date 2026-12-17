@@ -1,0 +1,165 @@
+# Project Brain — Electronics 2nd Year Materials
+
+**Repository:** Ahmed77khaled/electronics-2nd-year-materials  
+**Product:** Electronics 2nd Year Resources  
+**Audit snapshot:** 2026-12-18  
+**Purpose:** Durable AI-readable context so a new assistant can continue without previous chat history.
+
+## 1. Product summary
+
+A static, Arabic-first learning-materials portal for Electronics Engineering students. It organizes Google Drive folders, PDFs, course resources, and YouTube playlists by study level, term, subject, lecturer, and resource type. Students sign in through Google Identity and Supabase Auth before accessing materials. A protected admin dashboard provides usage analytics, material publishing, student notifications, Drive import suggestions, and student activity views. GitHub Pages serves the frontend; Supabase provides authentication, PostgreSQL, RLS, RPCs, and Edge Functions.
+
+## 2. Product capabilities
+
+### Student portal
+- Mandatory Google sign-in gate.
+- Level/term picker; preferred term stored in Supabase Auth user metadata.
+- Published subject/resource hierarchy with Drive and YouTube links.
+- Arabic-normalized search, category filters, and keyboard shortcuts.
+- Dynamic display of newly published files from Supabase.
+- Notification popup and inbox with per-account read/dismiss state.
+- Shareable material links that preserve the selected term/file through OAuth.
+- Separate anonymous login-gate analytics and authenticated student engagement tracking.
+
+### Admin portal
+Current routes in js/admin/app.js:
+- overview
+- users and user details
+- anonymous login-gate visitors
+- sessions and session details
+- activity logs
+- course analytics
+- resource analytics and resource activity drilldown
+- CSV reports
+- material publication
+- notifications, sent-notification history, and withdrawal
+
+The UI uses the AdminData contract; the Supabase adapter owns data access. Mock data is for local preview only. Database authorization, not UI visibility, protects admin data.
+
+## 3. Catalog snapshot
+
+Source files: data/catalog.json and data/terms/*.json.
+
+Configured levels: year-2 and year-3.
+
+Configured terms:
+- year-2-t1 — published
+- year-2-t2 — planned
+- year-3-t1 — planned
+- year-3-t2 — planned
+
+Published year-2-t1 subjects:
+1. Electromagnetic Fields (EMF) — Dr. Ragab El-Suhaimy.
+2. Logic Circuits — Dr. Mohamed Abdelrahman.
+3. OOP Java — Dr. Hala El-Hedidy.
+4. Electric Circuits — Dr. Ramadan Abdel-Aal.
+5. Engineering Mathematics 5 — Dr. Hamouda Abu El-Dahab.
+6. Humanities — Dr. Mohamed Ismail.
+
+The generated registry currently contains **83 indexed entities**: root 1, subjects 6, cards 6, subfolders 20, items 30, chips 18, playlists 2. Migration 003 seeds the original 75; migration 016 adds eight keys. The old 75 count is historical, not current.
+
+## 4. Technology
+
+- Static HTML/CSS and vanilla JavaScript; no frontend framework or bundler.
+- Node.js scripts for catalog validation, page generation, and Supabase seeding.
+- Supabase JS client, Auth, PostgreSQL, RLS, and RPCs.
+- Google Identity Services for sign-in.
+- Google Drive folders/files as the external materials store; Google Picker/Drive upload in admin.
+- Supabase Edge Functions for protected account deletion and Drive scanning.
+- GitHub Pages hosting and GitHub Actions tests.
+
+There is no package.json or frontend dependency installation step in the current tree.
+
+## 5. System map
+
+Catalog JSON → scripts/catalog.js → scripts/build-portal.js → generated pages/registry → GitHub Pages.
+
+Catalog JSON → scripts/seed-supabase.js → Supabase levels, terms, courses, and resources.
+
+Student browser → Google Identity/Supabase Auth → static portal → SupabaseBridge → tracking, material, and notification RPCs → PostgreSQL.
+
+Admin browser → admin shell/router → AdminData contract → Supabase adapter → guarded views/RPCs/Edge Functions.
+
+Drive import → scheduled Edge Function → drive_import_sources/files → admin suggestions → human review → normal publish flow.
+
+## 6. Critical concepts
+
+### Stable catalog identity
+resource_key values connect HTML elements, generated registry, Supabase resources, analytics, published files, and shareable URLs. Never casually rename or recycle them.
+
+### Generated outputs
+Do not hand-edit index.html, year-*/term-*/index.html, data/resourceRegistry.js, data/resource-registry.json, or data/resourceRegistry.ts. Edit catalog/templates and regenerate. Validate with node scripts/build-portal.js --check.
+
+### Authentication and tracking
+- js/auth-ui.js controls the mandatory sign-in gate.
+- js/supabase-client.js wraps Auth, UUID mapping, and RPCs.
+- js/tracker.js handles events, sessions, anonymous gate visits, focus/visibility/idle behavior, and heartbeats.
+- Anonymous IDs are random browser UUIDs, not names or verified people. The anonymous flow measures the login gate only and is isolated from student activity.
+- Authenticated engagement begins after meaningful interaction. Login/page-entry events are separate from engagement sessions.
+- Heartbeat credit is capped at 45 seconds; portal active time is approximate and excludes external Drive/YouTube time.
+
+### Admin modules
+- admin/index.html — shell.
+- js/admin/contract.js — AdminData contract.
+- js/admin/ui.js — shared rendering/formatting.
+- js/admin/app.js — routes and views.
+- js/admin/supabase-adapter.js — live data access.
+- js/admin/mock-adapter.js — local mock data.
+- js/admin/materials.js and drive-upload.js — publishing workflow.
+- js/admin/notifications.js — notifications and withdrawal.
+- js/admin/drive-suggestions.js — new-file suggestions.
+
+### Publishing and notifications
+Migrations 011–014 add publishing, notifications, withdrawal, and term-aware behavior. Published files become child resources under an existing stable folder key. General notifications appear across published terms; file notifications are term-scoped. Withdrawing a notification does not delete its file.
+
+### Drive import
+Migration 015 adds scanner state and suggestion tables/RPCs. The drive-import-scan Edge Function uses Drive API access and a private shared token. The first scan establishes a baseline; later files become admin suggestions. Intended scheduling is every five minutes via pg_cron/pg_net and Supabase Vault. Live deployment/secrets/schedule are unverified.
+
+### Shareable PDFs
+Migrations 018–020 add allowlisted published PDF resources. A material query parameter preserves the target file through sign-in. Inline PDF preview is a pilot for the first Electric Circuits sheet only; other files retain Drive links.
+
+## 7. Migration inventory
+
+Present in the repository:
+- 001 core analytics schema and initial RLS.
+- 002 secure tracking RPCs and client write revocations.
+- 003 original course/resource seed (seven course rows; 75 original resources).
+- 004 admin analytics views.
+- 005 admin authorization on views.
+- 006 least-privilege hardening.
+- 007 analytics metric accuracy.
+- 008 isolated anonymous login-gate analytics.
+- 009 one-time telemetry archive/reset and authenticated entry events.
+- 011 material publishing.
+- 012 notifications and per-user receipts.
+- 013 notification withdrawal.
+- 014 levels/terms and term-aware materials/notifications.
+- 015 Drive import suggestions.
+- 016 exam-folder reorganization and eight additional resource keys.
+- 017 admin resource activity drilldown.
+- 018 first shareable PDF pilot record.
+- 019 first batch of shareable materials.
+- 020 remaining reviewed PDF records.
+
+No 010 migration file exists in the current tree. Do not infer or invent one. Git presence does not prove a migration is applied to a live database.
+
+**Migration 009 warning:** Its first run archives existing telemetry and clears live tracking tables under a fixed rollover key. It preserves Auth users, profiles, admin roles, courses, and resources. Verify target history/archive and obtain explicit approval before applying it.
+
+## 8. Security boundaries
+
+- Browser config uses a Supabase publishable key; privileged keys are server-side only.
+- Seeding reads elevated credentials from environment variables.
+- Tracking writes use narrow RPCs and derive identity from auth.uid().
+- Admin analytics use RLS and is_admin() guards.
+- Anonymous gate analytics are isolated from student records.
+- admin-delete-user verifies the caller JWT and database admin role and blocks self/admin deletion.
+- Drive scanner has its own private token.
+- Never move privileged logic to browser JavaScript.
+
+## 9. What is not yet verified
+
+See PROJECT_STATUS.md. The repository audit did not query live Pages, Supabase migration history/RLS, OAuth settings, Drive permissions, Edge Function deployments, Vault secrets, or cron jobs. The latest main commit is from 2026-11-28; GitHub may have changed since the audit. PR #5 was open and not mergeable at inspection time. The Project Brain documentation itself is proposed in PR #11 and is not in main until that PR is merged.
+
+## 10. Continuation sequence
+
+Read AGENTS.md and PROJECT_STATUS.md first. Verify GitHub state. Confirm the intended Supabase environment before database work. Follow ROADMAP.md. Work on a branch/PR, run tests, and update status/roadmap/changelog with evidence.
