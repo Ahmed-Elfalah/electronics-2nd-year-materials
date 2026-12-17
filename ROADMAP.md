@@ -2,6 +2,10 @@
 
 Re-check PROJECT_STATUS.md and GitHub before starting; branches and deployment state can change.
 
+## Platform V2 — approved product direction
+
+See [PLATFORM_V2_PLAN.md](PLATFORM_V2_PLAN.md) for the staged review and delivery plan, including admin-managed academic hierarchy, recursive Drive synchronization, in-platform PDF viewing, selection/folder downloads and privacy-aware student activity timelines. Next: V2-R01 (read-only baseline and parity review). Do not start implementation or production changes before the design review and acceptance gates. The existing P0 tasks below feed that review.
+
 ## P0 — Resolve current blockers and unknowns
 
 ### 1. Verify the live Supabase environment
