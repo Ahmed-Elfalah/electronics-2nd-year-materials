@@ -1,3 +1,5 @@
+> **Current documentation note (2026-12-18):** Historical verification report dated 2026-11-05. Its staging test results are evidence for the environment and date stated in that report, not a current production certification. Re-check the target Supabase project's migration history, RLS, OAuth, Edge Functions, and deployment before relying on any live-status statement.
+>
 # 🏛️ Staging & Security Verification Report
 ## Electronics 2nd Year Materials Portal — Student Analytics & Secure Tracking System
 

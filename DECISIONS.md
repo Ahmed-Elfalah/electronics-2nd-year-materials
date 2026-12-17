@@ -1,0 +1,34 @@
+# Architecture and Product Decisions
+
+Durable decisions visible in the current implementation. Revisit deliberately; do not reverse them as incidental refactoring.
+
+| ID | Decision | Reason / consequence |
+|---|---|---|
+| D-001 | Static HTML/CSS/vanilla-JS portal. | Simple hosting; no frontend runtime/build dependency. |
+| D-002 | Data-driven course catalog. | One catalog feeds pages, registry outputs, and Supabase seeding. |
+| D-003 | Stable resource_key identifiers. | Connect portal elements, analytics, database resources, published files, and shareable URLs. |
+| D-004 | Generate term pages and registry outputs. | Prevent hand-maintained copies from drifting. |
+| D-005 | Support multiple levels/terms with planned/published status. | Planned terms can appear as coming soon without exposing incomplete materials. |
+| D-006 | Mandatory Google sign-in before course content. | Login-gate visits are distinct from student engagement. |
+| D-007 | Separate anonymous gate analytics from authenticated analytics. | Random browser identifiers; no joining anonymous visits to Google accounts. |
+| D-008 | Use Supabase RPCs and RLS for tracking/privileged operations. | Browser clients cannot choose identities or bypass authorization. |
+| D-009 | Derive authenticated identity from auth.uid(). | Prevent client-supplied user IDs from writing another student's data. |
+| D-010 | Credit portal active time only while visible, focused, and recently active. | Best-effort attention estimate; external Drive/YouTube time excluded. |
+| D-011 | Admin UI uses the AdminData adapter contract. | Separates UI from Supabase access and supports mock preview. |
+| D-012 | Admin mock data is local preview only. | Visibly labeled and restricted to local development hosts. |
+| D-013 | Publish Drive materials as child resources under existing catalog folders. | Preserves hierarchy and term-aware discovery. |
+| D-014 | Notification receipts are per student. | Read/dismiss state is account-specific; withdrawal is separate from file deletion. |
+| D-015 | Drive scanner suggests; an admin publishes. | New uploads are not exposed without human review. |
+| D-016 | First Drive scan establishes a baseline. | Existing files are not flooded into the new-upload inbox. |
+| D-017 | Shareable links use stable resource keys and preserve OAuth return state. | Specific material opens after sign-in without losing the selected term. |
+| D-018 | Inline PDF preview is a limited pilot. | First Electric Circuits sheet is previewable; other resources retain Drive links. |
+| D-019 | Migration 009 is a one-time telemetry rollover. | Archives old telemetry and clears live tracking tables once; verify target and approval. |
+| D-020 | Never infer live deployment from migrations/static tests. | Git proves code exists, not that Pages, Supabase, OAuth, Drive, functions, or cron are configured. |
+
+## Open confirmations
+
+- Which Supabase project is the intended current staging/production target?
+- Has migration 009 run on that target?
+- Are migrations 011–020 applied?
+- Is the Drive scanner deployed and scheduled?
+- Should PDF preview expand beyond the first sheet?

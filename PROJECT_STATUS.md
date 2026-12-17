@@ -1,0 +1,96 @@
+# Project Status — Electronics 2nd Year Materials
+
+**Snapshot date:** 2026-12-18  
+**Scope:** Repository inspection only; not a live production certification.
+
+## Executive status
+
+The main branch contains a substantial static student portal, multi-term catalog, Supabase tracking/admin system, material publishing, notifications, Drive import suggestion code, and shareable PDF support. Latest observed main commit is 2026-11-28. Code/CI baseline is in good shape, but documentation and live-environment status require reconciliation.
+
+**Overall:** PR #10 CI passed; PR #5 remains open and not mergeable; current Pages/Supabase/Drive runtime state was not verified.
+
+## GitHub state
+
+- Public repository; default branch main.
+- Main SHA: b6f1c1e622dd034aeb0604688bc6bbf54209bf0d.
+- Main commit: 2026-11-28 19:00:59 UTC — “Organize course materials and polish PDF preview (#10)”.
+- PRs #1–#4 and #6–#10 are merged.
+- PR #5 remains open: “Show account email and event details in admin analytics”.
+- PR #5 branch: admin-account-activity-details. GitHub reported mergeable=false; the reason was not established. No Actions run or combined status was found for its head. Do not assume its changes are in main.
+- PR #5 touches js/admin/app.js, js/admin/supabase-adapter.js, and js/tracker.js. It adds event-property chips to user/session timelines, user email in the activity table, a clearer session-ended label, and a tracker classification refinement.
+- 18 branches were visible at inspection time, including historical feature/fix branches. No cleanup was performed.
+
+## Latest CI evidence
+
+Latest successful workflow found:
+- Workflow: Portal Security and Regression Tests.
+- Run ID: 46178885921.
+- PR #10 head commit: 51ff3e0.
+- Job: node-tests; conclusion: success.
+
+Explicit test totals in that run:
+- Core suite 37/37.
+- Task 1 admin loading 14/14.
+- Task 3 metrics 10/10.
+- Task 4 filters/export 13/13.
+- Task 5 report autocomplete 6/6.
+- Task 6 anonymous visitors 10/10.
+- Task 7 authenticated entry/live refresh 8/8.
+- Task 8 protected user deletion 7/7.
+- Generated-page check, multi-term catalog, shareable-sheet, and resource-drilldown checks also passed.
+
+The explicit totals add to 105. Other workflow checks do not print a numeric total. This is evidence for the PR #10 head snapshot, not a live Supabase test or a fresh run on the main merge commit.
+
+The workflow does not trigger on arbitrary main pushes. It triggers on configured feature/fix branch pushes, pull requests to main, and manual dispatch. The run log emitted a Node.js 20 action-runtime deprecation warning for checkout/setup-node actions; it was a warning, not a test failure.
+
+## Catalog facts
+
+- Levels: year-2 and year-3.
+- Terms: year-2-t1 published; year-2-t2, year-3-t1, year-3-t2 planned.
+- Published year-2-t1 has six subjects.
+- Generated registry: 83 entities — root 1, subject 6, card 6, subfolder 20, item 30, chip 18, playlist 2.
+- Migration 003 contains the original 75 keys; migration 016 adds eight.
+- RESOURCE_REGISTRY.md and older reports still describe 75 and are historical.
+
+## Live services — not verified in this audit
+
+### GitHub Pages
+README documents:
+https://ahmed77khaled.github.io/electronics-2nd-year-materials/
+
+The URL and currently served commit were not independently verified as reachable. Check GitHub Pages/deployment settings or a real browser before claiming deployment availability.
+
+### Supabase
+- Browser config points to project ref qgcabhbwlzalvfqpdzfl.
+- Browser config uses a publishable key.
+- No live database connection or migration-history query was performed.
+- FINAL_STAGING_VERIFICATION_REPORT.md (2026-11-05) reports migrations 001–005 applied to an electronics-materials-staging project.
+- supabase/TRACKING_RPCS.md reports migrations 007 and 008 present/applied in its verified environment and says migration 009 had not yet been applied to production at the time of that document.
+- There is no reliable current evidence confirming whether 009 or 011–020 are applied to the current target project.
+- Migration 010 is absent from the repository tree.
+- Edge Function deployment, Drive scanner secrets, Vault values, and cron schedule were not checked.
+
+Do not run a migration just because it exists in Git. Inspect the target project's migration history first. Migration 009 needs special handling because its first application archives and clears telemetry.
+
+### Google Drive and OAuth
+The repository contains Google Identity/Picker integration and Drive links. Actual OAuth provider settings, API-key restrictions, file permissions, and scanner credentials were not verified.
+
+## Documentation drift
+
+- RESOURCE_REGISTRY.md — historical 75-entity snapshot; current generated count is 83.
+- FINAL_STAGING_VERIFICATION_REPORT.md — dated 2026-11-05; not current production evidence.
+- supabase/TRACKING_RPCS.md — migration inventory stops at 009.
+- supabase/SEEDING.md — covers setup through 015, not the later 016–020 additions.
+- ADMIN_DASHBOARD.md — route/module inventory predates the current materials and notifications modules.
+
+## Immediate next step
+
+Verify the actual Supabase target and applied migration history, RLS, Edge Functions, Vault secrets, and cron schedule before further live database work. In parallel, reconcile PR #5 and align registry documentation/tests with the current 83-entity catalog.
+
+## Verification log
+
+| Date | Scope | Result |
+|---|---|---|
+| 2026-12-18 | Repository tree, catalog, source, migrations, tests, PRs, branches, latest CI | Reviewed; live Pages/Supabase/Drive not verified |
+| 2026-11-28 | PR #10 CI head commit | Workflow run 46178885921 succeeded |
+| 2026-11-05 | Historical staging/security report | 001–005 staging verification reported; see original report |

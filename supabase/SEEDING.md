@@ -1,3 +1,5 @@
+> **Current documentation note (2026-12-18):** Migration inventory is incomplete. This guide documents catalog/scanner setup through 015. Migrations 016–020 were added later and are not covered by its original deployment sequence. Consult PROJECT_STATUS.md and inspect the actual Supabase migration history before deploying them.
+>
 # Supabase Resource Seeding
 
 The importer reads `data/catalog.json` and `data/terms/`. It registers every configured

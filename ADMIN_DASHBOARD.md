@@ -1,3 +1,5 @@
+> **Current documentation note (2026-12-18):** Route inventory is historical/partial. The current js/admin/app.js navigation also includes #/materials and #/notifications. Current admin feature modules include js/admin/materials.js, notifications.js, drive-upload.js, and drive-suggestions.js. Use the current code and ARCHITECTURE.md for the complete route map.
+>
 # Admin Dashboard — Architecture & Data Adapter Contract
 
 Route: `/admin/` (static page `admin/index.html`, hash routes `#/overview`, `#/users`, `#/users/<id>`, `#/visitors`, `#/sessions`, `#/sessions/<id>`, `#/logs`, `#/courses`, `#/resources`, `#/reports`).

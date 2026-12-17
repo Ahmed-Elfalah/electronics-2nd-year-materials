@@ -1,3 +1,5 @@
+> **Current documentation note (2026-12-18):** Historical snapshot. The tables and 75-entity total below describe the original 2026-11-05 registry. The current source of truth is data/terms/year-2-t1.json and generated data/resource-registry.json, which report 83 entities: the original 75 plus eight keys added by migration 016. Do not use the historical count/tables as the current catalog without reconciling them.
+>
 # 🏛️ دليل وسجل المعرفات الدائم لماتريال الفرقة الثانية (Resource Registry)
 > **القسم:** هندسة الإلكترونيات والاتصالات الكهربية — الفرقة الثانية — الترم الأول  
 > **الإصدار المعياري:** 1.0.0 (نظام المعرفات الثابتة لتتبع النقرات وإحصائيات الطلاب)  
