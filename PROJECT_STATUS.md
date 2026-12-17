@@ -5,18 +5,18 @@
 
 ## Executive status
 
-The main branch contains a substantial static student portal, multi-term catalog, Supabase tracking/admin system, material publishing, notifications, Drive import suggestion code, and shareable PDF support. Latest observed main commit is 2026-11-28. Code/CI baseline is in good shape, but documentation and live-environment status require reconciliation.
+The main branch contains a substantial static student portal, multi-term catalog, Supabase tracking/admin system, material publishing, notifications, Drive import suggestion code, and shareable PDF support. Latest observed application-code baseline is 2026-11-28; Project Brain documentation was subsequently merged. Code/CI baseline is in good shape, but documentation and live-environment status require reconciliation.
 
 **Overall:** PR #10 CI passed; PR #5 remains open and not mergeable; current Pages/Supabase/Drive runtime state was not verified.
 
 ## GitHub state
 
 - Public repository; default branch main.
-- Main SHA: b6f1c1e622dd034aeb0604688bc6bbf54209bf0d.
-- Main commit: 2026-11-28 19:00:59 UTC — “Organize course materials and polish PDF preview (#10)”.
+- Main SHA at the Platform V2 planning review: 0f1c8540a82027f2913d4720d578f721c216f92e (merged Project Brain documentation).
+- Application-code baseline b6f1c1e: 2026-11-28 19:00:59 UTC — “Organize course materials and polish PDF preview (#10)”.
 - PRs #1–#4 and #6–#10 are merged.
 - PR #5 remains open: “Show account email and event details in admin analytics”.
-- PR #11 is the Project Brain documentation PR on docs/project-brain-2026-12-18 (14 documentation/readme files); it is open and was reported mergeable=true. Main does not contain these docs until PR #11 is merged.
+- PR #11 (Project Brain, 14 documentation/readme files) is merged into main at 0f1c854.
 - PR #5 branch: admin-account-activity-details. GitHub reported mergeable=false; the reason was not established. No Actions run or combined status was found for its head. Do not assume its changes are in main.
 - PR #5 touches js/admin/app.js, js/admin/supabase-adapter.js, and js/tracker.js. It adds event-property chips to user/session timelines, user email in the activity table, a clearer session-ended label, and a tracker classification refinement.
 - 18 branches were visible at inspection time, including historical feature/fix branches. No cleanup was performed.
@@ -25,10 +25,11 @@ The main branch contains a substantial static student portal, multi-term catalog
 
 Latest successful workflow found:
 - Workflow: Portal Security and Regression Tests.
-- Run ID: 50177192847.
-- PR #11 initial documentation commit: d608705; the PR now also contains later documentation-only follow-up commits.
+- Latest verified PR #11 final-head run: 50177426084, completed successfully.
+- Earlier PR #11 initial-head run: 50177192847.
+- PR #11 initial documentation commit: d608705; final head: 6a2c67b.
 - Job: node-tests; conclusion: success on the initial documentation commit.
-- No separate Actions run was found for the later documentation-only follow-up commits.
+- The final-head run was subsequently found and succeeded before merge.
 - The immediately preceding application-code baseline also passed on PR #10 head commit 51ff3e0 in run 46178885921.
 
 Explicit test totals in that run:
@@ -86,6 +87,10 @@ The repository contains Google Identity/Picker integration and Drive links. Actu
 - supabase/SEEDING.md — covers setup through 015, not the later 016–020 additions.
 - ADMIN_DASHBOARD.md — route/module inventory predates the current materials and notifications modules.
 
+## Platform V2 planning
+
+The owner approved the goal of managing academic and material structures without AI, using Drive as storage, providing in-platform file viewing/downloads and extending the individual student activity timeline. See [PLATFORM_V2_PLAN.md](PLATFORM_V2_PLAN.md). This is a proposed engineering plan; implementation has not started. Next: V2-R01, read-only comparison of the live system, database and Drive.
+
 ## Immediate next step
 
 Verify the actual Supabase target and applied migration history, RLS, Edge Functions, Vault secrets, and cron schedule before further live database work. In parallel, reconcile PR #5 and align registry documentation/tests with the current 83-entity catalog.
@@ -95,6 +100,6 @@ Verify the actual Supabase target and applied migration history, RLS, Edge Funct
 | Date | Scope | Result |
 |---|---|---|
 | 2026-12-18 | Repository tree, catalog, source, migrations, tests, PRs, branches, latest CI | Reviewed; live Pages/Supabase/Drive not verified |
-| 2026-12-18 | Project Brain PR #11 | 14 documentation/readme files; CI run 50177192847 succeeded; PR remains unmerged |
+| 2026-12-18 | Project Brain PR #11 | 14 documentation/readme files; CI run 50177192847 succeeded; PR merged; final-head CI run 50177426084 succeeded |
 | 2026-11-28 | PR #10 CI head commit | Workflow run 46178885921 succeeded |
 | 2026-11-05 | Historical staging/security report | 001–005 staging verification reported; see original report |
