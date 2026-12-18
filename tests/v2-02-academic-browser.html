@@ -1,0 +1,35 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Academic browser fixture</title><link rel="stylesheet" href="../css/admin.css"><body class="admin"><main id="main"></main><pre id="result">PENDING</pre>
+<script src="../js/admin/contract.js"></script><script src="../js/admin/academic.js"></script><script src="../js/admin/mock-adapter.js"></script>
+<script>
+(async()=>{
+ const $=id=>document.getElementById('academic-'+id), main=document.getElementById('main');
+ const assert=(v,m)=>{if(!v)throw new Error(m);};
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ async function until(fn){for(let i=0;i<150;i++){if(fn())return;await sleep(50);}throw Error('Timed out: '+document.body.innerText);}
+ function change(k){$('kind').value=k;$('kind').dispatchEvent(new Event('change'));}
+ function selectParent(k){$('parent').value=k;$('parent').dispatchEvent(new Event('change'));}
+ async function loaded(){await until(()=>$('load-status').textContent.includes('تم تحميل')&&!$('refresh').disabled);}
+ async function create(title,key){$('name').value=title;if(key)$('key').value=key;$('submit').click();await until(()=>$('save-status').textContent.includes('تمت الإضافة'));await loaded();}
+ try {
+  assert(AdminData.isMock(),'not mock');
+  AdminAcademic.render(main);await loaded();
+  assert(!$('submit').disabled,'level creation unavailable');
+  await create('الفرقة الرابعة','year-4');
+  change('term');assert(!$('parent').disabled,'parent chooser locked');assert($('submit').disabled,'missing parent not blocked');
+  selectParent('year-4');assert(!$('submit').disabled,'valid parent did not unlock');
+  await create('الترم الأول');
+  change('course');selectParent('year-4-t1');await create('Java','java');
+  change('source');selectParent('year-4-t1-java');await create('<img src=x onerror=alert(1)>','lectures');
+  assert(!$('list').querySelector('img'),'HTML was injected');
+  assert($('list').textContent.includes('<img src=x onerror=alert(1)>'),'safe title lost');
+  $('search').value='no-match';$('search').dispatchEvent(new Event('input'));assert($('list').textContent.includes('لا توجد'),'search failed');
+  $('search').value='';$('search').dispatchEvent(new Event('input'));
+  selectParent('year-4-t1-java');$('name').value='Duplicate';$('key').value='lectures';$('submit').click();
+  await until(()=>$('save-status').textContent.includes('مستخدم بالفعل'));
+  // A pending load must not overwrite a later route.
+  $('refresh').click();main.textContent='OTHER ROUTE';await sleep(600);
+  assert(main.textContent==='OTHER ROUTE','stale route overwritten');
+  document.getElementById('result').textContent='V2_BROWSER_PASS';
+ }catch(e){document.getElementById('result').textContent='V2_BROWSER_FAIL '+e.message;}
+})();
+</script></body></html>

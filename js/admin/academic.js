@@ -32,7 +32,11 @@
     const result = [], seen = new Set();
     let after = '';
     for (let page=0;page<maxPages;page++) {
-      const rows = await call('listAcademicNodes',kind,after,pageSize);
+      let timer;
+      const rows = await Promise.race([
+        Promise.resolve().then(()=>call('listAcademicNodes',kind,after,pageSize)),
+        new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Academic read timeout')),15000);})
+      ]).finally(()=>clearTimeout(timer));
       if (!Array.isArray(rows) || rows.length>pageSize) throw new Error('Invalid list response');
       for (const row of rows) {
         if (!row || typeof row.key !== 'string' || !row.key || row.key===after || seen.has(row.key)) throw new Error('Invalid academic cursor');
@@ -80,13 +84,14 @@
     function status(id,message) { if(connected()) el(id).textContent=message; }
     function syncControls() {
       if (!connected()) return;
-      fields.disabled=loading||writing||uncertain||!data||(!!parents[kind.value]&&!parent.value);
+      fields.disabled=loading||writing||uncertain||!data;
+      el('submit').disabled=fields.disabled|| (!!parents[kind.value]&&!parent.value);
       refresh.disabled=loading||writing;
       kind.disabled=writing||loading;
     }
     function setParents() {
       const k=kind.value, pk=parents[k], previous=parent.value;
-      el('parent-label').hidden=!pk;
+      el('parent-label').hidden=!pk;parent.required=!!pk;parent.disabled=!pk;
       el('parent-caption').textContent=parentLabels[k]||'';
       parent.replaceChildren();
       if(pk) {
@@ -143,7 +148,7 @@
     refresh.addEventListener('click',load);
     form.addEventListener('submit',async event=>{
       event.preventDefault();
-      if(writing||loading||uncertain||!data||fields.disabled||!form.reportValidity())return;
+      if(writing||loading||uncertain||!data||el('submit').disabled||!form.reportValidity())return;
       let request;
       try {
         if(kind.value!=='term'&&!key.value.trim())key.value=suggestKey(name.value,kind.value,root.crypto.randomUUID());

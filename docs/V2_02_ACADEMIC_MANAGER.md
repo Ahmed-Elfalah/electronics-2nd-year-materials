@@ -1,0 +1,12 @@
+# V2-02A — Academic Manager (list/create)
+
+Prepared on feature/v2-02-academic-manager, stacked on V2-01C. Prior C run 50197575686 passed all four jobs. New tests pending.
+
+## UI and behavior
+Admin route #/academic, existing authentication gate, vanilla JS and RTL CSS. Four sections: levels, terms, courses, sources. Lists include teaching order, parent context, stable identifier and draft/published state where available. Creation via parent dropdown, name, term number/order, optional advanced identifier (generated from title + random suffix otherwise). No re-keying or publication. Term key follows parent + term number. New courses inactive; source draft. The existing static catalog and publisher are untouched. Data is loaded via bounded cursor pages, with explicit refusal if the 50-page (5,000 rows per kind) safety cap is reached; no silent truncation. Read timeout 15 seconds per page. No write auto-retry; uncertain transport response requires refresh before retry; retained request key supports duplicate detection. AdminData optional listAcademicNodes and createAcademicNode are mapped to V2-01C RPCs; older backend reports unavailable instead of falling back to fictitious data. Mock runs on local/file only; state resets on reload. All dynamic titles/IDs rendered as text.
+
+## Tests
+Node validates input, RPC argument contract, errors, mock duplicate/parent handling and multi-page reads. Chromium test runs a real browser against the local mock fixture at mobile width, exercises creation of level/term/course/source, parent selection, search, duplicate handling, safe text rendering and stale route handling. Does not use real credentials or hosted Supabase. Existing regression and PG17 fixture jobs continue.
+
+## Boundaries
+Create/list only; update/reorder/hide/publish and source mapping require a reviewed lifecycle contract (V2-02B). Existing RPCs not applied to hosted. No student-facing cutover. No changes to real DB/Drive or production. The admin gate and server is_admin checks are mandatory; mock does not establish hosted JWT/RLS. Full backup, migration provenance, environment, live tests, delivery/privacy design and explicit release gates remain. Browser acceptance is for module fixture, not full authenticated dashboard. Next: V2-02B lifecycle (stable keys, no hard-delete, ancestor visibility and audit); do not publish new nodes until compatible protected read path is ready.
