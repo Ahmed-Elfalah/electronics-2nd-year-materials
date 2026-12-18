@@ -43,6 +43,6 @@ assert.equal(prepared.p_inventory.complete,false);
 assert.deepEqual(prepared.p_inventory.errors,['HTTP_403']);
 assert.deepEqual(prepared.p_proposals,[]);
 await assert.rejects(saveDriveScan(async()=>({data:{id:uuid(901),complete:false,generation:1}}),prepared),/UNCONFIRMED_SCAN/);
-const refused={code:'40001'};
+const refused={code:'PT409'};
 await assert.rejects(saveDriveScan(async()=>({error:refused}),prepared),e=>e===refused);
 console.log('Scoped baseline, 51 exact mappings, 30 inherited links, aliases, URL rejection, partial and receipt checks passed');
