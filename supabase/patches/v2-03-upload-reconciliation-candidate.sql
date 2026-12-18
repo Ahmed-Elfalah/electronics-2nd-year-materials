@@ -31,7 +31,7 @@ begin
  if not found then raise exception using errcode='55000',message='Reservation unavailable';end if;
  if b.finalization_kind='never_started' then return public.v2_get_upload_reservation(p_request);end if;
  if b.finalized_at is not null or b.control_state<>'cancel_requested' then raise exception using errcode='55000',message='Cancellation required';end if;
- if p_revision is distinct from b.control_revision then raise exception using errcode='40001',message='Stale revision';end if;
+ if p_revision is distinct from b.control_revision then raise exception using errcode='PT409',message='Stale revision';end if;
  if exists(select 1 from v2_upload_private.operations where request_id=p_request)
  or exists(select 1 from v2_upload_private.items where request_id=p_request and
  (provider_id is not null or verified_at is not null or session_envelope is not null or acknowledged_bytes<>0 or transfer_state<>'idle'))
@@ -189,7 +189,7 @@ begin
  perform pg_catalog.pg_advisory_xact_lock(62102,1);
  select * into b from v2_upload_private.batches where request_id=p_request;
  if not found or b.control_state<>'cancel_requested' or b.finalized_at is not null then raise exception using errcode='55000',message='Unresolved cancelled batch required';end if;
- if p_revision is distinct from b.control_revision then raise exception using errcode='40001',message='Stale revision';end if;
+ if p_revision is distinct from b.control_revision then raise exception using errcode='PT409',message='Stale revision';end if;
  select coalesce(jsonb_agg(jsonb_build_object('ordinal',o.ordinal,'operation',o.operation,'token',o.token,'started_at',o.started_at) order by o.ordinal),'[]'::jsonb)
  into claims from v2_upload_private.operations o where o.request_id=p_request;
  insert into v2_upload_private.reconciliation_audit(request_id,actor_id,action,evidence_ref,prior_state)
