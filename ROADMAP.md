@@ -4,7 +4,7 @@ Re-check PROJECT_STATUS.md and GitHub before starting; branches and deployment s
 
 ## Platform V2 — approved product direction
 
-See [PLATFORM_V2_PLAN.md](PLATFORM_V2_PLAN.md) for the staged review and delivery plan, including admin-managed academic hierarchy, recursive Drive synchronization, in-platform PDF viewing, selection/folder downloads and privacy-aware student activity timelines. Current: V2-R01 partial; see [V2_R01_REVIEW.md](V2_R01_REVIEW.md). Drive/static folder parity completed; restore read access to the configured Supabase project and complete live database/browser checks before R02 approval. Do not start implementation or production changes before the design review and acceptance gates. The existing P0 tasks below feed that review.
+See [PLATFORM_V2_PLAN.md](PLATFORM_V2_PLAN.md) for the staged review and delivery plan, including admin-managed academic hierarchy, recursive Drive synchronization, in-platform PDF viewing, selection/folder downloads and privacy-aware student activity timelines. Current: V2-R01 substantially advanced; see [V2_R01_REVIEW.md](V2_R01_REVIEW.md) and [V2_R01_SUPABASE_REVIEW.md](V2_R01_SUPABASE_REVIEW.md). Fel7o6 Supabase read-only audit completed. Resolve migration drift, finish three-way parity and browser/auth tests before R02 approval. Do not start implementation or production changes before the design review and acceptance gates. The existing P0 tasks below feed that review.
 
 ## P0 — Resolve current blockers and unknowns
 
