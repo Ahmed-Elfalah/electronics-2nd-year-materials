@@ -5,6 +5,12 @@
 **Audit snapshot:** 2026-12-18  
 **Purpose:** Durable AI-readable context so a new assistant can continue without previous chat history.
 
+## Current V2 direction (2026-12-18)
+
+Owner approved the hybrid modular architecture on 2026-12-18: retain static GitHub Pages and the existing UI/Auth/tracker; Drive stores original files, Supabase manages canonical metadata and authorization after cutover, protected Edge Functions mediate delivery, PDF.js provides in-portal viewing. Large ZIP worker/provider is deferred until measured need and cost validation. This is directional approval, not authorization to mutate the live database or Drive permissions. R01 migration provenance, environment identity, full per-file permissions and authenticated browser/JWT tests remain open; detailed R02 design, retention, cost and release gates remain open.
+
+Read [PLATFORM_V2_PLAN.md](PLATFORM_V2_PLAN.md), [V2_R01_REVIEW.md](V2_R01_REVIEW.md) and [V2_R01_SUPABASE_REVIEW.md](V2_R01_SUPABASE_REVIEW.md) before implementing. The current catalog remains authoritative until approved cutover.
+
 ## 1. Product summary
 
 A static, Arabic-first learning-materials portal for Electronics Engineering students. It organizes Google Drive folders, PDFs, course resources, and YouTube playlists by study level, term, subject, lecturer, and resource type. Students sign in through Google Identity and Supabase Auth before accessing materials. A protected admin dashboard provides usage analytics, material publishing, student notifications, Drive import suggestions, and student activity views. GitHub Pages serves the frontend; Supabase provides authentication, PostgreSQL, RLS, RPCs, and Edge Functions.
@@ -158,7 +164,11 @@ No 010 migration file exists in the current tree. Do not infer or invent one. Gi
 
 ## 9. What is not yet verified
 
-See PROJECT_STATUS.md. The repository audit did not query live Pages, Supabase migration history/RLS, OAuth settings, Drive permissions, Edge Function deployments, Vault secrets, or cron jobs. The latest main commit is from 2026-11-28; GitHub may have changed since the audit. PR #5 was open and not mergeable at inspection time. The Project Brain documentation itself is proposed in PR #11 and is not in main until that PR is merged.
+See PROJECT_STATUS.md. The repository audit did not query live Pages, Supabase migration history/RLS, OAuth settings, Drive permissions, Edge Function deployments, Vault secrets, or cron jobs. The last audited application-code commit is b6f1c1e from 2026-11-28; GitHub may have changed since the audit. PR #5 was open and not mergeable at inspection time. The Project Brain documentation was merged via PR #11 at 0f1c854; final-head CI run 50177426084 passed.
+
+## Platform V2 — future direction
+
+The owner approved the product goal of self-service academic/material administration, recursive Drive synchronization, in-platform PDF viewing and folder/selection downloads, and detailed privacy-aware student activity timelines. See [PLATFORM_V2_PLAN.md](PLATFORM_V2_PLAN.md). This is planning, not current capability; the existing catalog and security constraints remain in effect until an approved migration.
 
 ## 10. Continuation sequence
 

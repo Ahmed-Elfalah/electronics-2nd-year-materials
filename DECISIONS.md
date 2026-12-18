@@ -25,6 +25,10 @@ Durable decisions visible in the current implementation. Revisit deliberately; d
 | D-019 | Migration 009 is a one-time telemetry rollover. | Archives old telemetry and clears live tracking tables once; verify target and approval. |
 | D-020 | Never infer live deployment from migrations/static tests. | Git proves code exists, not that Pages, Supabase, OAuth, Drive, functions, or cron are configured. |
 
+| D-021 | Hybrid modular V2 direction approved: Drive originals + Supabase metadata/auth + protected delivery + PDF.js. | Preserve existing portal and identities; cutover after parity and security gates. |
+| D-022 | Defer additional ZIP worker/provider until load and cost are measured. | No unnecessary infrastructure or subscription. |
+| D-023 | Prepare security patches against disposable PostgreSQL fixtures; never deploy to an ambiguous live target. | Explicit approval, migration baseline, backup and real authorization tests required. |
+
 ## Open confirmations
 
 - Which Supabase project is the intended current staging/production target?

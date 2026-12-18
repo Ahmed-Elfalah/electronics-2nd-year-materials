@@ -3,20 +3,26 @@
 **Snapshot date:** 2026-12-18  
 **Scope:** Repository inspection only; not a live production certification.
 
+## V2 owner approval — 2026-12-18
+
+Owner approved the hybrid modular architecture on 2026-12-18: retain static GitHub Pages and the existing UI/Auth/tracker; Drive stores original files, Supabase manages canonical metadata and authorization after cutover, protected Edge Functions mediate delivery, PDF.js provides in-portal viewing. Large ZIP worker/provider is deferred until measured need and cost validation. This is directional approval, not authorization to mutate the live database or Drive permissions. R01 migration provenance, environment identity, full per-file permissions and authenticated browser/JWT tests remain open; detailed R02 design, retention, cost and release gates remain open.
+
+PR #12 prior head 5b79d889: workflow 50192866380 completed successfully. Next: prepare V2-01A candidate on a separate branch; no live deployment.
+
 ## Executive status
 
-The main branch contains a substantial static student portal, multi-term catalog, Supabase tracking/admin system, material publishing, notifications, Drive import suggestion code, and shareable PDF support. Latest observed main commit is 2026-11-28. Code/CI baseline is in good shape, but documentation and live-environment status require reconciliation.
+The main branch contains a substantial static student portal, multi-term catalog, Supabase tracking/admin system, material publishing, notifications, Drive import suggestion code, and shareable PDF support. Latest observed application-code baseline is 2026-11-28; Project Brain documentation was subsequently merged. Code/CI baseline is in good shape, but documentation and live-environment status require reconciliation.
 
-**Overall:** PR #10 CI passed; PR #5 remains open and not mergeable; current Pages/Supabase/Drive runtime state was not verified.
+**Overall:** PR #10 CI passed; PR #5 remains open and not mergeable; Supabase and Drive have now been reviewed read-only. Pages deployment and authenticated browser behavior remain unverified.
 
 ## GitHub state
 
 - Public repository; default branch main.
-- Main SHA: b6f1c1e622dd034aeb0604688bc6bbf54209bf0d.
-- Main commit: 2026-11-28 19:00:59 UTC — “Organize course materials and polish PDF preview (#10)”.
+- Main SHA at the Platform V2 planning review: 0f1c8540a82027f2913d4720d578f721c216f92e (merged Project Brain documentation).
+- Application-code baseline b6f1c1e: 2026-11-28 19:00:59 UTC — “Organize course materials and polish PDF preview (#10)”.
 - PRs #1–#4 and #6–#10 are merged.
 - PR #5 remains open: “Show account email and event details in admin analytics”.
-- PR #11 is the Project Brain documentation PR on docs/project-brain-2026-12-18 (14 documentation/readme files); it is open and was reported mergeable=true. Main does not contain these docs until PR #11 is merged.
+- PR #11 (Project Brain, 14 documentation/readme files) is merged into main at 0f1c854.
 - PR #5 branch: admin-account-activity-details. GitHub reported mergeable=false; the reason was not established. No Actions run or combined status was found for its head. Do not assume its changes are in main.
 - PR #5 touches js/admin/app.js, js/admin/supabase-adapter.js, and js/tracker.js. It adds event-property chips to user/session timelines, user email in the activity table, a clearer session-ended label, and a tracker classification refinement.
 - 18 branches were visible at inspection time, including historical feature/fix branches. No cleanup was performed.
@@ -25,10 +31,11 @@ The main branch contains a substantial static student portal, multi-term catalog
 
 Latest successful workflow found:
 - Workflow: Portal Security and Regression Tests.
-- Run ID: 50177192847.
-- PR #11 initial documentation commit: d608705; the PR now also contains later documentation-only follow-up commits.
+- Latest verified PR #11 final-head run: 50177426084, completed successfully.
+- Earlier PR #11 initial-head run: 50177192847.
+- PR #11 initial documentation commit: d608705; final head: 6a2c67b.
 - Job: node-tests; conclusion: success on the initial documentation commit.
-- No separate Actions run was found for the later documentation-only follow-up commits.
+- The final-head run was subsequently found and succeeded before merge.
 - The immediately preceding application-code baseline also passed on PR #10 head commit 51ff3e0 in run 46178885921.
 
 Explicit test totals in that run:
@@ -55,7 +62,7 @@ The workflow does not trigger on arbitrary main pushes. It triggers on configure
 - Migration 003 contains the original 75 keys; migration 016 adds eight.
 - RESOURCE_REGISTRY.md and older reports still describe 75 and are historical.
 
-## Live services — not verified in this audit
+## Live services — initial status (superseded by R01 follow-up)
 
 ### GitHub Pages
 README documents:
@@ -66,7 +73,7 @@ The URL and currently served commit were not independently verified as reachable
 ### Supabase
 - Browser config points to project ref qgcabhbwlzalvfqpdzfl.
 - Browser config uses a publishable key.
-- No live database connection or migration-history query was performed.
+- The initial Project Brain audit did not query the live database. During V2-R01, read-only access succeeded via Fel7o6; see the detailed audit report. No SQL writes were performed.
 - FINAL_STAGING_VERIFICATION_REPORT.md (2026-11-05) reports migrations 001–005 applied to an electronics-materials-staging project.
 - supabase/TRACKING_RPCS.md reports migrations 007 and 008 present/applied in its verified environment and says migration 009 had not yet been applied to production at the time of that document.
 - There is no reliable current evidence confirming whether 009 or 011–020 are applied to the current target project.
@@ -86,6 +93,10 @@ The repository contains Google Identity/Picker integration and Drive links. Actu
 - supabase/SEEDING.md — covers setup through 015, not the later 016–020 additions.
 - ADMIN_DASHBOARD.md — route/module inventory predates the current materials and notifications modules.
 
+## Platform V2 planning
+
+The owner approved the goal of managing academic and material structures without AI, using Drive as storage, providing in-platform file viewing/downloads and extending the individual student activity timeline. See [PLATFORM_V2_PLAN.md](PLATFORM_V2_PLAN.md). This is a proposed engineering plan; implementation has not started. V2-R01 is substantially advanced. Repository/Drive inventory is complete; live Supabase read-only review now succeeded through the Fel7o6 connection. See [V2_R01_REVIEW.md](V2_R01_REVIEW.md) and [V2_R01_SUPABASE_REVIEW.md](V2_R01_SUPABASE_REVIEW.md). Live project electronics-materials-staging (qgcabhbwlzalvfqpdzfl) is ACTIVE_HEALTHY. Drive: 58 folders, 51 registry matches, seven absent from static registry (all Java), 126 non-folder entries, 96 PDFs, ~347 MB. Live audit found 19 migration files in repo and no discoverable live migration ledger; the expected migration-defined schema/data is substantially present, so blind replay is prohibited. One critical public RLS-disabled _test_table has broad anon/authenticated CRUD grants. The public SECURITY DEFINER inventory contains 23 functions: 5 anon-executable (four intended anonymous tracking RPCs plus is_admin) and 20 authenticated-executable. Browser context was unavailable, so UI and JWT/RLS negative tests remain unrun. No writes were made. Remaining R01 gates: migration baseline reconciliation, full three-way Drive/catalog/DB parity, confirm environment role, authenticated browser and negative authorization tests. No production changes.
+
 ## Immediate next step
 
 Verify the actual Supabase target and applied migration history, RLS, Edge Functions, Vault secrets, and cron schedule before further live database work. In parallel, reconcile PR #5 and align registry documentation/tests with the current 83-entity catalog.
@@ -95,6 +106,25 @@ Verify the actual Supabase target and applied migration history, RLS, Edge Funct
 | Date | Scope | Result |
 |---|---|---|
 | 2026-12-18 | Repository tree, catalog, source, migrations, tests, PRs, branches, latest CI | Reviewed; live Pages/Supabase/Drive not verified |
-| 2026-12-18 | Project Brain PR #11 | 14 documentation/readme files; CI run 50177192847 succeeded; PR remains unmerged |
+| 2026-12-18 | Project Brain PR #11 | 14 documentation/readme files; CI run 50177192847 succeeded; PR merged; final-head CI run 50177426084 succeeded |
 | 2026-11-28 | PR #10 CI head commit | Workflow run 46178885921 succeeded |
 | 2026-11-05 | Historical staging/security report | 001–005 staging verification reported; see original report |
+
+
+## 2026-12-18 — R01 parity and security follow-up
+
+**Branch/PR state:** main remains at the reviewed baseline 0f1c8540a82027f2913d4720d578f721c216f92e. PR #12 remains a draft on docs/platform-v2-review-plan; its current head is 908d482043171ff2e31ed894706bbf39176d412f. No combined status checks or workflow runs are recorded for this latest docs-only head. PR #5 remains open and mergeable=false, based on an older main SHA (785e319...); do not merge it blindly.
+
+**Drive / registry / database parity:**
+- 58 folders inventoried; 51 folder IDs in the registry and 51 in resources, exact match.
+- 50/50 scanner source folders are in the registry; the term root is not a scan source.
+- 107 distinct current file IDs in registered scanner sources; all 80 resource file IDs are present in that current scan; 27 current scan IDs have no resource row.
+- 7 unregistered Java folders contain 19 files (12 PDFs, 7 other); none are represented in the registry, scanner table or resources.
+- Scanner table has 117 rows: 107 latest-scan rows and 10 stale folder associations across 10 IDs. Do not treat stale associations as deletions; implement explicit move review.
+- Current unique Drive inventory reconciles to 126 files (107 registered-source IDs + 19 files in the seven unregistered folders), 96 PDFs, approx. 347 MB.
+
+**Live Supabase:** electronics-materials-staging (qgcabhbwlzalvfqpdzfl) is ACTIVE_HEALTHY, PostgreSQL 17.11. The live migration list remains empty despite substantial migration-defined schema/data being present. Treat this as migration provenance/baseline debt; do not replay migrations 001–020 or migration 009. The public _test_table is RLS-disabled, empty, has no detected dependencies or code references, and grants broad access to anon, authenticated, and service_role. Postgres default privileges in public also grant browser roles broad access to future tables, sequences and functions. is_admin() is SECURITY DEFINER and grants anon execution even though inspected callers and RLS policies require authenticated users. No hosted changes were made.
+
+**Scanner review:** three raw rows are reviewable; one is a stale association for a static resource, one is already published, and one is a current lecturer-root copy of Java-Exam-Playbook.pdf with a different Drive ID but identical MD5 to the published copy. The suggestion RPC filters by latest scan and non-NULL published_at; it does not checksum-deduplicate and could re-offer a current static resource whose published_at is NULL. No file was published or deleted.
+
+**R01 gates still open:** migration baseline/provenance, confirmation whether the staging-named Supabase project is currently student-facing (the public frontend config points to it), and authenticated browser/JWT negative tests. Browser connector could not access the originating browser context. The R01 three-way folder/file-ID reconciliation is now complete. No SQL, data, secret, Drive permission or production changes were made.

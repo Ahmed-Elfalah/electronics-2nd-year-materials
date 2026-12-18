@@ -2,6 +2,41 @@
 
 GitHub commits and PR diffs remain the detailed source of truth.
 
+## 2026-12-18 — V2 hybrid architecture approved
+
+- Owner approved the hybrid modular architecture on 2026-12-18: retain static GitHub Pages and the existing UI/Auth/tracker; Drive stores original files, Supabase manages canonical metadata and authorization after cutover, protected Edge Functions mediate delivery, PDF.js provides in-portal viewing. Large ZIP worker/provider is deferred until measured need and cost validation. This is directional approval, not authorization to mutate the live database or Drive permissions. R01 migration provenance, environment identity, full per-file permissions and authenticated browser/JWT tests remain open; detailed R02 design, retention, cost and release gates remain open.
+- Prior PR #12 head 5b79d889 passed workflow 50192866380. No production changes.
+
+## 2026-12-18 — R01 three-way parity follow-up
+
+- Reconciled 51 registry folder IDs with 51 database resource folder IDs (51/51); 50/50 scanner source folders are registered. The root folder is intentionally not a scanner source.
+- Latest scan at 00:25:02.388 UTC: 107 current file IDs, 80/80 resource file IDs present, 27 scanner-only IDs. The scanner table holds 117 rows including 10 stale folder associations across 10 file IDs; these are move/location-history candidates, not deletions.
+- Confirmed seven unregistered Java folders contain 19 files (12 PDFs, 7 other), absent from registry, scanner and resources. Total current Drive inventory reconciles to 126 unique files, 96 PDFs and approx. 347 MB.
+- Confirmed three raw reviewable rows: one stale static resource association, one already-published Playbook copy, and one current Playbook copy with a different Drive ID but identical size/MD5 to the published copy. The scanner suggestion RPC does not checksum-deduplicate and only excludes resources with non-NULL published_at.
+- Confirmed _test_table has no detected code/database dependencies, zero rows, RLS disabled and broad anon/authenticated/service_role grants. Postgres default privileges in public also grant anon/authenticated broad access to future tables, sequences and functions. is_admin() anon EXECUTE is unnecessary for inspected callers/policies; preserve the four anonymous tracking RPCs.
+- Updated R01 evidence and roadmap. No SQL, migration, Drive write, file publication/deletion, permission change, or production setting change.
+
+## 2026-12-18 — V2-R01 live Supabase review (Fel7o6)
+
+- Connected to electronics-materials-staging (qgcabhbwlzalvfqpdzfl), ACTIVE_HEALTHY, and completed read-only schema, RLS, SECURITY DEFINER, views, extensions, Edge Function, cron, catalog and Drive scanner review.
+- Found no discoverable live migration ledger despite 19 repo migrations; schema and seed data are substantially present, so this is a provenance/baseline gap, not proof of absent schema. Confirmed critical RLS-disabled public._test_table with broad anon/authenticated CRUD grants; 23 public SECURITY DEFINER functions (5 anon-executable, 20 authenticated-executable); disabled leaked-password protection; policy/performance findings; no Storage buckets; 50/50 registered Drive scan sources and 3 pending suggestions.
+- Clarified that browser-context access was unavailable; authenticated UI and negative JWT/RLS tests remain open. Corrected live published-resource count to 79.
+- Added V2_R01_SUPABASE_REVIEW.md. No database, secrets, function, cron or production settings changed.
+
+## 2026-12-18 — V2-R01 partial review
+
+- Recursively inventoried 58 folders in the published term Drive root; 126 non-folder entries, 96 PDFs and ~347 MB of reported sizes.
+- Matched all 51 unique static registry folder IDs; found seven additional folders in Java (19 direct file entries, 12 PDF).
+- Confirmed public reader permission on root and sampled PDF, and identified a possible duplicate Playbook with different IDs.
+- Exact configured Supabase project denied read access; public Pages/admin web-reader attempts failed. Full live parity and authenticated smoke tests remain blocked.
+- Added V2_R01_REVIEW.md; no code, data, permissions or live settings changed. R01 remains partial.
+
+## 2026-12-18 — Platform V2 planning
+
+- Owner approved self-service academic/material management, Drive as storage, in-platform PDF viewing and downloads, and expanded student activity timelines.
+- Documented staged review, delivery gates, privacy limits and migration constraints in PLATFORM_V2_PLAN.md; next task is V2-R01, read-only baseline review.
+- No application code, database, Drive content or live settings changed.
+
 ## 2026-12-18 — Project Brain created
 
 - Inspected repository tree, catalog, generated registry, JavaScript/admin modules, migration inventory, Edge Functions, tests, CI workflow, branches, PRs, and recent CI evidence.
@@ -9,7 +44,7 @@ GitHub commits and PR diffs remain the detailed source of truth.
 - Recorded the current 83-entity catalog and eight additions from migration 016.
 - Recorded stale PR #5 and unknown live Pages/Supabase/Drive deployment state.
 - This documentation work does not change application code, catalog data, migrations, or live services.
-- Opened PR #11 with 14 documentation/README files. GitHub Actions run 50177192847 passed on the initial documentation commit d608705. Follow-up edits to PROJECT_STATUS.md, PROJECT_BRAIN.md, and CHANGELOG.md were documentation-only; no separate run was found for those follow-up commits. The PR remains open and unmerged.
+- Opened PR #11 with 14 documentation/README files. GitHub Actions run 50177192847 passed on the initial documentation commit d608705. Final-head CI run 50177426084 also passed. PR #11 was squash-merged into main at 0f1c854.
 
 ## 2026-11-28 — Latest main baseline
 
