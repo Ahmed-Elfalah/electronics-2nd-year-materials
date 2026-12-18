@@ -133,3 +133,17 @@ node --test qa/v2-03-04-local/supplemental.test.mjs qa/v2-03-04-local/workflow.t
 ## Repository handoff
 
 This branch adds documentation, synthetic test fixtures and logs only. Tests in `qa/v2-03-04-local/` import the candidate modules directly. The candidate parent is `30936417c84cecb1b1102520a03cbe2d0c056d6d`. No provider acceptance or release is claimed.
+
+## Local verification continuation (2026-12-18)
+
+- **Verified base SHAs before execution:**
+  - `codex/v2-03-04-local-evidence`: `025011760765a99e0f81cfaf6867e1890c33ecb9`
+  - PR #41 (`fix/v2-rpc-business-conflicts`): `8b86dfcb00e5f40c81d16b36ed053098756f7991`
+  - PR #42 (`fix/v2-local-upload-session-auth`): `30936417c84cecb1b1102520a03cbe2d0c056d6d`
+  - `main`: `0f1c8540a82027f2913d4720d578f721c216f92e`
+- **Local tool availability:** `node` v24.18.0, `git` 2.55.0.windows.2, `gh` 2.96.0, Google Chrome (headless). `docker`, `supabase`, `psql`, `postgres`, `pg_ctl`, and `initdb` are not installed on this machine, so local PostgreSQL 17 / Supabase CLI stacks could not be started locally.
+- **Repository Node & catalog suite:** Executed all 27 Node test scripts from `.github/workflows/portal-tests.yml` (`node-tests` job) plus `node scripts/build-portal.js --check` against `025011760765a99e0f81cfaf6867e1890c33ecb9`: **28/28 passed, 0 failed**.
+- **Headless Chrome browser smoke suite:** Executed all 5 V2 mock-mode browser fixtures (`tests/v2-02-academic-browser.html`, `tests/v2-03-material-browser.html`, `tests/v2-03c-upload-browser.html`, `tests/v2-03-upload-panel-browser.html`, `tests/v2-04-review-browser.html`) with Chrome `--headless=new --window-size=390,844`: **5/5 passed (`V2_BROWSER_PASS`)**.
+- **Apply & rollback synthetic lifecycle (`qa/v2-03-04-local/apply-restore-lifecycle.test.mjs`):** Verified single-item review → approve → apply → restore (rollback) → `PT409` stale-revision and double-restore conflict refusal, plus batch apply → `driveHistory` → whole-batch `restoreDriveOperation` undo → duplicate-undo `PT409` refusal against `js/admin/contract.js` + `js/admin/mock-adapter.js`: **2/2 passed**.
+- **Consolidated synthetic QA suite:** Executed all 8 test files in `qa/v2-03-04-local/` covering file preparation, batch planning, inventory matching, review, save orchestration, simulated scheduling, acceptance fixture dry run, and apply/rollback: **26/26 passed, 0 failed, 0 skipped**. [Consolidated log](../qa/v2-03-04-local/consolidated-local-results.log).
+- **Remaining blockers (unchanged):** No live Google Drive requests, hosted database writes, migrations, runtime activations, deployments, merges, or V2-05 work were performed. Real provider acceptance remains blocked pending an owner-approved disposable test environment (separate from `electronics-materials-staging`), confirmed test application identity/permissions on `Electronics V2 Testing`, and explicit approval for the bounded fixture write.
