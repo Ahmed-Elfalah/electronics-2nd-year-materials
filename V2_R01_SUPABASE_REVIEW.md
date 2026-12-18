@@ -149,6 +149,17 @@ A second catalog inspection confirmed that public._test_table:
 
 This is a confirmed exposure, not just a linter warning. Do not drop the table automatically. The least-destructive candidate remediation is to enable RLS and revoke direct table privileges from PUBLIC, anon, and authenticated, while retaining service_role access unless a separate server-dependency review proves it unnecessary. This preserves the object and its contents while removing browser-role access. No remediation was applied.
 
+### Default-privilege root cause
+
+The live pg_default_acl catalog shows that objects created by role postgres in schema public receive default privileges for anon, authenticated and service_role:
+- tables: all table privileges;
+- sequences: read/write/use privileges;
+- functions: EXECUTE.
+
+This explains why a manually created public._test_table inherited broad browser-role access, and why public.is_admin() retained an anon grant even though migration 001 revoked only PUBLIC and then granted authenticated. The repository migrations generally use explicit GRANT/REVOKE statements for application tables and RPCs; migration 008 intentionally grants anon to the four anonymous visitor/session/event RPCs.
+
+Candidate hardening after migration-baseline reconciliation: revoke anon and authenticated from postgres-owned default privileges on public tables, sequences and functions, then require each future migration to grant only the exact roles it needs. Existing object grants are not changed by ALTER DEFAULT PRIVILEGES. Preserve service_role defaults only if the owner accepts that server-side trust boundary; do not alter Supabase-managed supabase_admin defaults or storage/graphql schemas as part of this scoped fix. Audit every existing migration and integration path before applying.
+
 ### Exact is_admin() privilege and caller review
 
 The live public.is_admin() function is STABLE SECURITY DEFINER, uses an empty search_path, and returns only whether auth.uid() exists in public.admin_users. Its explicit ACL grants EXECUTE to anon, authenticated, and service_role.
