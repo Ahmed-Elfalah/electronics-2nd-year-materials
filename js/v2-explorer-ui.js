@@ -580,7 +580,7 @@
       });
 
       main.appendChild(grid);
-      rootEl.append(bannerWrap, main, renderFooter());
+      rootEl.append(bannerWrap, main);
     }
 
     function renderExplorerView(rootEl, loc) {
@@ -864,7 +864,7 @@
       content.appendChild(itemsList);
       layout.append(sidebar, content);
       main.append(bc, mobileTabs, layout);
-      rootEl.append(topbar, main, mobileBar, renderFooter());
+      rootEl.append(topbar, main, mobileBar);
     }
 
     function render() {

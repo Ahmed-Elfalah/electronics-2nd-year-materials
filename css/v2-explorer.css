@@ -31,21 +31,21 @@
 }
 
 [data-theme="dark"] {
-  --v2-navy: #0B1933;
-  --v2-bg: #07111F;
-  --v2-surface: #0F1C2E;
-  --v2-surface-low: #16263E;
-  --v2-surface-container: #1C314F;
-  --v2-text: #E8F0FE;
-  --v2-muted: #9DB0CE;
-  --v2-border: #253855;
-  --v2-primary: #3B82F6;
-  --v2-primary-hover: #2563EB;
-  --v2-success-bg: #113524;
+  --v2-navy: #0D1E42;
+  --v2-bg: #050B16;
+  --v2-surface: #111F36;
+  --v2-surface-low: #182C4A;
+  --v2-surface-container: #213A61;
+  --v2-text: #F1F5F9;
+  --v2-muted: #A9BCD8;
+  --v2-border: #2C466D;
+  --v2-primary: #2563EB;
+  --v2-primary-hover: #3B82F6;
+  --v2-success-bg: #0F3A26;
   --v2-success-text: #86EFAC;
-  --v2-warning-bg: #3B2809;
+  --v2-warning-bg: #3F2A08;
   --v2-warning-text: #FCD34D;
-  --v2-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --v2-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
 [data-theme="dark"] .v2-modal-term-btn:disabled {
