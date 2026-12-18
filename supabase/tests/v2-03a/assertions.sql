@@ -28,7 +28,7 @@ begin
  begin perform public.v2_change_material_node(a,1,'move',null,null,b);raise exception 'cycle accepted';exception when invalid_parameter_value then null;end;
  result:=public.v2_change_material_node(f,1,'edit','Lecture 01.pdf',5);
  if (result->>'id')::uuid<>f or (result->>'revision')::int<>2 then raise exception 'identity or revision changed';end if;
- begin perform public.v2_change_material_node(f,1,'archive');raise exception 'stale accepted';exception when serialization_failure then null;end;
+ begin perform public.v2_change_material_node(f,1,'archive');raise exception 'stale accepted';exception when sqlstate 'PT409' then null;end;
  perform public.v2_change_material_node(f,2,'move',null,null,a);
  begin perform public.v2_change_material_node(a,1,'archive');raise exception 'parent archive accepted';exception when object_not_in_prerequisite_state then null;end;
  begin perform public.v2_change_academic_node('source','oop-java:lectures',1,'archive');raise exception 'source archive accepted';exception when object_not_in_prerequisite_state then null;end;

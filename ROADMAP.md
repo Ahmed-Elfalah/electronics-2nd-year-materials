@@ -212,3 +212,13 @@ PR #37 head `fa1081fc21b4327e9c035eb385741b579c1870cd` independently verified: p
 ## Local Supabase smoke gate — 2026-12-18
 
 #38 final CI verified 21/21 (50219608485, `3ed29310df6e1f33bf0a538c650dca78a9bf11ec`). Owner approved local CLI + Docker after hosted free-project creation and temporary staging restoration were rejected by quota. [Local smoke](docs/V2_LOCAL_SUPABASE_SMOKE.md) adds a separate disposable CI stack with real local Auth, JWT and RLS probe, no hosted credentials, and cleanup. The local chat runner cannot execute Docker; new head CI is the verification gate. This is infrastructure smoke only, not product schema, Drive or full provider acceptance. V2-03/04 and staging restoration remain open. No live changes.
+
+
+## Local material authorization — 2026-12-18
+
+#39 final head `dc4411b65eb4be5c558c0ac4c5c92709688929a6` passed [22/22](https://github.com/Ahmed77khaled/electronics-2nd-year-materials/actions/runs/50221570836), including real local Auth/RLS logs. The next isolated batch integrates candidate V2-01C/02B/03A SQL with native Auth and tests admin, student, anonymous, direct-table and fresh-JWT privilege-escalation paths. See [local smoke and material authorization](docs/V2_LOCAL_SUPABASE_SMOKE.md). The minimal catalog fixture is not a production clone. No Drive/provider writes, live changes or release; final-head CI must pass 22/22 before moving on to upload/session RPCs. TrainerPro staging restore remains blocked by quota.
+
+
+### Local material conflict repair — 2026-12-18
+
+Intermediate #40 run 50222456242: 21/22; local material stale-revision request timed out. Official Supabase guidance identifies custom 40001 business errors as retry triggers. Candidate material conflict now PT409/HTTP 409; SQL and mock assertions, Arabic UI and native HTTP no-mutation check updated. See [regression notes](docs/V2_LOCAL_SUPABASE_SMOKE.md). Academic and Drive deterministic conflicts are known follow-up release blockers; audit after current repair reaches 22/22. No live changes or provider acceptance.

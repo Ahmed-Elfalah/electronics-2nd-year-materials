@@ -108,7 +108,7 @@ begin
  select * into n from v2_material_private.nodes where id=p_id for update;
  if not found then raise exception using errcode='55000',message='Material missing';end if;
  perform v2_material_private.assert_source(n.source_id);
- if n.revision<>p_revision then raise exception using errcode='40001',message='Stale revision';end if;
+ if n.revision<>p_revision then raise exception using errcode='PT409',message='Stale revision';end if;
  prev:=to_jsonb(n);
  if p_action='edit' then
   if n.archived or p_title is null or p_sort_order is null or p_parent is not null then raise exception using errcode='22023',message='Invalid edit';end if;

@@ -37,7 +37,7 @@ for(const p of ['js/admin/contract.js','js/admin/academic.js','js/admin/material
  await assert.rejects(D.call('changeAcademicNode',{kind:'source',key:s.key,revision:1,action:'archive'}),e=>e.code==='55000');
  const edited=await change(f,'edit',{title:'Renamed.pdf',sortOrder:2});
  assert.equal(edited.id,f.id);
- await assert.rejects(change(f,'archive'),e=>e.code==='40001');
+ await assert.rejects(change(f,'archive'),e=>e.code==='PT409');
  const moved=await change(edited,'move',{parent:a.id});assert.equal(moved.parent_id,a.id);
  const archived=await change(moved,'archive');assert.equal(archived.archived,true);
  assert.equal((await change(archived,'restore')).archived,false);
