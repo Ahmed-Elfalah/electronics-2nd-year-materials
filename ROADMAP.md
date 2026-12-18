@@ -83,3 +83,8 @@ The latest observed workflow emitted a Node.js 20 action-runtime deprecation war
 ## Definition of done
 
 A feature is complete only when source/generated output agree, relevant tests pass, live checks are performed where affected, security/privacy boundaries remain intact, PR/merge status is explicit, and PROJECT_STATUS.md/ROADMAP.md/CHANGELOG.md contain evidence and the next handoff.
+
+
+## V2-01A — 2026-12-18
+
+V2-01A candidate staged for review; verify disposable PostgreSQL CI, resolve migration provenance/target identity and backup/restore gates, then obtain explicit hosted deployment approval. V2-01B will separately address default privileges, including global PUBLIC function EXECUTE, and actual RPC authorization tests.
