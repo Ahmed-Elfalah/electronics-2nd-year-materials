@@ -64,6 +64,18 @@ sql < "$repo/supabase/tests/v2-local-smoke/material-baseline.sql"
 for patch in v2-01c-academic-candidate v2-02b-academic-lifecycle-candidate v2-03a-material-foundation-candidate; do
   sql < "$repo/supabase/patches/$patch.sql"
 done
+# Install only the isolated upload/session candidate stack after the native
+# Auth + academic/material baseline. No Drive credentials or network calls.
+for patch in \
+  v2-03c2-upload-reservations-candidate \
+  v2-03c2b-drive-verification-candidate \
+  v2-03c2c-upload-lifecycle-candidate \
+  v2-03c2d-broker-integration-candidate \
+  v2-03c2e-runtime-auth-candidate \
+  v2-03-upload-ui-session-candidate \
+  v2-03-upload-reconciliation-candidate; do
+  sql < "$repo/supabase/patches/$patch.sql"
+done
 sql -c "notify pgrst, 'reload schema';"
 # Wait for PostgREST schema cache through a harmless check; no writes retried.
 node --input-type=module - "$scratch/status.json" <<'JS'
@@ -81,3 +93,4 @@ for(let i=0;i<20;i++){
 throw Error('Schema cache did not load');
 JS
 node "$repo/tests/test-v2-local-material-auth.mjs" "$scratch/status.json" "$container"
+node "$repo/tests/test-v2-local-upload-auth.mjs" "$scratch/status.json" "$container"
