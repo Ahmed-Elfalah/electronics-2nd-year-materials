@@ -261,3 +261,18 @@ details summary { cursor: pointer; color: var(--navy); font-weight: 700; } pre {
 .withdraw-notice-dialog [data-withdraw-status] { margin-top: 6px; }
 @media (max-width: 400px) { .sent-notification-list li { flex-direction: column; } }
 
+
+/* V2-02A academic manager */
+.academic-manager { max-width: 900px; }
+.academic-manager label { display: grid; gap: 5px; min-width: 0; font-weight: 600; }
+.academic-manager input, .academic-manager select { width: 100%; max-width: 100%; min-height: 44px; padding: 7px 10px; border: 1px solid #CBD5E1; border-radius: 8px; font: inherit; background: #fff; color: #172B4D; }
+.academic-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 16px 0; }
+.academic-toolbar label { flex: 1 1 200px; }
+.academic-form fieldset { display: grid; gap: 12px; padding: 14px; border: 1px solid #CBD5E1; border-radius: 10px; min-inline-size: 0; }
+.academic-manager [hidden] { display: none !important; }
+.academic-form legend { font-weight: 800; padding: 0 5px; }
+.academic-form details summary { cursor: pointer; }
+.academic-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.academic-list li { border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px; display: grid; gap: 3px; overflow-wrap: anywhere; }
+.academic-list small, .academic-list bdi { font-size: 12px; color: var(--muted); }
+.academic-manager button:focus-visible, .academic-manager input:focus-visible, .academic-manager select:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }

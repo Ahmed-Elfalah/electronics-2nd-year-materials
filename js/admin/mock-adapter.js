@@ -115,7 +115,32 @@
   }
   function clickEv(x) { return /resource_click|youtube_click|folder_link_clicked/.test(x.eventName); }
 
+  // In-memory academic preview. Never persists or reaches Supabase.
+  var academic = {
+    level:[{key:'year-2',title:'الفرقة الثانية',sort_order:2}],
+    term:[{key:'year-2-t1',title:'الترم الأول',level_key:'year-2',number:1,status:'published'}],
+    course:[{key:'mock-java',title:'Java (تجريبي)',term_key:'year-2-t1',sort_order:1,is_active:true}],
+    source:[]
+  };
+  function mockError(code) { return Object.assign(new Error('Mock academic validation'),{code:code}); }
   var raw = {
+    listAcademicNodes: function(kind,after,limit) {
+      if(!Object.hasOwn(academic,kind)||!Number.isInteger(limit)||limit<1||limit>100)throw mockError('22023');
+      return academic[kind].filter(function(row){return row.key>after;}).sort(function(a,b){return a.key<b.key?-1:a.key>b.key?1:0;}).slice(0,limit).map(function(row){return Object.assign({},row);});
+    },
+    createAcademicNode: function(input) {
+      var req=root.AdminAcademic.makeRequest(input), kind=req.kind;
+      var parentKind={term:'level',course:'term',source:'course'}[kind];
+      if(parentKind&&!academic[parentKind].some(function(row){return row.key===req.parentKey;}))throw mockError('23503');
+      var key=kind==='course'?req.parentKey+'-'+req.key:kind==='source'?req.parentKey+':'+req.key:req.key;
+      if(academic[kind].some(function(row){return row.key===key;}))throw mockError('23505');
+      var row={key:key,title:req.title,sort_order:req.sortOrder};
+      if(kind==='term'){row.level_key=req.parentKey;row.number=req.termNumber;row.status='planned';}
+      if(kind==='course'){row.term_key=req.parentKey;row.is_active=false;}
+      if(kind==='source'){row.course_key=req.parentKey;row.source_key=req.key;row.status='draft';}
+      academic[kind].push(row);
+      return {kind:kind,key:key,id:null};
+    },
     checkAccess: function () { return { granted: true, admin: { name: 'مشرف تجريبي', email: 'admin@example.test', avatarUrl: null } }; },
     getFilterOptions: function () {
       return { courses: courses.map(function (c) { return { id: c.id, title: c.title }; }) };
