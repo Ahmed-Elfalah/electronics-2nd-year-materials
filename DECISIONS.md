@@ -155,3 +155,8 @@ Separate refresh from scan submission. Approval is an audited, reversible decisi
 ## V2-04 isolated scheduling — 2026-12-18
 
 #36 passed 21/21 (50218205029). [Scheduler and monitoring](docs/V2_04_SCHEDULE.md) adds opt-in automatic dispatch, bounded 1/5-minute transient retries, permission holds and admin status. Local Node 51/51, Chromium fixture and four mock viewport checks passed. See stacked PR for final 100% gate. No live scheduling. Provider and release gates remain open.
+
+
+## RPC conflict audit and mandatory UX gate — 2026-12-18
+
+PR #40 final `d839cc5558c5389fa8d3d160de0013fd3fbdd42e` verified [22/22](https://github.com/Ahmed77khaled/electronics-2nd-year-materials/actions/runs/50223308004), including native local material RPCs. [Conflict contract](docs/V2_RPC_CONFLICT_CONTRACT.md) replaces 22 remaining deterministic 40001 raises in eight candidate patches with PT409, aligns UI/runtime/tests and adds regression checks. Final-head 22/22 CI required before upload/session native local integration. Owner approved [hard stop before V2-05](PLATFORM_V2_PLAN.md): finish V2-03/04 then jointly design student UX; explicit approval before implementation. Tracking/monitoring is cross-cutting per feature with confirmed vs estimated outcomes, attribution, privacy and retention safeguards; validate gaps before closing V2-03/04. Real provider acceptance, release, and TrainerPro staging restoration remain unresolved. No hosted changes.
