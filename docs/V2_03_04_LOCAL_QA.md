@@ -166,3 +166,26 @@ This branch adds documentation, synthetic test fixtures and logs only. Tests in 
   1. A non-secret reference to an owner-approved disposable test Supabase/database environment (never `electronics-materials-staging`).
   2. Confirmation from the authorized operator that the test application OAuth/service identity is configured and scoped to `Electronics V2 Testing` only.
   3. Explicit owner approval to enable the temporary test runtime and run the single-file fixture `v2-acceptance-fixture-01.txt` (upload + readback comparison, no automatic retry).
+
+## Local PostgreSQL 17 Docker fixture execution (2026-12-18)
+
+With owner approval, Docker Desktop (`4.103.0`, Docker Engine `29.10.2`, WSL2 backend) was installed on `D:\Docker` with WSL2 data root on `D:\DockerData\wsl` (no Windows reboot required; `com.docker.service` started).
+
+Executed all 11 V2-03 and V2-04 disposable PostgreSQL 17 (`postgres:17`) fixture suites via Git Bash against `8e3eefb4eb138d32ba8721786cb4e05b6905a48d`:
+- `supabase/tests/v2-03a/run.sh` — **PASS**
+- `supabase/tests/v2-03c2/run.sh` — **PASS**
+- `supabase/tests/v2-03c2b/run.sh` — **PASS**
+- `supabase/tests/v2-03c2c/run.sh` — **PASS**
+- `supabase/tests/v2-03c2d/run.sh` — **PASS**
+- `supabase/tests/v2-03c2e/run.sh` — **PASS**
+- `supabase/tests/v2-03-upload-ui/run.sh` — **PASS**
+- `supabase/tests/v2-03-reconciliation/run.sh` — **PASS**
+- `supabase/tests/v2-03-e2e/run.sh` — **PASS** (cross-layer client/runtime/broker + PG17 + synthetic Drive/Auth HTTP)
+- `supabase/tests/v2-04-snapshot/run.sh` — **PASS**
+- `supabase/tests/v2-04-sync/run.sh` — **PASS** (51 registry IDs + 3 file IDs, 5/8 generations, apply/restore, atomic batches, scheduler)
+
+**Result:** **11/11 passed, 0 failed.**
+
+### Remaining local stack note
+- `supabase/tests/v2-local-smoke/run.sh` (full multi-container `supabase start` stack) was not run locally because `Supabase CLI` is not installed and `D:\` currently has `4.98 GB` free after pulling `postgres:17` (a full `supabase start` stack requires additional image storage). That suite previously passed on GitHub Actions for PR #42 (`30936417c84cecb1b1102520a03cbe2d0c056d6d`, 22/22).
+- No production data, `electronics-materials-staging`, Google Drive writes, merges, deployments, or V2-05 work were performed.
