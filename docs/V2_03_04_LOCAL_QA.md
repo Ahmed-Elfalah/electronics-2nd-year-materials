@@ -189,3 +189,10 @@ Executed all 11 V2-03 and V2-04 disposable PostgreSQL 17 (`postgres:17`) fixture
 ### Remaining local stack note
 - `supabase/tests/v2-local-smoke/run.sh` (full multi-container `supabase start` stack) was not run locally because `Supabase CLI` is not installed and `D:\` currently has `4.98 GB` free after pulling `postgres:17` (a full `supabase start` stack requires additional image storage). That suite previously passed on GitHub Actions for PR #42 (`30936417c84cecb1b1102520a03cbe2d0c056d6d`, 22/22).
 - No production data, `electronics-materials-staging`, Google Drive writes, merges, deployments, or V2-05 work were performed.
+
+## Separate acceptance DB setup (`rudbosmvjphqioqkusiz`, 2026-12-18)
+
+With explicit owner confirmation, the isolated V2-03/04 candidate schema was applied to the separate acceptance project `electronics-v2-acceptance` (`rudbosmvjphqioqkusiz`):
+- Pre-check confirmed `0` tables in `public`.
+- Applied `batch1.sql` (`material-baseline.sql`, `v2-01c`, `v2-02b`, `v2-03a`) and `batch2.sql` (`v2-03c2`..`v2-03-upload-reconciliation`): both returned `HTTP 201` / `Success. No rows returned`.
+- Next step before the read-only Drive check and `v2-acceptance-fixture-01.txt`: deploy the isolated Edge Function runtime to `rudbosmvjphqioqkusiz` (requires `Supabase CLI` authenticated to `rudbosmvjphqioqkusiz`) and align the Service Account secret name.
