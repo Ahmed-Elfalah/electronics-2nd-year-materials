@@ -76,3 +76,8 @@ Earlier foundation includes core analytics schema, secure tracking RPCs, admin v
 - PR #5 is open and not in main. It proposes account email/event details in admin activity views and a tracker classification refinement.
 - Live Supabase migration state, Drive scanner deployment/schedule, and Pages availability remain unverified.
 - See PROJECT_STATUS.md and ROADMAP.md before continuing.
+
+
+## V2-01A — 2026-12-18
+
+2026-12-18 — V2-01A candidate: added isolated PostgreSQL fixture, transactional security SQL with preflight/verification and CI job. No live data or grants changed; no migration history modified.
