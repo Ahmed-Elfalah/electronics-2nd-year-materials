@@ -1,5 +1,5 @@
 # V2-03C2D — Integrated broker candidate
-Previous C2C 12/12 CI verified. C2D CI pending. No deployment or hosted migration.
+Previous C2C 12/12 CI verified. C2D CI verified 13/13 (50205664668, 0857bce). No deployment or hosted migration.
 
 ## Contract
 Server-only request-handler factory accepts POST, server-derived verified actor, request UUID/ordinal/mode headers, and bounded binary chunk body (1 MiB max). No browser actor or arbitrary Drive URI. Injected authorize/rpc/drive/key dependencies are mandatory; no default trust. A single call claims one operation, performs one provider operation, commits allowlisted result. Session URL encrypted before storage; responses contain only node, state and acknowledged/expected byte counts. Never return upstream error bodies, credentials, provider IDs or session URLs. Reconcile on interruption, expired session or ambiguous commit; no blind new ID or automatic write retry. Google protocol reference: https://developers.google.com/workspace/drive/api/guides/manage-uploads (reviewed); Supabase changelog markdown was inaccessible, no new runtime API dependency introduced.
