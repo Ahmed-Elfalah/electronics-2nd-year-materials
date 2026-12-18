@@ -63,7 +63,7 @@ const authorized=ok(await rpc('v2_upload_authorize',{p_admit:true},admin),'real 
 assert.equal(authorized,admin.id,'current local Auth session should authorize the current admin');
 assert.equal(ok(await rpc('v2_upload_authorize',{p_admit:false},admin),'session recheck'),admin.id);
 assert.equal(ok(await rpc('v2_upload_authorize',{p_admit:true},student),'student authorization'),null);
-assert.equal(ok(await call('/rest/v1/rpc/v2_upload_authorize',{method:'POST',body:{p_admit:true}}),'anonymous authorization'),null);
+denied(await call('/rest/v1/rpc/v2_upload_authorize',{method:'POST',body:{p_admit:true}}),'anonymous upload authorization');
 
 const request=randomUUID();
 const manifest=[{kind:'file',title:'local-session.pdf',parent_index:null,bytes:123,sha256:'a'.repeat(64)}];
