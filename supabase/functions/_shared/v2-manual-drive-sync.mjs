@@ -30,7 +30,7 @@ export async function processManualScan(options) {
   } catch (err) {
     // Only a definite SQL rejection can be marked failed. On lost ACK read
     // status, never post a compensating failure or replay an expired token.
-    if (['40001','22023','55000'].includes(err?.code)) return finish(null);
+    if (['PT409','22023','55000'].includes(err?.code)) return finish(null);
     throw err;
   }
 }
