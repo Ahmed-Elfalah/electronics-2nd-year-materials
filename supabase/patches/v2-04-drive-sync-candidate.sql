@@ -59,7 +59,7 @@ begin
   then raise exception using errcode='22023',message='Missing or inconsistent fingerprint'; end if;
   if not exists(select 1 from v2_sync_private.snapshots where id=p_id)
      and public.v2_drive_sync_context(p_scope)->>'fingerprint' is distinct from p_fingerprint
-  then raise exception using errcode='40001',message='Mapping or generation changed'; end if;
+  then raise exception using errcode='PT409',message='Mapping or generation changed'; end if;
   return public.v2_record_drive_snapshot(p_id,p_scope,p_captured_at,p_baseline_ref,
     p_inventory,p_baseline,p_proposals);
 end $$;
