@@ -40,7 +40,7 @@ assert.throws(()=>snapshotProposals(broken,previous),/INVALID_PARENT_CHAIN/);
 const calls=[];
 const window = {location:{search:''},SupabaseBridge:{getClient:()=>({rpc(name,args){
   calls.push([name,JSON.parse(JSON.stringify(args))]);
-  return name==='v2_review_drive_proposal' ? {error:{code:'40001'}} : {data:[]};
+  return name==='v2_review_drive_proposal' ? {error:{code:'PT409'}} : {data:[]};
 }})}};
 const ctx = vm.createContext({window,document:{dispatchEvent(){}},CustomEvent:class {}});
 for (const module of ['contract','supabase-adapter','drive-review']) {
@@ -65,7 +65,7 @@ for (const patch of [{current:null},{generation:3},{snapshot_id:'other'},{items:
 const D=window.AdminData, sid=scope.snapshot_id, id=items[0].id;
 await D.call('listDriveReviewScopes');
 await D.call('listDriveReview',sid,id,21);
-await assert.rejects(D.call('reviewDriveProposal',sid,id,1,'reviewed'),e=>e.code==='40001');
+await assert.rejects(D.call('reviewDriveProposal',sid,id,1,'reviewed'),e=>e.code==='PT409');
 assert.deepEqual(calls,[
   ['v2_list_drive_review_scopes',{}],
   ['v2_list_drive_review',{p_snapshot:sid,p_after:id,p_limit:21}],
