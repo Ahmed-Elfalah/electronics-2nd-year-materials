@@ -228,3 +228,7 @@ Admin #/drive-review reads bounded snapshot pages and writes review annotations 
 ## V2-04 isolated sync — 2026-12-18
 
 The trusted runDriveSync service reads term-scoped identities, scans an approved root, prepares proposals and saves them through a fingerprint-checked service RPC. AdminData still uses the session-guarded review RPCs. See [isolated sync evidence and limits](docs/V2_04_ISOLATED_DRIVE_SYNC.md).
+
+## V2-04 manual sync — 2026-12-18
+
+Manual requests use AdminData and a private scoped queue. A trusted worker claims a request and commits the result and outcome together. See [manual sync and recovery](docs/V2_04_MANUAL_SYNC.md).

@@ -6,7 +6,7 @@
     not_observed_review:'لم يظهر في الفحص', content_change_candidate:'تغيّر المحتوى',
     shared_identity_review:'أكثر من مرجع', unsupported_review:'نوع غير مدعوم'
   };
-  const decisions = {pending:'بانتظار المراجعة', reviewed:'تمت المراجعة', deferred:'مؤجل'};
+  const decisions = {pending:'بانتظار المراجعة', reviewed:'تمت المراجعة', deferred:'مؤجل', approved:'معتمد مبدئيًا'};
   const actions = {pending:'إعادة للمراجعة', reviewed:'تسجيل المراجعة', deferred:'تأجيل'};
   const size = 20;
   const validId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{10,150}$/.test(id);
@@ -125,9 +125,18 @@
     const summary = node('div',null,'dr-summary');
     const controls = node('div',null,'dr-bar');
     const stamp = node('strong');
-    controls.append(scopeSelect,stamp,refresh);
+    const scan = button('بدء فحص',requestScan,true);
+    const progress = node('p');
+    const labels = {
+      idle:'', queued:'الفحص في قائمة الانتظار. حدّث النتائج لمتابعته.',
+      running:'الفحص جارٍ. حدّث النتائج لمتابعته.', complete:'اكتمل الفحص اليدوي.',
+      partial:'تعذّر فحص بعض العناصر. أعد الفحص قبل الاعتماد.',
+      expired:'انتهت مهلة الفحص. يمكنك طلب فحص جديد.',
+      failed:'تعذّر إكمال الفحص. النتائج السابقة محفوظة. أعد المحاولة.'
+    };
+    controls.append(scopeSelect,stamp,refresh,scan);
     const warning = node('p');
-    summary.append(controls,node('p','تُحفظ قرارات المشرف للمراجعة فقط. تظل الملفات كما هي ولا تُنشر للطلاب.'),warning);
+    summary.append(controls,progress,node('p','تُحفظ قرارات المشرف للمراجعة فقط. تظل الملفات كما هي ولا تُنشر للطلاب.'),warning);
     const status = node('p',null,'dr-status');
     status.setAttribute('role','status');
     status.tabIndex = -1;
@@ -150,8 +159,26 @@
       view.setAttribute('aria-busy',String(value));
       for (const el of view.querySelectorAll('button,select')) {
         const blocked = locked && (list.contains(el) || (page?.current && pager.contains(el)));
-        el.disabled = value || blocked || (el === scopeSelect && !scopeSelect.options.length);
+        el.disabled = value || blocked || (el===scan && ['queued','running'].includes(scope?.manual)) || (el === scopeSelect && !scopeSelect.options.length);
       }
+    }
+    async function requestScan() {
+      if (busy || scan.disabled || !scope) return;
+      lock(true);
+      message('جارٍ إرسال طلب الفحص…');
+      try {
+        const result=await api.call('requestDriveScan',scope.scope_key,scope.generation);
+        check(result?.id && ['queued','running'].includes(result.state));
+      } catch (err) {
+        failure(err);
+        if (!['40001','42501','55000'].includes(err?.code))
+          message('لم نتأكد من استلام طلب الفحص. حدّث النتائج قبل المحاولة من جديد.',true);
+        scan.hidden=true;
+        lock(false);
+        return;
+      }
+      lock(false);
+      await loadScopes();
     }
     function clear() {
       list.replaceChildren();
@@ -164,6 +191,7 @@
       if (err?.code === '42501') {
         clear();
         scopeSelect.replaceChildren();
+        scan.hidden=true; progress.textContent='';
         stamp.textContent = warning.textContent = '';
         message('تعذّر تأكيد صلاحية المشرف. سجّل الدخول من جديد.',true);
       } else if (['40001','55000'].includes(err?.code)) {
@@ -180,7 +208,9 @@
       lock(true);
       message('جارٍ حفظ القرار…');
       try {
-        const result = await api.call('reviewDriveProposal',scope.snapshot_id,row.id,row.revision,choice);
+        const result = choice==='approved'
+          ? await api.call('approveDriveProposal',scope.snapshot_id,row.id,row.revision)
+          : await api.call('reviewDriveProposal',scope.snapshot_id,row.id,row.revision,choice);
         check(result?.id === row.id && result.decision === choice && result.revision === row.revision + 1);
         row.decision = choice;
         row.revision = result.revision;
@@ -201,6 +231,11 @@
         const article = node('article');
         const side = node('div',null,'dr-choice');
         side.append(node('strong',decisions[row.decision],'dr-' + row.decision));
+        if (page.current && scope.complete && ['idle','complete'].includes(scope.manual) && row.decision==='reviewed') {
+          side.append(button('اعتماد التغيير',() => {
+            if (root.confirm('اعتماد هذا التغيير للمراجعة النهائية؟ لن يتم نشر أو تعديل أي ملف.')) decide(row,'approved');
+          },true));
+        }
         if (page.current) for (const [key,label] of Object.entries(actions)) {
           if (row.decision !== key) side.append(button(label,() => decide(row,key),key === 'reviewed'));
         }
@@ -230,6 +265,9 @@
     }
     function choose() {
       scope = scopes.find(x => x.scope_key === scopeSelect.value);
+      scan.hidden=!Object.hasOwn(labels,scope.manual);
+      progress.textContent=scan.hidden?'':labels[scope.manual];
+      scan.textContent=['failed','expired','partial'].includes(scope.manual)?'إعادة الفحص':'بدء فحص';
       cursors = ['0'];
       state.value = type.value = '';
       stamp.textContent = scope.snapshot_id ? 'فحص ' + scope.generation + ' · ' +
@@ -241,6 +279,8 @@
     async function loadScopes() {
       if (busy) return;
       const previous = scopeSelect.value;
+      scan.hidden=true;
+      progress.textContent='';
       clear();
       scopeSelect.replaceChildren();
       stamp.textContent = warning.textContent = '';

@@ -186,3 +186,7 @@ After the UI candidate passes all checks, reconcile a scoped direct-file baselin
 ## V2-04 isolated sync — 2026-12-18
 
 Check all current-head jobs before continuing. Within V2-04, address manual sync, recovery and an explicit human-reviewed apply policy in isolation. Real provider, JWT, environment identity, backup and release gates remain open. Eight of ten main phases remain open by isolated-scope accounting. See [isolated sync evidence and limits](docs/V2_04_ISOLATED_DRIVE_SYNC.md).
+
+## V2-04 manual sync — 2026-12-18
+
+After the 100% current-head gate, address destination policy, conflict handling and rollback before content application. Real provider approval remains required. See [manual sync and recovery](docs/V2_04_MANUAL_SYNC.md).

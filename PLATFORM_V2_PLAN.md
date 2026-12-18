@@ -209,3 +209,7 @@ The isolated review queue covers inspection and annotations. V2-04 remains open 
 ## V2-04 isolated sync — 2026-12-18
 
 V2-04 now includes an isolated scan-to-review candidate. Ten main phases remain the denominator. Isolated foundations 01/02, open 03/04, ahead 05–10. This is not production readiness. See [isolated sync evidence and limits](docs/V2_04_ISOLATED_DRIVE_SYNC.md).
+
+## V2-04 manual sync — 2026-12-18
+
+Manual requests and staged approval are isolated V2-04 work. Eight phases remain open by development scope, including V2-03 and V2-04. See [manual sync and recovery](docs/V2_04_MANUAL_SYNC.md).
