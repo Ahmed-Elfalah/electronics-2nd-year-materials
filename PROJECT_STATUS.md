@@ -107,7 +107,7 @@ Verify the actual Supabase target and applied migration history, RLS, Edge Funct
 
 ## 2026-12-18 — R01 parity and security follow-up
 
-**Branch/PR state:** main remains at the reviewed baseline 0f1c8540a82027f2913d4720d578f721c216f92e. PR #12 remains a draft on docs/platform-v2-review-plan; its pre-follow-up head was f956e392f94c19c400729dfafbe8496cf4586ace. PR #5 remains open and mergeable=false, based on an older main SHA (785e319...); do not merge it blindly. The current PR #12 head has no combined status checks recorded yet.
+**Branch/PR state:** main remains at the reviewed baseline 0f1c8540a82027f2913d4720d578f721c216f92e. PR #12 remains a draft on docs/platform-v2-review-plan; its current head is 908d482043171ff2e31ed894706bbf39176d412f. No combined status checks or workflow runs are recorded for this latest docs-only head. PR #5 remains open and mergeable=false, based on an older main SHA (785e319...); do not merge it blindly.
 
 **Drive / registry / database parity:**
 - 58 folders inventoried; 51 folder IDs in the registry and 51 in resources, exact match.
