@@ -1,7 +1,7 @@
 # V2-R01 — Baseline review and Drive parity findings
 
 **Date:** 2026-12-18 (Cairo)  
-**Status:** PARTIAL — repository and recursive Drive inventory completed; live Supabase and browser verification blocked.  
+**Status:** PARTIAL — repository, recursive Drive inventory, live Supabase read-only audit, and three-way folder/file-ID reconciliation completed; migration provenance, environment role, and authenticated browser tests remain open.  
 **Baseline:** main 0f1c854 (documentation), app b6f1c1e; plan PR #12.  
 **Mode:** Read-only inspection of the live content and repo, documentation changes only. No production writes, no Drive permission changes, no student data retrieved.
 
@@ -66,32 +66,78 @@ Root folder and one sampled Electric Circuits pilot PDF both have an anyone/read
 
 Existing student auth, RLS/RPC design, notification behavior, admin adapter, resource UUIDs and keys, and activity history are reuse/preservation requirements, not features to discard. Anonymous tracking must remain separate. Future event capture should cover meaningful allowlisted UI events, use server-confirmed delivery outcomes when observable, never capture copied text/raw search terms/keystrokes, and distinguish active viewing from reading comprehension.
 
-## 4. Live Supabase — BLOCKED
+## 4. Live Supabase — initial access block (superseded)
 
-The repository config targets project ref qgcabhbwlzalvfqpdzfl. The connected Supabase account did not list that project. A read-only list_migrations request for the exact configured ref failed with “You do not have permission to perform this action” (MCP -32600). No alternate project was substituted. No SQL, migration, data change or student record access performed.
+The first pass could not access the configured project. Access was subsequently restored through the Fel7o6 Supabase connection and a read-only audit was completed against the exact configured ref qgcabhbwlzalvfqpdzfl. See [V2_R01_SUPABASE_REVIEW.md](V2_R01_SUPABASE_REVIEW.md). The migration list remains empty and the schema/migration provenance is unresolved. No SQL, migration, data change or student record access was performed.
 
 Therefore actual migration history, schema, RLS/grants, functions, scheduler/Vault presence, scanner state, published resource records and existing event data remain unverified. Full three-way Drive/catalog/database file parity is not possible until read access is restored. Do not disclose credentials; authorize the correct project/account with read-only access if possible. Verify through aggregate/schema-only queries, avoiding student identities in the review.
 
-## 5. Live website — BLOCKED
+## 5. Live website and authenticated browser — still blocked
 
-Attempts to open the public Pages root and admin route through the available web reader returned “URL is not accessible via this tool.” This is not proof of an outage. Authenticated browser tests require a suitable browser and approved test accounts. No login, upload, publish, user deletion or other production test mutation was performed.
+The available browser connector reported that the originating browser context is unavailable. The public Pages URL and currently served commit therefore remain unverified; this is not proof of an outage. Authenticated admin/student and negative JWT/RLS tests require a connected browser session and approved test accounts. No login, upload, publish, user deletion or other production test mutation was performed.
 
 ## 6. Review completion and next gate
 
 | Task | State |
 |---|---|
 | Repository baseline and targeted code review | Complete |
-| Scoped recursive Drive metadata inventory | Complete |
-| Drive vs static registry folder-ID parity | Complete |
-| Drive permissions | Partial: root and pilot sample verified |
-| File-ID parity with live published database | Blocked |
-| Supabase schema/migrations/RLS/function/cron review | Blocked |
-| Authenticated browser smoke test and analytics validation | Blocked |
-| Delivery API, OAuth/Drive credential model, ZIP feasibility, costs/quotas | Pending R02 after evidence |
+| Scoped recursive Drive metadata inventory | Complete: 58 folders, 126 current unique files, 96 PDFs, approx. 347 MB reported |
+| Drive vs static registry folder-ID parity | Complete: 51 registered IDs match 51 database folder IDs; 7 additional Drive folders are unregistered |
+| Database resource-folder IDs vs static registry | Complete: 51/51 exact match |
+| Scanner-source folder parity | Complete: 50/50 registered sources scanned; the term root is intentionally not a scanner source |
+| Registered file-ID parity | Complete: all 80 resource file IDs are present in the latest scan; 27 current scan IDs have no resource row |
+| Unregistered Java subtree | Confirmed: 7 missing folders contain 19 files (12 PDFs, 7 other); none are in the registry, scanner table, or resources |
+| Scanner stale/move reconciliation | Confirmed: 117 stored rows comprise 107 current rows plus 10 stale folder associations across 10 file IDs; no automatic cleanup performed |
+| Supabase schema, RLS, grants, functions, Edge Functions and cron review | Complete, read-only; migration provenance remains unresolved |
+| Drive permissions | Partial: root and sampled PDF are public/reader; complete per-file permission classification remains open |
+| Migration provenance/baseline | Open: live migration listing is empty although migration-defined schema/data are substantially present; do not replay migrations |
+| Confirm staging vs student-facing role | Open: project is named staging but the public frontend config references the same project; current Pages deployment is unverified |
+| Authenticated browser smoke test and negative authorization tests | Blocked: no originating browser context; no credentials requested or used |
+| Delivery API, PDF range behavior, ZIP feasibility and cost | Pending R02 architecture review |
 
-Immediate next action: restore read access to the exact configured Supabase project, complete schema/aggregate parity review and approved browser smoke tests, then finish R01. R02 may document alternatives in parallel but do not approve a final architecture, perform live writes, or implement migration before evidence and owner approval. Keep the existing portal operating. See PLATFORM_V2_PLAN.md.
-
+Immediate next action: complete the remaining R01 gates (migration baseline/provenance, environment role, and authenticated browser tests), then obtain owner approval of the R02 architecture. No production writes, Drive writes, permission changes, migrations, or student-record reads were performed.
 
 ## Superseding update — 2026-12-18
 
 The earlier Supabase access block in this report has been resolved. The owner identified the second connected Supabase account as **Fel7o6**. A live read-only review was completed against the exact configured project `qgcabhbwlzalvfqpdzfl` (electronics-materials-staging). See [V2_R01_SUPABASE_REVIEW.md](V2_R01_SUPABASE_REVIEW.md) for live schema, migration drift, RLS/security, Edge Functions, cron, catalog and scanner findings. No production writes were performed. R01 remains open pending migration reconciliation, full three-way parity and authenticated browser/authorization testing.
+
+
+## Superseding update — 2026-12-18 three-way parity follow-up
+
+### Folder and file identity reconciliation
+
+The live Drive tree, static registry and Supabase resources now reconcile as follows:
+
+| Measure | Result |
+|---|---:|
+| Drive folders inventoried | 58 |
+| Static registry folder IDs | 51 |
+| Database resource folder IDs | 51 |
+| Registry ↔ database folder-ID match | 51/51 |
+| Scanner source folders | 50 |
+| Scanner sources matched to registry | 50/50 |
+| Distinct current file IDs in registered scanner sources | 107 |
+| Distinct file IDs referenced by resource rows | 80 |
+| Resource file IDs present in latest scan | 80/80 |
+| Current scanner file IDs without a resource row | 27 |
+| Files in the seven unregistered folders | 19 (12 PDF, 7 other) |
+| Total current unique Drive files accounted for | 126 (107 + 19) |
+
+The 51st registry/database folder ID is the term root and is intentionally not a scanner source. The seven unregistered folders are all under Java: Assighment, sheets, Sheet 1, Sheet 2, Sheet 3, Sheet 4, and quiz 1. Their 19 files are absent from both drive_import_files and resources; do not publish them automatically.
+
+### Scanner freshness and move behavior
+
+The scanner table has 117 rows: 107 rows match the latest source scan and 10 are stale folder associations. Each stale association belongs to one of 10 Drive file IDs that is present in another source folder in the latest scan. These are move/location-history candidates, not evidence that the underlying file was deleted. The current scanner keeps the stale association but does not surface an explicit move-review action. resource_key is NULL on all 117 scanner rows.
+
+All 80 distinct file IDs referenced by resources are present in the latest scan. The remaining 27 current scanner file IDs have no resource row. There are three raw reviewable=true rows:
+- Final 2025-2026.pdf: stale source-folder association; a static resource row exists with published_at IS NULL.
+- Java-Exam-Playbook.pdf in Material H.I.E: current and already published.
+- Java-Exam-Playbook.pdf in the lecturer root: current and not in resources; it has a different Drive ID but the same size and MD5 as the existing Material H.I.E copy, so the content is byte-identical.
+
+The list_drive_import_suggestions() function filters to rows seen in the latest scan and excludes resources with non-NULL published_at. Based on the current row states, the published copy and stale association are filtered out; the unmatched lecturer-root copy is the only current candidate expected to be returned. The function does not compare checksums, and it would not exclude a current static-catalog resource whose published_at is NULL. The authenticated RPC response itself was not exercised because browser/admin context is unavailable.
+
+No folder/file was deleted, moved, published, or permission-modified. The duplicate-content file and all 19 unregistered files remain untouched pending an approved review workflow.
+
+### Latest scan and security evidence
+
+The latest recorded scan is 2026-12-18 00:25:02.388 UTC, with 50/50 sources scanned. The exact live security findings and proposed least-privilege remediations are in [V2_R01_SUPABASE_REVIEW.md](V2_R01_SUPABASE_REVIEW.md). R01 remains open only for the explicit gates above; architecture and implementation are not approved until R02 review.
