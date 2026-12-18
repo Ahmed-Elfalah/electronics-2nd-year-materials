@@ -3,7 +3,7 @@
 **Date:** 2026-12-18 (Cairo)  
 **Status:** Product direction approved; engineering design proposed; no implementation or production changes authorized by this plan.  
 **Baseline:** main 0f1c854 (Project Brain merged); application baseline b6f1c1e (PR #10).  
-**Current task:** V2-R01, partial. See [V2_R01_REVIEW.md](V2_R01_REVIEW.md) for evidence. The recursive Drive inventory and static folder comparison are complete; exact Supabase project access and browser verification are blocked. R02 is not approved.
+**Current task:** V2-R01, substantially advanced but not yet complete. See [V2_R01_REVIEW.md](V2_R01_REVIEW.md) and [V2_R01_SUPABASE_REVIEW.md](V2_R01_SUPABASE_REVIEW.md). Repository/Drive inventory and live Supabase schema/security/operations review are complete through the Fel7o6 connection. Remaining: reconcile the empty live migration ledger, finish three-way Drive/catalog/DB parity, confirm staging vs student-facing role, and authenticated browser/negative authorization tests. R02 is not approved.
 
 ## Goal
 
