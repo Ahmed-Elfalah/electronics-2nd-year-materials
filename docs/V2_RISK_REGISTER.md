@@ -7,7 +7,7 @@
 | R02 | Critical | Hosted target and real Auth/browser paths not fully verified | Confirm environment, actual student/admin/anon JWT tests, backup restore rehearsal | DB owner / 09 |
 | R03 | High | _test_table RLS and is_admin grants / default ACLs identified; A/B candidates only | Review global PUBLIC execute effect, all role creators, apply only approved migration and verify grants | Security / 01,09 |
 | R04 | Critical | Upload root/credential identity unapproved; no live transfer yet | Approve disposable root, verify identity and parent permission, live integration | Storage owner / 03 |
-| R05 | High | Abandoned upload claims intentionally block, cancelled batches retain locks/quota | Audited operator reconciliation/expiry and safe quota release; no blind retries/deletion | Backend / 03 |
+| R05 | High | Abandoned upload claims intentionally block, cancelled batches retain locks/quota | Candidate owner unused-finalization and operator reconciliation/quarantine implemented; verify real maintenance quiescence, recovery/expiry and retention before activation; no blind retries/deletion | Backend / 03 |
 | R06 | High | Verified hashes are integrity evidence, not malware or MIME validation | Server content policy, unsafe content rejection, provider readback test | Security / 03 |
 | R07 | High | Historical 7 unregistered Java folders, 19 absent IDs; 27 scanner-only IDs not inherently faults, 10 stale associations | Fresh recursive exact-ID inventory and human review; no deletion on partial scan | Catalog / 04 |
 | R08 | High | Duplicate Playbook size/MD5 match (not direct byte comparison) | Review aliases and duplicate candidate with stable resource mapping | Catalog / 04 |

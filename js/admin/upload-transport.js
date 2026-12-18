@@ -34,6 +34,7 @@
    uploadAvailable:enabled,
    reserveUpload:r=>rpc('v2_reserve_upload',{p_request:r.requestId,p_source:r.source,p_parent:r.parent,p_manifest:r.manifest}),
    getUploadReservation:id=>rpc('v2_get_upload_reservation',{p_request:id}),
+   finalizeUnusedUpload:r=>rpc('v2_finalize_unused_upload',{p_request:r.requestId,p_revision:r.revision}),
    controlUpload:r=>rpc('v2_control_upload',{p_request:r.requestId,p_revision:r.revision,p_action:r.action}),
    listUploadBlockers:id=>rpc('v2_list_upload_blockers',{p_request:id}),
    listUploadReservations:source=>rpc('v2_list_upload_reservations',{p_source:source}),
