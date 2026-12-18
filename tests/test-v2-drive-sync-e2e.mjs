@@ -83,7 +83,7 @@ function rpcFor(role,user=1) {
       case 'v2_review_drive_proposal': args=[p.p_snapshot,p.p_proposal,p.p_revision,p.p_decision].map(quote); break;
       default: throw Error('Unexpected RPC');
     }
-    const data=JSON.parse(sql('select public.'+name+'('+args.join(',')+')::text',role,user));
+    const data=JSON.parse(sql("select coalesce(public."+name+"("+args.join(',')+")::text,'null')",role,user));
     return {data};
   };
 }
@@ -249,6 +249,7 @@ assert.equal(await status(),'queued');
 const oldClaim=(await rpc('v2_claim_drive_scan',{p_scope:scope})).data;
 assert.equal(await status(),'running');
 assert.equal((await worker(7)).state,'idle');
+await assert.rejects(processManualScan({...options(7),rpc:async()=>({data:{session_id:'invalid'}})}),/INVALID_CLAIM/);
 sql("update v2_sync_private.requests set deadline=now()-interval '1 minute' where state='running'");
 assert.equal(await status(),'expired');
 assert.notEqual((await request(5)).id,ticket.id);

@@ -17,6 +17,8 @@ Isolated follow-up to [#33](https://github.com/Ahmed77khaled/electronics-2nd-yea
 
 ## Tests and remaining work
 
+[First run](https://github.com/Ahmed77khaled/electronics-2nd-year-materials/actions/runs/50216661779) exposed a fixture bug when the second worker received SQL NULL. The psql bridge stripped the empty result and read the preceding session configuration line. It now explicitly encodes null, and the worker rejects malformed claims before scanning. The competing-worker assertion remains in place.
+
 Run the Node job in portal-tests.yml, `bash tests/run-v2-04-browser.sh` and `bash supabase/tests/v2-04-sync/run.sh`. The Chromium fixture covers queued refresh, confirmation cancellation, approval readback and reopening. The PG17 test retains the original five-generation assertions and adds three more generations with synthetic provider responses. It checks role denial, duplicate requests, claim fencing, failed and partial retries, lost acknowledgement, reviewed-only approval, drift, audit and unchanged resources.
 
 The mock browser and disposable PostgreSQL service tests run separately. No real Drive, JWT, hosted RPC or environment acceptance. Actual content application requires a separately approved destination and conflict policy, rollback and live release gates. V2-03 and V2-04 stay open, followed by V2-05 through V2-10.

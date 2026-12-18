@@ -5,7 +5,9 @@ export async function processManualScan(options) {
   const {scope,rpc}=options;
   const claim=await rpc('v2_claim_drive_scan',{p_scope:scope});
   if (claim.error) throw claim.error;
-  if (!claim.data) return {state:'idle'};
+  if (claim.data===null) return {state:'idle'};
+  const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
+  if (!uuid.test(claim.data?.id) || !uuid.test(claim.data?.token)) throw Error('INVALID_CLAIM');
   const {id,token}=claim.data;
   async function finish(payload) {
     const result=await rpc('v2_finish_drive_scan',{
