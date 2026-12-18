@@ -74,3 +74,7 @@ For every meaningful change:
 6. Record PR/commit, CI, tests, and live verification separately.
 
 Never mark work complete solely because it was committed. Use a dedicated branch and PR by default; do not merge or modify main unless the user asks.
+
+## CI transition gate — user-approved 2026-12-18
+
+Do not begin the next development batch until all required checks for the current candidate head have completed successfully. If any check fails, fix and rerun within the current batch; pending checks are not failures and are not final acceptance. Record final head/run and results. Isolated CI does not replace real provider/hosted release gates.

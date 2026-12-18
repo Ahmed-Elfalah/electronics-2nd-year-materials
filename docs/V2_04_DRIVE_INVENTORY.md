@@ -1,5 +1,5 @@
 # V2-04 — Recursive inventory and reconciliation review
-Candidate, not deployed. PR #29 final 18/18 verified; new CI pending.
+Candidate, not deployed. PR #29 final 18/18 verified; PR #30 verified 18/18 (50211111455, 06c4004).
 
 ## Scope
 Read-only server module accepts an approved root and injected OAuth token supplier. GET metadata and list requests only; no shortcut traversal, no write, no automatic retry, no scheduling or persistence. Inventory retains native and shortcut entries for review, traverses real folders, preserves stable exact Drive IDs, metadata name, parent, kind, optional size/checksums/version. Bounded 45s default deadline, depth 20, 10000 entries, 500 pages; all configurable within hard limits. Reject repeated pagination tokens, malformed parent/entry, duplicate/cycle, partial search and provider failures. No absence inference from incomplete inventory. Exhausted pagination is observational, not an atomic snapshot or proof of permissions; even complete scan absence means not observed, never deletion. Production adapter must enforce approved root, token scope, identity and no arbitrary caller input. This module is not exposed as an endpoint.

@@ -86,7 +86,7 @@ export function reviewInventory(snapshot,baseline){
  const old=new Map(),seen=new Map(),rows=[],fingerprints=new Map();
  const push=(type,id,details={})=>rows.push({type,driveId:id,...details});
  for(const b of baseline){
-  if(!b||!validId(b.id)||old.has(b.id)||typeof b.name!=='string'||!Array.isArray(b.resourceKeys)||b.resourceKeys.some(x=>typeof x!=='string'||!x))throw fail('INVALID_BASELINE');
+  if(!b||!validId(b.id)||old.has(b.id)||(b.name!==null&&typeof b.name!=='string')||!Array.isArray(b.resourceKeys)||b.resourceKeys.some(x=>typeof x!=='string'||!x))throw fail('INVALID_BASELINE');
   old.set(b.id,b);
  }
  for(const n of snapshot.entries){
@@ -97,7 +97,7 @@ export function reviewInventory(snapshot,baseline){
   if(!b)push(n.kind==='folder'?'new_folder':n.kind==='file'?'new_file':'unsupported_review',n.id,{kind:n.kind,parentId:n.parentId});
   else{
    if(b.parentId!=null&&b.parentId!==n.parentId)push('move_candidate',n.id,{from:b.parentId,to:n.parentId,resourceKeys:keys.slice()});
-   if(b.name!==n.name)push('rename_candidate',n.id,{resourceKeys:keys.slice()});
+   if(b.name!==null&&b.name!==n.name)push('rename_candidate',n.id,{resourceKeys:keys.slice()});
    if(b.kind&&b.kind!==n.kind||b.size!=null&&n.size!=null&&b.size!==n.size||
     b.sha256&&n.sha256&&b.sha256!==n.sha256||b.md5&&n.md5&&b.md5!==n.md5)push('content_change_candidate',n.id,{resourceKeys:keys.slice()});
    if(keys.length>1)push('shared_identity_review',n.id,{resourceKeys:keys.slice()});
