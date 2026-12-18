@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {registryBaseline} from '../supabase/functions/_shared/v2-drive-baseline.mjs';
+import {reviewInventory} from '../supabase/functions/_shared/v2-drive-inventory.mjs';
+const registry=JSON.parse(readFileSync('data/resource-registry.json','utf8')),root=registry.rootDrive.driveId;
+const rows=registryBaseline(registry,root);
+assert.equal(rows.length,51);assert.equal(new Set(rows.map(x=>x.id)).size,51);
+assert(rows.every(x=>x.resourceKeys.length&&x.name===null&&x.parentId===null));
+const entry=rows.find(x=>x.id!==root);
+const review=reviewInventory({rootId:root,complete:false,entries:[{id:entry.id,name:'actual provider name',parentId:root,kind:'folder'}]},rows);
+assert(!review.rows.some(x=>['rename_candidate','move_candidate','not_observed_review'].includes(x.type)));
+assert.throws(()=>registryBaseline(registry,'syntheticWrongRoot'),/INVALID_REGISTRY_SCOPE/);
+const bad=structuredClone(registry);bad.subjects[0].driveId='syntheticOtherID';assert.throws(()=>registryBaseline(bad,root),/REGISTRY_ID_MISMATCH/);
+console.log('Registry baseline: 51 exact folder/file IDs, stable keys and no inferred provider names or parents');

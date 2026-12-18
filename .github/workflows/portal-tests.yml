@@ -61,6 +61,7 @@ jobs:
           node --check js/admin/upload-panel.js
           node tests/test-v2-upload-transport.js
           node tests/test-v2-drive-inventory.mjs
+          node tests/test-v2-drive-baseline.mjs
 
       - name: Run Portal Regression Tests
         run: node tests/test-suite.js
@@ -246,3 +247,11 @@ jobs:
           node-version: '22'
       - name: Integrated client runtime and disposable PostgreSQL with synthetic provider
         run: bash supabase/tests/v2-03-e2e/run.sh
+
+  v2-04-snapshot-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify immutable Drive snapshots and review decisions
+        run: bash supabase/tests/v2-04-snapshot/run.sh
