@@ -72,7 +72,7 @@ begin
  perform pg_catalog.pg_advisory_xact_lock(62102,1);
  select * into b from v2_upload_private.batches where request_id=p_request and actor_id=auth.uid();
  if not found then raise exception using errcode='55000',message='Reservation unavailable';end if;
- if p_revision is distinct from b.control_revision then raise exception using errcode='40001',message='Stale control revision';end if;
+ if p_revision is distinct from b.control_revision then raise exception using errcode='PT409',message='Stale control revision';end if;
  if not exists(select 1 from v2_upload_private.items where request_id=p_request and verified_at is null)
  then raise exception using errcode='55000',message='Batch already verified';end if;
  target:=case when p_action='pause' and b.control_state='active' then 'paused'
@@ -191,7 +191,7 @@ begin
  select * into n from v2_material_private.nodes where id=p_id for update;
  if not found then raise exception using errcode='55000',message='Material missing';end if;
  perform v2_material_private.assert_source(n.source_id);
- if n.revision<>p_revision then raise exception using errcode='40001',message='Stale revision';end if;
+ if n.revision<>p_revision then raise exception using errcode='PT409',message='Stale revision';end if;
  prev:=to_jsonb(n);
  if p_action='edit' then
   if n.archived or p_title is null or p_sort_order is null or p_parent is not null then raise exception using errcode='22023',message='Invalid edit';end if;
@@ -276,7 +276,7 @@ begin
  d:=public.v2_read_upload_checkpoint(p_actor,p_request,p_ordinal);
  select * into i from v2_upload_private.items where request_id=p_request and ordinal=p_ordinal;
  if i.verified_at is not null or d->>'kind'<>'file' then raise exception using errcode='55000',message='Not a pending file';end if;
- if i.transfer_revision is distinct from p_revision then raise exception using errcode='40001',message='Stale checkpoint';end if;
+ if i.transfer_revision is distinct from p_revision then raise exception using errcode='PT409',message='Stale checkpoint';end if;
  if p_event='session' then
   if i.transfer_state<>'idle' or p_offset is distinct from 0::bigint or not v2_upload_private.valid_envelope(p_envelope)
   then raise exception using errcode='22023',message='Invalid session checkpoint';end if;
