@@ -62,6 +62,15 @@ const sourceArgs={p_kind:'source',p_key:'local-fixture',p_title:'Fixture source'
 const source=expectOk(await rpc('v2_create_academic_node',sourceArgs,admin),'admin create source');
 assert.equal(source.key,'oop-java:local-fixture');
 assert(typeof source.id==='string');
+const academicEdit={p_kind:'source',p_key:source.key,p_revision:1,p_action:'edit',p_title:'Renamed fixture source',p_sort_order:1};
+const academicChanged=expectOk(await rpc('v2_change_academic_node',academicEdit,admin),'admin academic edit');
+assert.equal(academicChanged.revision,2);
+const academicStale=await rpc('v2_change_academic_node',{...academicEdit,p_title:'Rejected title'},admin);
+assert.equal(academicStale.status,409,'academic stale revision HTTP conflict');
+assert.equal(academicStale.data?.code,'PT409');
+const academics=expectOk(await rpc('v2_list_academic_nodes',{p_kind:'source'},admin),'academic read after conflict');
+assert(academics.some(n=>n.key===source.key&&n.revision===2&&n.title==='Renamed fixture source'),'academic conflict must not mutate state');
+console.log('Real local academic RPC: HTTP 409 stale conflict and unchanged state passed.');
 const listArgs={p_source:source.id};
 const args={p_source:source.id,p_parent:null,p_kind:'folder',p_title:'Fixture folder'};
 denied(await rpc('v2_create_material_node',args,student),'student create');
