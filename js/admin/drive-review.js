@@ -147,7 +147,55 @@
     filters.append(count,state,type);
     const list = node('div',null,'dr-list');
     const pager = node('div',null,'dr-bar');
-    view.append(summary,status,filters,list,pager);
+    const history=node('div',null,'dr-list');
+    const tools=node('div',null,'dr-bar');
+    const selected=new Set();
+    const batch=button('تطبيق المحدد',()=>execute(null),true);
+    const log=button('سجل العمليات',()=>showHistory(null));
+    tools.append(log,batch);
+    view.append(summary,status,tools,history,filters,list,pager);
+    async function showHistory(before) {
+      if(busy || !scope) return;
+      lock(true);
+      try {
+        const data=await api.call('driveHistory',scope.scope_key,before);
+        check(Array.isArray(data) && data.length<=11);
+        history.replaceChildren(button('إغلاق السجل',()=>history.replaceChildren()));
+        if(!data.length) history.append(node('p','لا توجد عمليات سابقة.'));
+        for(const op of data.slice(0,10)) {
+          const detail=node('details');
+          const date=t=>new Date(t).toLocaleString('ar-EG');
+          detail.append(node('summary','عملية '+op.operation+' · فحص '+op.generation+' · '+date(op.applied_at)+' · '+op.items.length+' عناصر'));
+          for(const item of op.items) line(detail,kinds[item.kind],(item.priorTitle && item.priorTitle!==item.title ? item.priorTitle+' ← ' : '')+item.title+' · '+item.driveId);
+          history.append(detail);
+          if(op.restored_at) detail.append(node('p','تمت الاستعادة · '+date(op.restored_at)));
+          else detail.append(button('استعادة العملية بالكامل',()=>execute(op)));
+        }
+        if(before) history.append(button('الأحدث',()=>showHistory(null)));
+        if(data.length>10) history.append(button('عمليات أقدم',()=>showHistory(data[9].operation)));
+      } catch(err) { history.replaceChildren(); failure(err); }
+      finally {lock(false);}
+    }
+    async function execute(op) {
+      if(busy || locked || !view.isConnected) return;
+      const rows=op?op.items:[...selected];
+      if(!op && rows.length<2) return;
+      if(!root.confirm((op?'استعادة العملية '+op.operation:'تطبيق المجموعة على المسودة')+'؟\\n'+
+        rows.map(x=>op?x.title:x.details.name).join('\\n'))) return;
+      lock(true);
+      try {
+        const result=op ? await api.call('restoreDriveOperation',scope.scope_key,op.operation)
+          : await api.call('applyDriveBatch',scope.snapshot_id,rows.map(({id,revision})=>({id,revision})));
+        check(result?.count===rows.length && (op?result.operation===op.operation:result.operation));
+        lock(false);
+        await loadScopes();
+        if(!locked) message((op?'تمت استعادة العملية ':'تم تطبيق العملية ')+result.operation+' · '+result.count+' عناصر');
+      } catch(err) {
+        failure(err,true);
+        if(['55000','40001','23505','23514','22023'].includes(err?.code))
+          message('لم يتغيّر أي عنصر. راجع التعارضات وترتيب المجلدات وحدّث النتائج.',true);
+      } finally {lock(false);}
+    }
     main.replaceChildren(view);
     let scopes = [], scope, page, cursors, busy = false, locked = true;
     function message(text, error=false) {
@@ -157,9 +205,9 @@
     function lock(value) {
       busy = value;
       view.setAttribute('aria-busy',String(value));
-      for (const el of view.querySelectorAll('button,select')) {
+      for (const el of view.querySelectorAll('button,select,input')) {
         const blocked = locked && (list.contains(el) || (page?.current && pager.contains(el)));
-        el.disabled = value || blocked || (el===scan && ['queued','running'].includes(scope?.manual)) || (el === scopeSelect && !scopeSelect.options.length);
+        el.disabled = value || blocked || (locked && (tools.contains(el) || history.contains(el))) || (el===batch && selected.size<2) || (el===scan && ['queued','running'].includes(scope?.manual)) || (el === scopeSelect && !scopeSelect.options.length);
       }
     }
     async function requestScan() {
@@ -181,6 +229,7 @@
       await loadScopes();
     }
     function clear() {
+      tools.hidden=true; history.replaceChildren(); selected.clear();
       list.replaceChildren();
       pager.replaceChildren();
       filters.hidden = true;
@@ -222,11 +271,15 @@
       } catch (err) {
         failure(err,true);
         if (['55000','23505','23514','22023'].includes(err?.code))
-          message('تعذّر التنفيذ. راجع ربط المجلد وتعارض الأسماء والعناصر التابعة ثم حدّث النتائج.',true);
+          message('تعذّر التنفيذ. للتراجع الجماعي استخدم سجل العمليات. راجع ربط المجلد والأسماء والعناصر التابعة ثم حدّث النتائج.',true);
       }
       finally { lock(false); }
     }
     function draw() {
+      selected.clear();
+      tools.hidden=false;
+      history.replaceChildren();
+      batch.textContent='تطبيق المحدد (0)';
       const rows = page.items.slice(0,size);
       const shown = rows.filter(r => (!state.value || state.value === r.decision) && (!type.value || type.value === r.kind));
       count.textContent = 'نتائج الصفحة · ' + shown.length + ' من ' + rows.length;
@@ -246,6 +299,16 @@
         if (restore || (page.current && scope.complete && row.decision==='approved' &&
             ['idle','complete'].includes(scope.manual) &&
             ['new_file','new_folder','move_candidate','rename_candidate'].includes(row.kind))) {
+          if(!restore) {
+            const label=node('label','تحديد للمجموعة ');
+            const input=node('input'); input.type='checkbox';
+            input.onchange=()=>{
+              if(input.checked) selected.add(row); else selected.delete(row);
+              batch.textContent='تطبيق المحدد ('+selected.size+')';
+              lock(busy);
+            };
+            label.append(input);side.append(label);
+          }
           const label=restore?'استعادة الحالة السابقة':'تطبيق على المسودة';
           side.append(button(label,()=>{
             if (root.confirm(label+' — '+(row.details.name || row.drive_id)+'؟')) decide(row,restore?'restored':'applied');

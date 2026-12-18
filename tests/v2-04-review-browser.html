@@ -74,6 +74,25 @@
   await click(scan.isConnected ? scan : q('.dr-summary .btn-primary'));
   await new Promise(r=>setTimeout(r,1300));
   await open();
+  window.confirm=()=>true;
+  for(const index of [0,1]) {
+    const primary=()=>main.querySelectorAll('article')[index].querySelector('.btn-primary');
+    await click(primary()); await click(primary());
+  }
+  for(const box of main.querySelectorAll('article input[type=checkbox]')) box.click();
+  const byText=s=>Array.from(main.querySelectorAll('button')).find(b=>b.textContent.startsWith(s));
+  await click(byText('تطبيق المحدد'));
+  assert(main.querySelectorAll('.dr-applied').length===2,'Batch apply');
+  await click(byText('سجل العمليات'));
+  const detail=q('.dr-list > details');
+  detail.open=true;
+  assert(detail.textContent.includes('2 عناصر'),'History group');
+  await click(detail.querySelector('button'));
+  assert(main.querySelectorAll('.dr-restored').length===2,'Batch restore');
+  window.confirm=original;
+  await click(q('.dr-summary .btn-primary'));
+  await new Promise(r=>setTimeout(r,1300));
+  await open();
   const call=AdminData.call.bind(AdminData);
   const [scope]=await call('listDriveReviewScopes');
   const source=await call('listDriveReview',scope.snapshot_id,'0',10);

@@ -157,7 +157,35 @@
     return {id:String(i+9),drive_id:driveId,kind,decision:'pending',revision:1,
       details:{driveId,type:kind,name,parentId,...extra}};
   });
+  const operations=[];
+  function record(rows) {
+    const op={operation:String(operations.length+1),generation:reviewScope.generation,
+      applied_at:new Date().toISOString(),restored_at:null,
+      items:rows.map(r=>({id:r.id,kind:r.kind,title:r.details.name,driveId:r.drive_id}))};
+    operations.unshift(op);
+    return {operation:op.operation,count:rows.length};
+  }
   var raw = {
+    driveHistory(scope,before) {
+      return operations.filter(x=>!before || BigInt(x.operation)<BigInt(before)).slice(0,11);
+    },
+    applyDriveBatch(snapshot,items) {
+      const rows=items.map(i=>reviewRows.find(r=>r.id===i.id && r.revision===i.revision && r.decision==='approved'));
+      if(snapshot!==reviewScope.snapshot_id || rows.length<2 || rows.length>20 ||
+         new Set(rows).size!==rows.length || rows.includes(undefined)) throw mockError('40001');
+      rows.forEach(r=>{r.decision='applied';r.revision++;});
+      return record(rows);
+    },
+    restoreDriveOperation(scope,id) {
+      const op=operations.find(x=>x.operation===id);
+      if(!op || op.restored_at) throw mockError('40001');
+      if(op.generation===reviewScope.generation) op.items.forEach(i=>{
+        const row=reviewRows.find(r=>r.id===i.id);
+        row.decision='restored';row.revision++;
+      });
+      op.restored_at=new Date().toISOString();
+      return {operation:id,count:op.items.length};
+    },
     requestDriveScan(scope,generation) {
       if (scope!==reviewScope.scope_key || generation!==reviewScope.generation) throw mockError('40001');
       const id = '00000000-0000-4000-8000-'+String(401+generation).padStart(12,'0');
@@ -175,6 +203,11 @@
       const row=reviewRows.find(x=>x.id===id);
       if (snapshot!==reviewScope.snapshot_id || row?.revision!==revision ||
           row.decision!==(restore?'applied':'approved') || reviewScope.manual==='queued') throw mockError('40001');
+      if(restore) {
+        const op=operations.find(x=>x.generation===reviewScope.generation && x.items.some(i=>i.id===id));
+        if(!op || op.items.length!==1) throw mockError('55000');
+        op.restored_at=new Date().toISOString();
+      } else record([row]);
       row.decision=restore?'restored':'applied';
       return {id,revision:++row.revision,decision:row.decision};
     },

@@ -70,6 +70,9 @@ function rpcFor(role,user=1) {
   return async (name,p={})=>{
     let args;
     switch(name) {
+      case 'v2_apply_drive_batch': args=[quote(p.p_snapshot),json(p.p_items)]; break;
+      case 'v2_restore_drive_operation': args=[p.p_scope,p.p_operation].map(quote); break;
+      case 'v2_drive_history': args=[p.p_scope,p.p_before].map(quote); break;
       case 'v2_apply_drive_change': args=[p.p_snapshot,p.p_proposal,p.p_revision,p.p_restore].map(quote); break;
       case 'v2_request_drive_scan': args=[p.p_scope,p.p_generation].map(quote); break;
       case 'v2_claim_drive_scan': args=[quote(p.p_scope)]; break;
@@ -125,6 +128,10 @@ const reader=createDriveInventoryReader({approvedRoot:root,getToken:async()=>'fi
         changed?{size:'25',sha256Checksum:'c'.repeat(64)}:digest),
       item(b,folderId,'Duplicate.pdf','application/pdf',digest),
       item(fresh,nested,'First.pdf','application/pdf',{size:'30'})];
+    if(mode==='batch') entries.push(item('batchFolder01',folderId,'Batch folder'),
+      item('batchChild001','batchFolder01','Child.pdf','application/pdf'),
+      item('batchFolder02',folderId,'Second batch'),item('batchChild002','batchFolder02','Other.pdf','application/pdf'),
+      item('batchConflict1','batchFolder01','Child.pdf','application/pdf'));
     if(mode==='structure') Object.assign(entries.find(x=>x.id===a),{name:'Final.pdf',size:'25',sha256Checksum:'c'.repeat(64)});
     if(mode==='partial') entries.push(item('partialVisible01',root,'Visible.pdf','application/pdf'));
     const files=entries.filter(x=>x.parents[0]===parent);
@@ -350,3 +357,39 @@ sql("select public.v2_change_material_node("+quote(active.id)+","+active.revisio
 await assert.rejects(change(repeat,4,true),codes('40001'));
 assert.equal(sql(beforeSQL),before);
 console.log('Draft apply/restore passed: nested creation, guarded undo, move and rename round trips, stable UUIDs, stale-edit refusal and legacy preservation.');
+mode='batch';
+await request(9);
+await worker(12);
+const history=before=>D.call('driveHistory',scope,before);
+const restore=id=>D.call('restoreDriveOperation',scope,id);
+const apply=rows=>D.call('applyDriveBatch',rows[0].snapshot,rows.map(r=>({id:r.id,revision:3})));
+const snapshotState=()=>sql("select jsonb_build_array((select jsonb_agg(to_jsonb(m) order by id) from v2_material_private.nodes m),(select count(*) from v2_sync_private.effects),(select count(*) from v2_sync_private.audit),(select count(*) from v2_material_private.audit))::text");
+const dir=await authorize('batchFolder01','new_folder'), leaf=await authorize('batchChild001','new_file');
+const conflict=await authorize('batchConflict1','new_file');
+const originalState=snapshotState();
+await assert.rejects(apply([dir,dir]),codes('40001'));
+await assert.rejects(apply([leaf,dir,conflict]),codes('23505'));
+assert.equal(snapshotState(),originalState);
+const firstBatch=await apply([leaf,dir]);
+assert.equal(firstBatch.count,2);
+const list=await history(null);
+assert.equal(list[0].operation,firstBatch.operation);
+assert.deepEqual(list[0].items.map(i=>i.driveId),['batchFolder01','batchChild001']);
+assert.equal((await history(firstBatch.operation))[0].operation,list[1].operation);
+await assert.rejects(student('v2_drive_history',{p_scope:scope,p_before:null}),codes('42501'));
+await assert.rejects(student('v2_restore_drive_operation',{p_scope:scope,p_operation:firstBatch.operation}),codes('42501'));
+await assert.rejects(change(leaf,4,true),codes('55000'));
+await assert.rejects(apply([leaf,dir]),codes('40001'));
+const second=await apply([await authorize('batchChild002','new_file'),await authorize('batchFolder02','new_folder')]);
+await request(10);
+await worker(13);
+assert.equal((await restore(firstBatch.operation)).count,2);
+assert((await history(null)).find(x=>x.operation===firstBatch.operation).restored_at);
+await assert.rejects(restore(firstBatch.operation),codes('40001'));
+const modified=sql("select id from v2_material_private.nodes where title='Second batch'");
+sql("select public.v2_change_material_node("+quote(modified)+",1,'edit','Human edit',0)",'authenticated');
+const protectedState=snapshotState();
+await assert.rejects(restore(second.operation),codes('40001'));
+assert.equal(snapshotState(),protectedState);
+assert.equal(sql(beforeSQL),before);
+console.log('Atomic batches passed: sibling collision rollback, dependency order, scoped history, cross-generation restore, no partial undo after stale parent.');

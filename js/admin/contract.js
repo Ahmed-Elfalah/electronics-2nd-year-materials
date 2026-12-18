@@ -24,7 +24,7 @@
   ];
   var OPTIONAL = ['getFilterOptions', 'signOut', 'deleteUser', 'publishMaterial', 'listPublishedFiles', 'sendNotification',
     'listSentNotifications', 'withdrawNotification', 'listDriveSuggestions', 'dismissDriveSuggestion', 'listAcademicNodes', 'createAcademicNode', 'changeAcademicNode', 'listMaterialNodes', 'createMaterialNode', 'changeMaterialNode', 'uploadAvailable', 'reserveUpload', 'getUploadReservation', 'controlUpload', 'finalizeUnusedUpload', 'listUploadBlockers', 'listUploadReservations', 'advanceUpload',
-    'listDriveReviewScopes', 'listDriveReview', 'reviewDriveProposal', 'requestDriveScan', 'approveDriveProposal', 'applyDriveChange'];
+    'listDriveReviewScopes', 'listDriveReview', 'reviewDriveProposal', 'requestDriveScan', 'approveDriveProposal', 'applyDriveChange', 'applyDriveBatch', 'driveHistory', 'restoreDriveOperation'];
 
   var current = { adapter: null, mock: false };
 
