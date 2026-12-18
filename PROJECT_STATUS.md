@@ -128,3 +128,8 @@ Verify the actual Supabase target and applied migration history, RLS, Edge Funct
 **Scanner review:** three raw rows are reviewable; one is a stale association for a static resource, one is already published, and one is a current lecturer-root copy of Java-Exam-Playbook.pdf with a different Drive ID but identical MD5 to the published copy. The suggestion RPC filters by latest scan and non-NULL published_at; it does not checksum-deduplicate and could re-offer a current static resource whose published_at is NULL. No file was published or deleted.
 
 **R01 gates still open:** migration baseline/provenance, confirmation whether the staging-named Supabase project is currently student-facing (the public frontend config points to it), and authenticated browser/JWT negative tests. Browser connector could not access the originating browser context. The R01 three-way folder/file-ID reconciliation is now complete. No SQL, data, secret, Drive permission or production changes were made.
+
+
+## V2-01A — 2026-12-18
+
+V2-01A candidate prepared: narrowly scoped transactional SQL, fail-closed checks, and disposable PostgreSQL 17 regression fixture. No hosted database writes. CI must be inspected on the final candidate head; live browser/JWT authorization, migration provenance, backup/restore, and environment confirmation are still open.
