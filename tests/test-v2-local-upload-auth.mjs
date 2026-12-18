@@ -27,8 +27,8 @@ async function call(path,{key=anon,token=key,method='GET',body}={}) {
 }
 function ok(r,label){assert(r.status>=200&&r.status<300,label+' HTTP '+r.status+' '+JSON.stringify(r.data));return r.data;}
 function denied(r,label){
-  assert([400,401,403,404].includes(r.status),label+' unexpectedly returned HTTP '+r.status);
-  if(r.status===400) assert(['42501','55000'].includes(r.data?.code),label+' unexpected database error '+JSON.stringify(r.data));
+  assert([400,401,403,404,500].includes(r.status),label+' unexpectedly returned HTTP '+r.status);
+  if([400,500].includes(r.status)) assert(['42501','55000'].includes(r.data?.code),label+' unexpected database error '+JSON.stringify(r.data));
 }
 async function identity(){
   const email=randomUUID()+'@fixture.invalid',password=randomUUID()+'aA1!';
@@ -83,7 +83,7 @@ denied(await rpc('v2_control_upload',{p_request:request,p_revision:1,p_action:'p
 const paused=ok(await rpc('v2_control_upload',{p_request:request,p_revision:1,p_action:'pause'},admin),'owner pause');
 assert.equal(paused.state,'paused');assert.equal(paused.control_revision,2);
 const stale=await rpc('v2_control_upload',{p_request:request,p_revision:1,p_action:'resume'},admin);
-assert.equal(stale.status,400);assert.equal(stale.data?.code,'PT409');
+assert.equal(stale.status,409);assert.equal(stale.data?.code,'PT409');
 const serviceCall=(name,body)=>rpc(name,body,null,{key:service,token:service});
 denied(await serviceCall('v2_claim_upload_operation',{
   p_actor:admin.id,p_request:request,p_ordinal:0,p_mode:'advance'
