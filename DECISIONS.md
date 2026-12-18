@@ -41,3 +41,8 @@ Durable decisions visible in the current implementation. Revisit deliberately; d
 ## V2-01A — 2026-12-18
 
 V2-01A is deliberately kept in supabase/patches, outside automatic migration discovery, until the deployment baseline is reconciled. Separate future default-ACL changes from existing-object lockdown.
+
+
+## V2-01B — 2026-12-18
+
+V2-01A isolated CI passed (50195038756, c2f778c). V2-01B candidate on fix/v2-01b-default-privileges addresses future public object defaults and postgres global PUBLIC routine EXECUTE; global effect on future routines across schemas requires explicit release review. Existing grants, other creator defaults and storage-specific defaults must be preserved. See docs/V2_01B_DEFAULT_PRIVILEGES.md. Isolated CI pending; no hosted writes. Migration baseline, target, backup/restore, real RPC/JWT tests and explicit release approval remain open.
