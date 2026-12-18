@@ -49,3 +49,8 @@ The next isolated test extends the disposable Supabase CLI stack after the exist
 A separate test creates synthetic admin/student users through the actual local Auth API, validates real JWTs and session_id claims, and exercises upload authorization against native auth.sessions, admin/student/anonymous isolation, root-bound reservation and exact replay, owner pause/resume and stale revision refusal, service-only claim/finish fencing, an encrypted-shape session checkpoint, safe status output and revoked-session denial. The provider ID and encrypted checkpoint are synthetic fixtures only. No Drive HTTP request, OAuth credential, provider root, real file bytes, hosted project or deployed runtime is used. The runtime remains disabled and unregistered.
 
 The local smoke remains a disposable integration baseline, not provider acceptance or release evidence. After the final head passes every required CI job, separately review the actual Drive test identity/root and permissions before any provider acceptance test. Do not auto-retry external operations, enable the upload UI, publish materials, or deploy hosted SQL.
+
+
+### Active implementation record — PR #42
+
+PR #42 (`fix/v2-local-upload-session-auth`) adds the native local upload/session Auth test described above. Its exact-head 22-job CI is pending; this is a candidate, not an accepted result. Do not advance to provider acceptance until all required jobs pass on the final head.
