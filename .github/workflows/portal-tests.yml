@@ -76,3 +76,12 @@ jobs:
 
       - name: Run Admin User Deletion Acceptance Tests
         run: node tests/test-task8-admin-user-deletion.js
+
+  v2-01a-postgres-fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Test V2-01A on disposable PostgreSQL 17
+        run: bash supabase/tests/v2-01a/run.sh
