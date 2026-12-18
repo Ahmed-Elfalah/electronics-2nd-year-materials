@@ -90,3 +90,8 @@ Attempts to open the public Pages root and admin route through the available web
 | Delivery API, OAuth/Drive credential model, ZIP feasibility, costs/quotas | Pending R02 after evidence |
 
 Immediate next action: restore read access to the exact configured Supabase project, complete schema/aggregate parity review and approved browser smoke tests, then finish R01. R02 may document alternatives in parallel but do not approve a final architecture, perform live writes, or implement migration before evidence and owner approval. Keep the existing portal operating. See PLATFORM_V2_PLAN.md.
+
+
+## Superseding update — 2026-12-18
+
+The earlier Supabase access block in this report has been resolved. The owner identified the second connected Supabase account as **Fel7o6**. A live read-only review was completed against the exact configured project `qgcabhbwlzalvfqpdzfl` (electronics-materials-staging). See [V2_R01_SUPABASE_REVIEW.md](V2_R01_SUPABASE_REVIEW.md) for live schema, migration drift, RLS/security, Edge Functions, cron, catalog and scanner findings. No production writes were performed. R01 remains open pending migration reconciliation, full three-way parity and authenticated browser/authorization testing.
