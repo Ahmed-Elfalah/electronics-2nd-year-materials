@@ -23,7 +23,8 @@
     'getSessionDetails', 'getActivityEvents', 'getCourseAnalytics', 'getResourceAnalytics', 'exportReport'
   ];
   var OPTIONAL = ['getFilterOptions', 'signOut', 'deleteUser', 'publishMaterial', 'listPublishedFiles', 'sendNotification',
-    'listSentNotifications', 'withdrawNotification', 'listDriveSuggestions', 'dismissDriveSuggestion', 'listAcademicNodes', 'createAcademicNode', 'changeAcademicNode', 'listMaterialNodes', 'createMaterialNode', 'changeMaterialNode', 'uploadAvailable', 'reserveUpload', 'getUploadReservation', 'controlUpload', 'finalizeUnusedUpload', 'listUploadBlockers', 'listUploadReservations', 'advanceUpload'];
+    'listSentNotifications', 'withdrawNotification', 'listDriveSuggestions', 'dismissDriveSuggestion', 'listAcademicNodes', 'createAcademicNode', 'changeAcademicNode', 'listMaterialNodes', 'createMaterialNode', 'changeMaterialNode', 'uploadAvailable', 'reserveUpload', 'getUploadReservation', 'controlUpload', 'finalizeUnusedUpload', 'listUploadBlockers', 'listUploadReservations', 'advanceUpload',
+    'listDriveReviewScopes', 'listDriveReview', 'reviewDriveProposal'];
 
   var current = { adapter: null, mock: false };
 

@@ -200,4 +200,8 @@ PR #29 final CI 18/18 verified (50210439477, 0604b0f), including cross-layer E2E
 
 ## V2-04 snapshot review — 2026-12-18
 
-PR #30 final CI 18/18 verified (50211111455, 06c4004). User gate: never advance to another batch before all checks on current head pass. V2-04 adds registry identity baseline (51 exact IDs, no inferred provider labels/parents), immutable scoped observations, service-only snapshot recording, session-guarded paginated review RPCs, latest-generation and revision fencing, audited review/defer decisions. Decisions are annotations only, never imports/publish/deletion. New CI pending; no new batch until final success. See docs/V2_04_SNAPSHOT_REVIEW.md. Actual scanner persistence integration, current DB resource mapping and review UI remain; no live changes.
+PR #30 final CI 18/18 verified (50211111455, 06c4004). User gate: never advance to another batch before all checks on current head pass. V2-04 adds registry identity baseline (51 exact IDs, no inferred provider labels/parents), immutable scoped observations, service-only snapshot recording, session-guarded paginated review RPCs, latest-generation and revision fencing, audited review/defer decisions. Decisions are annotations only, never imports/publish/deletion. PR #31 CI verified 19/19 (50212150631, 094e62f). See docs/V2_04_SNAPSHOT_REVIEW.md. At that point scanner integration, DB mapping and review UI remained open. No live changes.
+
+## V2-04 admin review UI — 2026-12-18
+
+The isolated review queue covers inspection and annotations. V2-04 remains open for service ingestion, scoped database mapping, provider acceptance and approved apply semantics. No student changes or hosted activation. See [verification and limits](docs/V2_04_REVIEW_UI.md). The 100% CI transition gate applies to each new head.

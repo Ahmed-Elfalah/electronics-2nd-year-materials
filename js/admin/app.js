@@ -766,6 +766,7 @@
     ['courses', 'تحليلات المواد', 'courses', courses], ['resources', 'تحليلات الموارد', 'resources', resources], ['reports', 'التقارير', 'reports', reports],
     ['academic', 'الهيكل الأكاديمي', 'courses', function () { root.AdminAcademic.render(main); }],
     ['material-manager', 'إدارة المجلدات والملفات', 'resources', function () { root.AdminMaterialManager.render(main); }],
+    ['drive-review', 'مراجعة المزامنة', 'resources', function () { root.AdminDriveReview.render(main); }],
     ['materials', 'نشر ملف', 'resources', function () { root.AdminMaterials.render(main); }],
     ['notifications', 'إرسال تنبيه', 'bell', function () { root.AdminNotifications.render(main); }]];
 
@@ -779,8 +780,8 @@
     var nav = NAV.filter(function (n) { return n[0] === name; })[0] || NAV[0];
     qa('.nav a').forEach(function (a) { var on = a.getAttribute('data-nav') === nav[0]; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $('page-title').textContent = (arg ? (nav[0] === 'users' ? 'ملف المستخدم' : 'تفاصيل الجلسة') : nav[1]) + (D.isMock() ? ' (تجريبي)' : '');
-    $('range-label').textContent = ['academic','material-manager'].includes(nav[0]) ? 'إدارة المحتوى' : scope ? scope.period : rangeLabel();
-    ['preset', 'd-from', 'd-to'].forEach(function (id) { $(id).disabled = !!scope || ['academic','material-manager'].includes(nav[0]); });
+    $('range-label').textContent = ['academic','material-manager','drive-review'].includes(nav[0]) ? 'إدارة المحتوى' : scope ? scope.period : rangeLabel();
+    ['preset', 'd-from', 'd-to'].forEach(function (id) { $(id).disabled = !!scope || ['academic','material-manager','drive-review'].includes(nav[0]); });
     document.body.classList.toggle('admin-materials', ['materials', 'notifications'].includes(nav[0]));
     document.body.classList.remove('nav-open'); root.scrollTo(0, 0);
     if (arg && nav[0] === 'users') userDetail(arg); else if (arg && nav[0] === 'sessions') sessionDetail(arg, new URLSearchParams(fragment[1]).get('back')); else nav[3]();
@@ -882,7 +883,7 @@
     main = $('main');
     var mock = /[?&]mock=1(&|$)/.test(location.search);
     if (mock) {
-      var sc = document.createElement('script'); sc.src = '../js/admin/mock-adapter.js'; sc.onload = boot; sc.onerror = boot; document.head.appendChild(sc);
+      var sc = document.createElement('script'); sc.src = '../js/admin/mock-adapter.js?v=v2-04-review'; sc.onload = boot; sc.onerror = boot; document.head.appendChild(sc);
     } else boot();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

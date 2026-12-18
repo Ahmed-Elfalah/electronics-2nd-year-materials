@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../css/admin.css">
+<body class="admin">
+<main id="main" class="main"></main>
+<pre id="result">PENDING</pre>
+<script src="../data/resourceRegistry.js"></script>
+<script src="../js/admin/contract.js"></script>
+<script src="../js/admin/drive-review.js"></script>
+<script src="../js/admin/mock-adapter.js"></script>
+<script>
+(async () => {
+  const main = document.querySelector('main'), q = s => main.querySelector(s);
+  const assert = (ok,msg) => { if (!ok) throw Error(msg); };
+  const ready = async () => {
+    for (let i=0; i<150; i++) {
+      if (q('[aria-busy="false"]')) return;
+      await new Promise(r=>setTimeout(r,20));
+    }
+    throw Error('Timeout');
+  };
+  const open = async () => { AdminDriveReview.render(main); await ready(); };
+  const click = async el => { el.click(); await ready(); };
+  assert(AdminData.isMock(),'Expected local mock');
+  await open();
+  assert(main.querySelectorAll('article').length===6,'Rows');
+  for (const s of ['الفرقة الثانية','Sheets','Lectures','تكرار محتمل','SHA256','نقل محتمل','ملف جديد','حذفه']) {
+    assert(main.textContent.includes(s),s);
+  }
+  assert(q('.drive-review').scrollWidth<=q('.drive-review').clientWidth+1,'Layout');
+  await click(q('article .btn-primary'));
+  assert(q('article .dr-reviewed'),'Review');
+  await click(q('article .dr-choice button:last-child'));
+  assert(q('article .dr-deferred'),'Defer');
+  await open();
+  assert(q('article .dr-deferred'),'Readback');
+  await click(q('article .dr-choice button'));
+  assert(q('article .dr-pending'),'Reopen');
+  const filter=q('[aria-label="نوع التغيير"]');
+  filter.value='duplicate_review';
+  filter.dispatchEvent(new Event('change'));
+  assert(main.querySelectorAll('article').length===1 && q('article').textContent.includes('copy'),'Filter');
+
+  const call=AdminData.call.bind(AdminData);
+  const [scope]=await call('listDriveReviewScopes');
+  const source=await call('listDriveReview',scope.snapshot_id,'0',10);
+  let writes=0, fault='', after='';
+  const items=Array.from({length:21},(_,i)=>({...source.items[0],id:String(9007199254740993n+BigInt(i))}));
+  items[0].details.name='<img src=x onerror=alert(1)>'+'x'.repeat(240);
+  AdminData.call=async (method,...args)=>{
+    if(method==='listDriveReviewScopes') return fault==='empty' ? [] : [{...scope,complete:fault!=='partial'}];
+    if(method==='listDriveReview'){
+      after=args[1];
+      return {...source,current:fault!=='old',complete:fault!=='partial',
+        items:items.filter(x=>BigInt(x.id)>BigInt(after)).slice(0,args[2])};
+    }
+    assert(method==='reviewDriveProposal','Unexpected write');
+    writes++;
+    throw {code:fault};
+  };
+  await open();
+  assert(!q('img') && q('article').textContent.includes('<img') && q('article').scrollWidth<=q('article').clientWidth+1,'Safe long text');
+  assert(main.querySelectorAll('article').length===20,'Bounded page');
+  await click(q('.dr-bar:last-child button'));
+  assert(main.querySelectorAll('article').length===1 && after===items[19].id,'Cursor');
+  await click(q('.dr-bar:last-child button'));
+  assert(after==='0','Back');
+  for (const [mode,hint] of [['40001','تغيّرت'],['NETWORK','لم نتأكد'],['42501','صلاحية']]) {
+    fault=mode;
+    await open();
+    const btn=q('article button');
+    btn.click(); btn.click();
+    await ready();
+    assert(!q('article button:enabled') && q('.dr-error').textContent.includes(hint),mode);
+  }
+  assert(writes===3 && !q('article'),'No retries or leaked rows');
+  fault='partial'; await open();
+  assert(main.textContent.includes('الفحص غير مكتمل'),'Partial');
+  fault='old'; await open();
+  assert(!q('article button') && main.textContent.includes('للقراءة فقط'),'Superseded');
+  fault='empty'; await open();
+  assert(!q('article') && main.textContent.includes('إعداد'),'Empty');
+  document.getElementById('result').textContent='V2_BROWSER_PASS';
+})().catch(e=>document.getElementById('result').textContent='FAIL '+e.message);
+</script>
+</body>
+</html>
