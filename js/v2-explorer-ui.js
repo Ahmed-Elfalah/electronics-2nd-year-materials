@@ -636,10 +636,30 @@
       // Active folder header card + nested subfolder cards
       const headerCard = el('div', 'v2-card');
       const headerTop = el('div', 'v2-subject-head');
+      const titleGroup = el('div');
+      titleGroup.style.display = 'flex';
+      titleGroup.style.alignItems = 'center';
+      titleGroup.style.gap = '10px';
+      titleGroup.style.flexWrap = 'wrap';
+      if (parentFolder) {
+        const backToParentBtn = el('button', 'v2-btn v2-btn-soft', `→ رجوع إلى ${parentFolder.name}`);
+        backToParentBtn.type = 'button';
+        backToParentBtn.style.minHeight = '34px';
+        backToParentBtn.style.padding = '4px 12px';
+        backToParentBtn.style.fontSize = '12px';
+        backToParentBtn.addEventListener('click', () => {
+          activeFolderIds = loc.folderChain.slice(0, -1).map((f) => f.id);
+          emit('breadcrumb_navigated', { folderId: parentFolder.id });
+          syncHash();
+          render();
+        });
+        titleGroup.appendChild(backToParentBtn);
+      }
       const fTitle = el('h2', 'v2-subject-title', activeFolder ? activeFolder.name : '');
       fTitle.setAttribute('dir', 'ltr');
+      titleGroup.appendChild(fTitle);
       const selPill = el('span', 'v2-pill v2-pill-info', `تم تحديد ${selectedItemIds.size}`);
-      headerTop.append(fTitle, selPill);
+      headerTop.append(titleGroup, selPill);
       headerCard.appendChild(headerTop);
 
       if (activeFolder && activeFolder.desc) {

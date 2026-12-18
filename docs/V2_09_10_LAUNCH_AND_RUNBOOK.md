@@ -31,7 +31,7 @@
 
 ## 3. V2-09 — Pre-Launch & Cutover Checklist
 
-1. **Privacy approval:** Review `docs/PRIVACY_V2_DRAFT.html`. Confirm the proposed **90-day** detailed event retention period, then replace root `privacy.html` only after explicit approval.
+1. **Privacy draft removed per owner request:** `docs/PRIVACY_V2_DRAFT.html` was removed completely. Existing root `privacy.html` remains untouched.
 2. **UI smoke review:** Open `explorer/`, `viewer/`, and `downloads/` locally over HTTP on both desktop (`1360px`) and mobile (`390px`) to confirm visual polish and navigation flow.
 3. **Database & backup baseline:** Export a fresh backup of the target Supabase database before applying any additive migration or cutover. **Never** rerun migration `009`.
 4. **Drive copy & ID re-mapping (only when ready to move storage):**

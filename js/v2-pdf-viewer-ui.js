@@ -194,7 +194,8 @@
 
     // Center Controls (Desktop)
     const tbCenter = el('div', 'pdf-tb-group pdf-tb-center');
-    const prevBtn = el('button', 'pdf-icon-btn', '›');
+    tbCenter.setAttribute('dir', 'ltr');
+    const prevBtn = el('button', 'pdf-icon-btn', '‹');
     prevBtn.type = 'button';
     prevBtn.setAttribute('aria-label', 'الصفحة السابقة');
     prevBtn.addEventListener('click', () => goToPage(state.page - 1));
@@ -209,7 +210,7 @@
     const pageTotalSpan = el('span', '', `/ ${state.totalPages}`);
     pageBox.append(pageInput, pageTotalSpan);
 
-    const nextBtn = el('button', 'pdf-icon-btn', '‹');
+    const nextBtn = el('button', 'pdf-icon-btn', '›');
     nextBtn.type = 'button';
     nextBtn.setAttribute('aria-label', 'الصفحة التالية');
     nextBtn.addEventListener('click', () => goToPage(state.page + 1));
@@ -338,14 +339,15 @@
 
     // Mobile Sticky Bottom Bar
     const mobileBar = el('div', 'pdf-mobile-bar');
-    const mPrev = el('button', 'pdf-icon-btn', '›');
+    mobileBar.setAttribute('dir', 'ltr');
+    const mPrev = el('button', 'pdf-icon-btn', '‹');
     mPrev.type = 'button';
     mPrev.setAttribute('aria-label', 'الصفحة السابقة');
     mPrev.addEventListener('click', () => goToPage(state.page - 1));
 
     const mPage = el('span', 'pdf-zoom-val', `${state.page} / ${state.totalPages}`);
 
-    const mNext = el('button', 'pdf-icon-btn', '‹');
+    const mNext = el('button', 'pdf-icon-btn', '›');
     mNext.type = 'button';
     mNext.setAttribute('aria-label', 'الصفحة التالية');
     mNext.addEventListener('click', () => goToPage(state.page + 1));
