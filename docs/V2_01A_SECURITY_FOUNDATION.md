@@ -1,6 +1,6 @@
 # V2-01A — Security foundation candidate
 
-Status: prepared for isolated verification; not applied to the hosted project.
+Status: isolated CI verified (run 50195038756 on c2f778c); not applied to hosted project.
 
 ## Scope
 - Narrow existing-object privilege cleanup, preserving authorized application paths and service access.
@@ -22,3 +22,6 @@ Run `bash supabase/tests/v2-01a/run.sh` only in an environment with Docker; the 
 
 ## Status vocabulary
 Prepared != CI-verified != deployed != live-verified. No production approval is inferred from architectural approval.
+
+
+CI history: run 50194936817 passed Node tests but failed a fixture call with six rather than seven arguments; corrected in c2f778c. Both jobs succeeded in 50195038756.

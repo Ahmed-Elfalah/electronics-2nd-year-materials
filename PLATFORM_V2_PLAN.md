@@ -111,3 +111,8 @@ From admin only, create a new year and two terms, add subjects/sources, create a
 Owner approved the hybrid modular architecture on 2026-12-18: retain static GitHub Pages and the existing UI/Auth/tracker; Drive stores original files, Supabase manages canonical metadata and authorization after cutover, protected Edge Functions mediate delivery, PDF.js provides in-portal viewing. Large ZIP worker/provider is deferred until measured need and cost validation. This is directional approval, not authorization to mutate the live database or Drive permissions. R01 migration provenance, environment identity, full per-file permissions and authenticated browser/JWT tests remain open; detailed R02 design, retention, cost and release gates remain open.
 
 Prepare and test the first narrowly scoped security patch in an isolated branch/database fixture; do not install it on the configured hosted project. PostgreSQL global default PUBLIC function EXECUTE is a separate issue from schema-specific anon/authenticated grants; a schema-local revoke cannot remove a global default. Review creator roles and explicit grants before a separate default-privilege patch.
+
+
+## V2-01B — 2026-12-18
+
+V2-01A isolated CI passed (50195038756, c2f778c). V2-01B candidate on fix/v2-01b-default-privileges addresses future public object defaults and postgres global PUBLIC routine EXECUTE; global effect on future routines across schemas requires explicit release review. Existing grants, other creator defaults and storage-specific defaults must be preserved. See docs/V2_01B_DEFAULT_PRIVILEGES.md. Isolated CI pending; no hosted writes. Migration baseline, target, backup/restore, real RPC/JWT tests and explicit release approval remain open.

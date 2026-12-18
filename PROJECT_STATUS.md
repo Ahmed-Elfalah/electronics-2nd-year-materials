@@ -133,3 +133,8 @@ Verify the actual Supabase target and applied migration history, RLS, Edge Funct
 ## V2-01A — 2026-12-18
 
 V2-01A candidate prepared: narrowly scoped transactional SQL, fail-closed checks, and disposable PostgreSQL 17 regression fixture. No hosted database writes. CI must be inspected on the final candidate head; live browser/JWT authorization, migration provenance, backup/restore, and environment confirmation are still open.
+
+
+## V2-01B — 2026-12-18
+
+V2-01A isolated CI passed (50195038756, c2f778c). V2-01B candidate on fix/v2-01b-default-privileges addresses future public object defaults and postgres global PUBLIC routine EXECUTE; global effect on future routines across schemas requires explicit release review. Existing grants, other creator defaults and storage-specific defaults must be preserved. See docs/V2_01B_DEFAULT_PRIVILEGES.md. Isolated CI pending; no hosted writes. Migration baseline, target, backup/restore, real RPC/JWT tests and explicit release approval remain open.
