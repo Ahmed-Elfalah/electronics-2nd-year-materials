@@ -225,3 +225,10 @@ Manual requests and staged approval are isolated V2-04 work. Eight phases remain
 ## V2-04 isolated scheduling — 2026-12-18
 
 #36 passed 21/21 (50218205029). [Scheduler and monitoring](docs/V2_04_SCHEDULE.md) adds opt-in automatic dispatch, bounded 1/5-minute transient retries, permission holds and admin status. Local Node 51/51, Chromium fixture and four mock viewport checks passed. See stacked PR for final 100% gate. No live scheduling. Provider and release gates remain open.
+
+
+## Owner-approved hard gate before V2-05 — 2026-12-18
+
+Finish V2-03 and V2-04 acceptance gates first. Then stop development before V2-05 and review the existing student journey together with the owner: navigation friction, mobile/desktop RTL accessibility, finding resources, alternative design concepts, and task-based usability checks. The owner must explicitly approve the chosen UI/UX design before implementation of V2-05 or any later phase. Do not substitute a cosmetic redesign for a usability review. No automatic transition.
+
+**Tracking is cross-cutting and a top priority.** For each implemented feature, define and test attributable, time-ordered, deduplicated events for meaningful supported in-platform navigation (level/term/course/folder), file opens, searches, download attempts and verified outcomes, PDF interactions, authentication/session activity, admin changes, uploads, scans, review decisions, failures, retries and cancellations where applicable. Preserve stable IDs and user/session/resource timelines, authorized analytics and aggregation, and correlate server-confirmed outcomes with client intents. Distinguish confirmed results from estimates or external handoffs. Anonymous data stays separate. Use data minimization, transparent notice and retention, role-scoped access; never collect credentials, JWTs, file contents, unrelated device/off-platform activity, or unnecessary personal data. Audit gaps in V2-03/04 before closing them, instrument V2-05 onward during implementation, and consolidate/validate in V2-08. This approval sets requirements, not evidence that telemetry is already implemented.

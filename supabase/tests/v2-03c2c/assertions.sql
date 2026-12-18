@@ -32,7 +32,7 @@ begin
  x:=public.v2_save_upload_checkpoint(actor,req,1,1,'session',0,envelope);
  if (x->>'transfer_revision')::int<>2 then raise exception 'bad revision';end if;
  x:=public.v2_save_upload_checkpoint(actor,req,1,2,'progress',50);
- begin perform public.v2_save_upload_checkpoint(actor,req,1,2,'progress',60);raise exception 'stale accepted';exception when serialization_failure then null;end;
+ begin perform public.v2_save_upload_checkpoint(actor,req,1,2,'progress',60);raise exception 'stale accepted';exception when sqlstate 'PT409' then null;end;
  begin perform public.v2_save_upload_checkpoint(actor,req,1,3,'progress',20);raise exception 'offset regression';exception when invalid_parameter_value then null;end;
  x:=public.v2_save_upload_checkpoint(actor,req,1,3,'uncertain');
  if x->>'transfer_state'<>'reconcile' or (x->>'acknowledged_bytes')::int<>50 or x->'session_envelope'<>envelope then raise exception 'recovery checkpoint lost';end if;
@@ -48,7 +48,7 @@ do $$ declare req uuid:='00000000-0000-4000-8000-000000000103'; x jsonb;
 begin
  x:=public.v2_control_upload(req,1,'pause');
  if x->>'state'<>'paused' or x::text like '%session_envelope%' or x->'items'->0->>'state'<>'verified' then raise exception 'bad safe status';end if;
- begin perform public.v2_control_upload(req,1,'resume');raise exception 'stale control';exception when serialization_failure then null;end;
+ begin perform public.v2_control_upload(req,1,'resume');raise exception 'stale control';exception when sqlstate 'PT409' then null;end;
 end $$;
 reset role;
 set role service_role;

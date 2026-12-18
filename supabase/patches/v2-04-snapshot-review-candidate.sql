@@ -78,7 +78,7 @@ begin
   return jsonb_build_object('id',prior.id,'generation',prior.generation,'complete',prior.complete);
  end if;
  if exists(select 1 from v2_sync_private.snapshots where scope_key=p_scope and captured_at>=p_captured_at)
- then raise exception using errcode='40001',message='Older observation';end if;
+ then raise exception using errcode='PT409',message='Older observation';end if;
  complete:=(p_inventory->>'complete')::boolean;
  if complete<>(jsonb_array_length(p_inventory->'errors')=0) then raise exception using errcode='22023',message='Inconsistent completeness';end if;
  if exists(select 1 from jsonb_array_elements(p_inventory->'entries') e where jsonb_typeof(e) is distinct from 'object'
@@ -143,10 +143,10 @@ begin
  select * into n from v2_sync_private.snapshots where id=p_snapshot;
  if not found then raise exception using errcode='55000',message='Snapshot unavailable';end if;
  select * into s from v2_sync_private.scopes where scope_key=n.scope_key for update;
- if s.generation<>n.generation then raise exception using errcode='40001',message='Snapshot superseded';end if;
+ if s.generation<>n.generation then raise exception using errcode='PT409',message='Snapshot superseded';end if;
  select * into q from v2_sync_private.proposals where id=p_proposal and snapshot_id=p_snapshot for update;
  if not found then raise exception using errcode='55000',message='Proposal unavailable';end if;
- if q.revision is distinct from p_revision then raise exception using errcode='40001',message='Stale revision';end if;
+ if q.revision is distinct from p_revision then raise exception using errcode='PT409',message='Stale revision';end if;
  if q.decision in ('applied','restored') then raise exception using errcode='55000',message='Use restore or rescan';end if;
  if q.decision<>p_decision then
   update v2_sync_private.proposals set decision=p_decision,revision=revision+1 where id=q.id;

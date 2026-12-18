@@ -156,7 +156,7 @@ begin
  select * into n from v2_academic_private.nodes where kind=p_kind and node_key=p_key;
  if not found or n.draft is distinct from true or n.parent_key is distinct from l.parent_key then
   raise exception using errcode='55000',message='Node is not an editable draft'; end if;
- if l.revision<>p_revision then raise exception using errcode='40001',message='Stale revision'; end if;
+ if l.revision<>p_revision then raise exception using errcode='PT409',message='Stale revision'; end if;
  before_data:=jsonb_build_object('title',n.title,'sort_order',n.sort_order,'archived',l.archived,'revision',l.revision);
  if p_action='edit' then
   if l.archived or v_title is null or length(v_title) not between 1 and 160

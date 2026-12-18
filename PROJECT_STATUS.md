@@ -267,3 +267,8 @@ PR #37 head `fa1081fc21b4327e9c035eb385741b579c1870cd` independently verified: p
 ### Local material conflict repair — 2026-12-18
 
 Intermediate #40 run 50222456242: 21/22; local material stale-revision request timed out. Official Supabase guidance identifies custom 40001 business errors as retry triggers. Candidate material conflict now PT409/HTTP 409; SQL and mock assertions, Arabic UI and native HTTP no-mutation check updated. See [regression notes](docs/V2_LOCAL_SUPABASE_SMOKE.md). Academic and Drive deterministic conflicts are known follow-up release blockers; audit after current repair reaches 22/22. No live changes or provider acceptance.
+
+
+## RPC conflict audit and mandatory UX gate — 2026-12-18
+
+PR #40 final `d839cc5558c5389fa8d3d160de0013fd3fbdd42e` verified [22/22](https://github.com/Ahmed77khaled/electronics-2nd-year-materials/actions/runs/50223308004), including native local material RPCs. [Conflict contract](docs/V2_RPC_CONFLICT_CONTRACT.md) replaces 22 remaining deterministic 40001 raises in eight candidate patches with PT409, aligns UI/runtime/tests and adds regression checks. Final-head 22/22 CI required before upload/session native local integration. Owner approved [hard stop before V2-05](PLATFORM_V2_PLAN.md): finish V2-03/04 then jointly design student UX; explicit approval before implementation. Tracking/monitoring is cross-cutting per feature with confirmed vs estimated outcomes, attribution, privacy and retention safeguards; validate gaps before closing V2-03/04. Real provider acceptance, release, and TrainerPro staging restoration remain unresolved. No hosted changes.

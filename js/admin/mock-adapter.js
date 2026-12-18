@@ -173,13 +173,13 @@
     applyDriveBatch(snapshot,items) {
       const rows=items.map(i=>reviewRows.find(r=>r.id===i.id && r.revision===i.revision && r.decision==='approved'));
       if(snapshot!==reviewScope.snapshot_id || rows.length<2 || rows.length>20 ||
-         new Set(rows).size!==rows.length || rows.includes(undefined)) throw mockError('40001');
+         new Set(rows).size!==rows.length || rows.includes(undefined)) throw mockError('PT409');
       rows.forEach(r=>{r.decision='applied';r.revision++;});
       return record(rows);
     },
     restoreDriveOperation(scope,id) {
       const op=operations.find(x=>x.operation===id);
-      if(!op || op.restored_at) throw mockError('40001');
+      if(!op || op.restored_at) throw mockError('PT409');
       if(op.generation===reviewScope.generation) op.items.forEach(i=>{
         const row=reviewRows.find(r=>r.id===i.id);
         row.decision='restored';row.revision++;
@@ -188,7 +188,7 @@
       return {operation:id,count:op.items.length};
     },
     requestDriveScan(scope,generation) {
-      if (scope!==reviewScope.scope_key || generation!==reviewScope.generation) throw mockError('40001');
+      if (scope!==reviewScope.scope_key || generation!==reviewScope.generation) throw mockError('PT409');
       const id = '00000000-0000-4000-8000-'+String(401+generation).padStart(12,'0');
       if (reviewScope.manual!=='queued') {
         reviewScope.manual='queued';
@@ -207,7 +207,7 @@
     applyDriveChange(snapshot,id,revision,restore) {
       const row=reviewRows.find(x=>x.id===id);
       if (snapshot!==reviewScope.snapshot_id || row?.revision!==revision ||
-          row.decision!==(restore?'applied':'approved') || reviewScope.manual==='queued') throw mockError('40001');
+          row.decision!==(restore?'applied':'approved') || reviewScope.manual==='queued') throw mockError('PT409');
       if(restore) {
         const op=operations.find(x=>x.generation===reviewScope.generation && x.items.some(i=>i.id===id));
         if(!op || op.items.length!==1) throw mockError('55000');
@@ -220,7 +220,7 @@
       const row=reviewRows.find(r=>r.id===id);
       if (!reviewScope.complete || !['idle','complete'].includes(reviewScope.manual) ||
           snapshot!==reviewScope.snapshot_id || row?.decision!=='reviewed' || revision!==row.revision)
-        throw mockError('40001');
+        throw mockError('PT409');
       row.decision='approved';
       return {id,decision:row.decision,revision:++row.revision};
     },
@@ -234,7 +234,7 @@
     reviewDriveProposal(snapshot,id,revision,decision) {
       const row = reviewRows.find(x => x.id === id);
       if (snapshot !== reviewScope.snapshot_id || !row) throw mockError('55000');
-      if (row.revision !== revision) throw mockError('40001');
+      if (row.revision !== revision) throw mockError('PT409');
       if (!['pending','reviewed','deferred'].includes(decision)) throw mockError('22023');
       if (decision !== row.decision) { row.decision = decision; row.revision++; }
       return {id,decision,revision:row.revision};
@@ -260,7 +260,7 @@
     changeAcademicNode: function(input) {
       var req=root.AdminAcademic.makeChange(input), row=academic[req.kind].find(x=>x.key===req.key);
       if(!row||row.editable!==true)throw mockError('55000');
-      if(row.revision!==req.revision)throw mockError('40001');
+      if(row.revision!==req.revision)throw mockError('PT409');
       var parentKind={term:'level',course:'term',source:'course'}[req.kind];
       var childKind={level:'term',term:'course',course:'source'}[req.kind];
       var parentField={term:'level_key',course:'term_key',source:'course_key'};

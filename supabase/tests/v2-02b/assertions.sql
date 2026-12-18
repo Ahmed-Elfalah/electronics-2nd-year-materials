@@ -18,7 +18,7 @@ do $$ declare result jsonb; begin
  perform public.v2_create_academic_node('source','lectures','Lecturer','year-4-t1-java',1);
  result:=public.v2_change_academic_node('course','year-4-t1-java',1,'edit','Java OOP',8);
  if (result->>'revision')::int<>2 then raise exception 'revision failed';end if;
- begin perform public.v2_change_academic_node('course','year-4-t1-java',1,'edit','Stale',9);raise exception 'stale allowed';exception when serialization_failure then null;end;
+ begin perform public.v2_change_academic_node('course','year-4-t1-java',1,'edit','Stale',9);raise exception 'stale allowed';exception when sqlstate 'PT409' then null;end;
  begin perform public.v2_change_academic_node('course','year-4-t1-java',2,'archive');raise exception 'parent archive allowed';exception when object_not_in_prerequisite_state then null;end;
  perform public.v2_change_academic_node('source','year-4-t1-java:lectures',1,'archive');
  perform public.v2_change_academic_node('course','year-4-t1-java',2,'archive');

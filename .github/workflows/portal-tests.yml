@@ -48,6 +48,7 @@ jobs:
         run: |
           node tests/test-v2-02-academic.js
           node tests/test-v2-02b-lifecycle.js
+          node tests/test-v2-rpc-conflict-contract.mjs
           node --check js/admin/material-manager.js
           node tests/test-v2-03b-material-manager.js
           node --check js/admin/upload-batch.js

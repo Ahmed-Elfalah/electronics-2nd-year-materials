@@ -21,7 +21,7 @@ begin
  perform public.v2_control_upload(req,1,'cancel');
  x:=public.v2_get_upload_reservation(req);
  if (x->>'can_finalize')::bool is distinct from true then raise exception 'unused not finalizable';end if;
- begin perform public.v2_finalize_unused_upload(req,1);raise exception 'stale finalize';exception when serialization_failure then null;end;
+ begin perform public.v2_finalize_unused_upload(req,1);raise exception 'stale finalize';exception when sqlstate 'PT409' then null;end;
  x:=public.v2_finalize_unused_upload(req,2);
  if x->>'finalized_at' is null or x->>'state'<>'cancel_requested' or (x->>'can_finalize')::bool then raise exception 'finalization response';end if;
  if x<>public.v2_finalize_unused_upload(req,2) then raise exception 'finalization replay';end if;

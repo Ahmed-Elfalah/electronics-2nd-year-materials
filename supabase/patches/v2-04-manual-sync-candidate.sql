@@ -38,7 +38,7 @@ begin
  if a is null then raise exception using errcode='42501',message='Admin required';end if;
  perform 1 from v2_sync_private.scopes s join v2_sync_private.scope_terms t using(scope_key)
  where s.scope_key=p_scope and s.generation=p_generation for update of s;
- if not found then raise exception using errcode='40001',message='Refresh scope';end if;
+ if not found then raise exception using errcode='PT409',message='Refresh scope';end if;
  update v2_sync_private.requests set state='expired',ended_at=clock_timestamp(),token=null
  where scope_key=p_scope and state in ('queued','running') and (deadline<=clock_timestamp() or generation<>p_generation);
  select * into j from v2_sync_private.requests where scope_key=p_scope and state in ('queued','running');
@@ -69,7 +69,7 @@ begin
  select * into j from v2_sync_private.requests where id=p_id and scope_key=p_scope for update;
  if not found or j.state<>'running' or p_token is null or j.token is distinct from p_token
  or j.generation<>g or j.deadline<=clock_timestamp()
- then raise exception using errcode='40001',message='Claim expired';end if;
+ then raise exception using errcode='PT409',message='Claim expired';end if;
  if p_payload is not null then
    receipt:=public.v2_commit_drive_scan(j.id,j.scope_key,(p_payload->>'p_captured_at')::timestamptz,
      p_payload->>'p_baseline_ref',p_payload->'p_inventory',p_payload->'p_baseline',
@@ -91,17 +91,17 @@ begin
  if a is null then raise exception using errcode='42501',message='Admin required';end if;
  select x.* into n from v2_sync_private.snapshots x join v2_sync_private.scopes s
  on s.scope_key=x.scope_key and s.generation=x.generation where x.id=p_snapshot and x.complete for update of s;
- if not found then raise exception using errcode='40001',message='Complete current scan required';end if;
+ if not found then raise exception using errcode='PT409',message='Complete current scan required';end if;
  ctx:=public.v2_drive_sync_context(n.scope_key);
  expected:=encode(sha256(convert_to(jsonb_build_array(n.scope_key,n.root_id,ctx->>'term',
    n.generation-1,ctx->'resources')::text,'UTF8')),'hex');
  if n.inventory->>'mappingFingerprint' is distinct from expected or ctx->>'rootId' is distinct from n.root_id
  or exists(select 1 from v2_sync_private.requests where scope_key=n.scope_key and generation=n.generation
    and state in ('queued','running','expired','failed'))
- then raise exception using errcode='40001',message='Fresh scan required';end if;
+ then raise exception using errcode='PT409',message='Fresh scan required';end if;
  update v2_sync_private.proposals set decision='approved',revision=revision+1
  where id=p_proposal and snapshot_id=n.id and revision=p_revision and decision='reviewed';
- if not found then raise exception using errcode='40001',message='Reviewed revision required';end if;
+ if not found then raise exception using errcode='PT409',message='Reviewed revision required';end if;
  insert into v2_sync_private.audit(proposal_id,actor_id,prior_decision,next_decision,revision)
  values(p_proposal,a,'reviewed','approved',p_revision+1);
  return jsonb_build_object('id',p_proposal::text,'decision','approved','revision',p_revision+1);

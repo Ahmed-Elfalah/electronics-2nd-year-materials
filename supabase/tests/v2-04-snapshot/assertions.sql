@@ -10,7 +10,7 @@ begin
  a:=public.v2_record_drive_snapshot(id,'fixture',t,repeat('a',40),inv,b,p);
  if a<>public.v2_record_drive_snapshot(id,'fixture',t,repeat('a',40),inv,b,p) then raise exception 'replay changed';end if;
  begin perform public.v2_record_drive_snapshot(id,'fixture',t,repeat('b',40),inv,b,p);raise exception 'id reused';exception when invalid_parameter_value then null;end;
- begin perform public.v2_record_drive_snapshot(gen_random_uuid(),'fixture',t-interval '1 minute',repeat('a',40),inv,b,p);raise exception 'stale scan accepted';exception when serialization_failure then null;end;
+ begin perform public.v2_record_drive_snapshot(gen_random_uuid(),'fixture',t-interval '1 minute',repeat('a',40),inv,b,p);raise exception 'stale scan accepted';exception when sqlstate 'PT409' then null;end;
  begin perform public.v2_record_drive_snapshot(gen_random_uuid(),'fixture',now(),repeat('a',40),jsonb_set(jsonb_set(inv,'{complete}','false'),'{errors}','["HTTP_403"]'),b,p);raise exception 'absence from partial scan accepted';exception when invalid_parameter_value then null;end;
  begin perform public.v2_list_drive_review_scopes();raise exception 'service review exposed';exception when insufficient_privilege then null;end;
 end $$;
@@ -27,7 +27,7 @@ begin
  if jsonb_array_length(public.v2_list_drive_review(sid,pid,1)->'items')<>1 then raise exception 'cursor';end if;
  result:=public.v2_review_drive_proposal(sid,pid,1,'reviewed');
  if result->>'decision'<>'reviewed' then raise exception 'decision';end if;
- begin perform public.v2_review_drive_proposal(sid,pid,1,'deferred');raise exception 'stale edit';exception when serialization_failure then null;end;
+ begin perform public.v2_review_drive_proposal(sid,pid,1,'deferred');raise exception 'stale edit';exception when sqlstate 'PT409' then null;end;
  begin perform public.v2_record_drive_snapshot(null,null,null,null,null,null,null);raise exception 'browser ingest';exception when insufficient_privilege then null;end;
  begin perform * from v2_sync_private.snapshots;raise exception 'private data';exception when insufficient_privilege then null;end;
 end $$;
@@ -41,7 +41,7 @@ do $$ declare sid uuid:='00000000-0000-4000-8000-000000000401'; pid bigint;
 begin
  if (public.v2_list_drive_review(sid)->>'current')::boolean then raise exception 'old snapshot current';end if;
  pid:=(public.v2_list_drive_review(sid)->'items'->0->>'id')::bigint;
- begin perform public.v2_review_drive_proposal(sid,pid,2,'deferred');raise exception 'superseded decision';exception when serialization_failure then null;end;
+ begin perform public.v2_review_drive_proposal(sid,pid,2,'deferred');raise exception 'superseded decision';exception when sqlstate 'PT409' then null;end;
 end $$;
 reset role;
 delete from auth.sessions where id='00000000-0000-4000-8000-000000000111';
