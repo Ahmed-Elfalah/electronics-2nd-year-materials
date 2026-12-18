@@ -312,6 +312,11 @@ details summary { cursor: pointer; color: var(--navy); font-weight: 700; } pre {
 .dr-list article + article { border-top: 1px solid var(--line); }
 .dr-list article:first-child { border-start-start-radius: var(--r); border-start-end-radius: var(--r); }
 .dr-list article:last-child { border-end-start-radius: var(--r); border-end-end-radius: var(--r); }
+.drive-review .dr-list:empty { display:none; }
+.drive-review .dr-list:has(> details) { padding:14px; }
+.drive-review .dr-list > details { padding:10px 0; border-bottom:1px solid var(--line); }
+.drive-review .dr-list > details summary { cursor:pointer; color:var(--navy); font-weight:700; }
+.dr-choice label { grid-column:1/-1; cursor:pointer; }
 .dr-list article:focus-within { background: #F0F9FF; }
 .dr-info h3 { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; font-size: 17px; }
 .dr-info p { margin-block-start: 5px; color: #475569; }
