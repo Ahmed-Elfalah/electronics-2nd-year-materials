@@ -24,6 +24,8 @@
       // 2. Enter your Supabase public Anon / Publishable Key (e.g. 'eyJhbGciOi...')
       anonKey: 'sb_publishable_54sxb1vc-L00EjQhNg7AVQ_BjPs_oxu'
     },
+    // Candidate upload transport remains disabled until an approved test deployment.
+    v2Upload: { enabled: false },
     analytics: {
       // Set to true to see telemetry events in the browser console
       debug: false,
