@@ -35,18 +35,18 @@ begin
  perform pg_catalog.pg_advisory_xact_lock(62102,1);
  select x.* into n from v2_sync_private.snapshots x join v2_sync_private.scopes s on s.scope_key=x.scope_key
  where x.id=p_snapshot and x.complete and (p_restore or s.generation=x.generation) for update of s;
- if not found or p_restore is null then raise exception using errcode='40001',message='Snapshot unavailable';end if;
+ if not found or p_restore is null then raise exception using errcode='PT409',message='Snapshot unavailable';end if;
  select * into q from v2_sync_private.proposals where snapshot_id=n.id and id=p_proposal for update;
  if not found or q.revision is distinct from p_revision or q.decision<>(case when p_restore then 'applied' else 'approved' end)
- then raise exception using errcode='40001',message='Decision conflict';end if;
+ then raise exception using errcode='PT409',message='Decision conflict';end if;
  select * into b from v2_sync_private.bindings where scope_key=n.scope_key and drive_id=q.drive_id for update;
  if b.node_id is not null then
   select to_jsonb(m) into old from v2_material_private.nodes m where m.id=b.node_id and m.revision=b.revision for update;
-  if not found then raise exception using errcode='40001',message='Local edit';end if;
+  if not found then raise exception using errcode='PT409',message='Local edit';end if;
  end if;
  if p_restore then
   select * into effect from v2_sync_private.effects where proposal=q.id;
-  if not found or old is distinct from effect.result then raise exception using errcode='40001',message='Restore conflict';end if;
+  if not found or old is distinct from effect.result then raise exception using errcode='PT409',message='Restore conflict';end if;
   if effect.prior is null or (effect.prior->>'archived')::boolean then
    outrow:=public.v2_change_material_node(b.node_id,b.revision,'archive');
   elsif q.kind='rename_candidate' then
@@ -63,7 +63,7 @@ begin
  if n.inventory->>'mappingFingerprint' is distinct from expected or ctx->>'rootId' is distinct from n.root_id
  or exists(select 1 from v2_sync_private.requests where scope_key=n.scope_key and generation=n.generation
    and state in ('queued','running','expired','failed'))
- then raise exception using errcode='40001',message='Fresh scan required';end if;
+ then raise exception using errcode='PT409',message='Fresh scan required';end if;
   select e into item from jsonb_array_elements(n.inventory->'entries') e where e->>'id'=q.drive_id;
   if item is null or item->>'kind' not in ('folder','file') or item->>'name' is distinct from q.details->>'name'
    or btrim(item->>'name')<>item->>'name' or exists(select 1 from v2_sync_private.proposals x
