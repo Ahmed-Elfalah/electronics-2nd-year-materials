@@ -1205,6 +1205,17 @@
     return result.data;
   }
 
+  async function changeAcademicNode(request) {
+    var client=getClient();
+    if(!client)throw Object.assign(new Error('Data source unavailable'),{code:'UNAVAILABLE'});
+    var result=await client.rpc('v2_change_academic_node',{
+      p_kind:request.kind,p_key:request.key,p_revision:request.revision,p_action:request.action,
+      p_title:request.title,p_sort_order:request.sortOrder
+    });
+    if(result.error)throw result.error;
+    return result.data;
+  }
+
   // 13. signOut
   async function signOut() {
     var bridge = getBridge();
@@ -1241,6 +1252,7 @@
       dismissDriveSuggestion: dismissDriveSuggestion,
       listAcademicNodes: listAcademicNodes,
       createAcademicNode: createAcademicNode,
+      changeAcademicNode: changeAcademicNode,
       signOut: signOut
     });
   }

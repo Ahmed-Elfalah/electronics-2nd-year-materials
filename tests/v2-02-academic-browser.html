@@ -26,6 +26,20 @@
   $('search').value='';$('search').dispatchEvent(new Event('input'));
   selectParent('year-4-t1-java');$('name').value='Duplicate';$('key').value='lectures';$('submit').click();
   await until(()=>$('save-status').textContent.includes('مستخدم بالفعل'));
+  // New draft lifecycle, real controls and unchanged stable key.
+  $('list').querySelector('[data-academic-action="edit"]').click();
+  const editor=$('list').querySelector('.academic-inline-edit');
+  editor.querySelector('input').value='Renamed source';
+  editor.querySelector('[data-academic-action="save"]').click();
+  await until(()=>$('save-status').textContent.includes('تم حفظ'));await loaded();
+  assert($('list').textContent.includes('Renamed source'),'edit missing');
+  assert($('list').textContent.includes('year-4-t1-java:lectures'),'stable key changed');
+  $('list').querySelector('[data-academic-action="archive"]').click();
+  await until(()=>$('save-status').textContent.includes('تمت الأرشفة'));await loaded();
+  assert($('list').textContent.includes('مؤرشف'),'archive status missing');
+  $('list').querySelector('[data-academic-action="restore"]').click();
+  await until(()=>$('save-status').textContent.includes('تم استرجاع'));await loaded();
+  assert(!$('list').querySelector('[data-academic-action="restore"]'),'restore failed');
   // A pending load must not overwrite a later route.
   $('refresh').click();main.textContent='OTHER ROUTE';await sleep(600);
   assert(main.textContent==='OTHER ROUTE','stale route overwritten');

@@ -1,6 +1,6 @@
 # V2-02A — Academic Manager (list/create)
 
-Prepared on feature/v2-02-academic-manager, stacked on V2-01C. Prior C run 50197575686 passed all four jobs. New tests pending.
+Prepared on feature/v2-02-academic-manager, stacked on V2-01C. Prior C run 50197575686 passed all four jobs. Verified: all five jobs passed in 50198992775 on d72ca205.
 
 ## UI and behavior
 Admin route #/academic, existing authentication gate, vanilla JS and RTL CSS. Four sections: levels, terms, courses, sources. Lists include teaching order, parent context, stable identifier and draft/published state where available. Creation via parent dropdown, name, term number/order, optional advanced identifier (generated from title + random suffix otherwise). No re-keying or publication. Term key follows parent + term number. New courses inactive; source draft. The existing static catalog and publisher are untouched. Data is loaded via bounded cursor pages, with explicit refusal if the 50-page (5,000 rows per kind) safety cap is reached; no silent truncation. Read timeout 15 seconds per page. No write auto-retry; uncertain transport response requires refresh before retry; retained request key supports duplicate detection. AdminData optional listAcademicNodes and createAcademicNode are mapped to V2-01C RPCs; older backend reports unavailable instead of falling back to fictitious data. Mock runs on local/file only; state resets on reload. All dynamic titles/IDs rendered as text.
