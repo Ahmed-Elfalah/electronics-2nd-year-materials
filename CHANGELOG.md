@@ -5,7 +5,8 @@ GitHub commits and PR diffs remain the detailed source of truth.
 ## 2026-12-18 — V2-R01 live Supabase review (Fel7o6)
 
 - Connected to electronics-materials-staging (qgcabhbwlzalvfqpdzfl), ACTIVE_HEALTHY, and completed read-only schema, RLS, SECURITY DEFINER, views, extensions, Edge Function, cron, catalog and Drive scanner review.
-- Found empty live migration history despite 19 repo migrations; critical RLS-disabled public._test_table; anon/authenticated SECURITY DEFINER grants; disabled leaked-password protection; policy/performance findings; no Storage buckets; 50/50 registered Drive scan sources and 3 pending suggestions.
+- Found no discoverable live migration ledger despite 19 repo migrations; schema and seed data are substantially present, so this is a provenance/baseline gap, not proof of absent schema. Confirmed critical RLS-disabled public._test_table with broad anon/authenticated CRUD grants; 23 public SECURITY DEFINER functions (5 anon-executable, 20 authenticated-executable); disabled leaked-password protection; policy/performance findings; no Storage buckets; 50/50 registered Drive scan sources and 3 pending suggestions.
+- Clarified that browser-context access was unavailable; authenticated UI and negative JWT/RLS tests remain open. Corrected live published-resource count to 79.
 - Added V2_R01_SUPABASE_REVIEW.md. No database, secrets, function, cron or production settings changed.
 
 ## 2026-12-18 — V2-R01 partial review
