@@ -32,7 +32,7 @@
   return {map,children,chain};
  }
  function destinations(tree,node){
-  const height=key=>1+Math.max(0,...(tree.children.get(key)||[]).map(n=>height(n.id)));
+  const height=key=>(tree.children.get(key)||[]).reduce((h,n)=>Math.max(h,1+height(n.id)),1);
   const subtree=height(node.id);
   return Array.from(tree.map.values()).filter(n=>n.kind==='folder'&&n.id!==node.id&&tree.chain(n.id).every(p=>!p.archived&&p.id!==node.id)&&tree.chain(n.id).length+subtree<=12);
  }
@@ -173,7 +173,7 @@
   }
   $('source').addEventListener('change',()=>{current=null;expanded.clear();$('search').value='';status('save-status','');load();});
   $('refresh').addEventListener('click',()=>load(true));$('search').addEventListener('input',draw);
-  $('create').addEventListener('submit',event=>{event.preventDefault();if(!pathActive()||!$('create').reportValidity())return;mutate('createMaterialNode',()=>createRequest({source:$('source').value,parent:current,kind:$('kind').value,title:$('title').value,sortOrder:$('order').value}));});
+  $('create').addEventListener('submit',event=>{event.preventDefault();if(!editable()||!pathActive()||!$('create').reportValidity())return;mutate('createMaterialNode',()=>createRequest({source:$('source').value,parent:current,kind:$('kind').value,title:$('title').value,sortOrder:$('order').value}));});
   load(true);
  }
  root.AdminMaterialManager={render,createRequest,changeRequest,indexTree,destinations,readAll};

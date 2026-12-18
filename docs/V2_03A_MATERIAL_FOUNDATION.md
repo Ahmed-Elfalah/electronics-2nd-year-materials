@@ -1,6 +1,6 @@
 # V2-03A — Material metadata foundation
 
-Candidate only, on feature/v2-03a-material-foundation. Prior V2-02B 6/6 verified. New CI pending.
+Candidate only, on feature/v2-03a-material-foundation. Prior V2-02B 6/6 verified. CI verified 7/7 (50200679841 on 2ffc501).
 
 ## Model and decisions
 Private schema with RLS and no direct browser grants. Stable UUID per new draft node, source FK, same-source composite parent FK. Folder or file metadata placeholder. No Drive IDs or byte delivery yet. Root has null parent. Case-insensitive sibling name uniqueness including archived nodes; name checks reject slash, backslash, control characters and dot path segments. Depth limit 12 including root; proposed safety limit subject to actual inventory. No hard-delete or cross-source move; same-source move preserves UUID and checks destination ancestors and subtree height (including archived children). Parent must be folder and unarchived. Source must be V2-owned draft with intact nonarchived academic chain. Academic and material RPCs share advisory lock; source archive trigger blocks active material children. Archive is reversible metadata state, not file deletion or student access revocation.

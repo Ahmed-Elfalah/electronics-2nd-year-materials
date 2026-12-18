@@ -1,0 +1,43 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Material browser fixture</title><link rel="stylesheet" href="../css/admin.css"><body><main id="main"></main><pre id="result">PENDING</pre>
+<script src="../js/admin/contract.js"></script><script src="../js/admin/academic.js"></script><script src="../js/admin/material-manager.js"></script><script src="../js/admin/mock-adapter.js"></script>
+<script>
+(async()=>{
+ const $=id=>document.getElementById('mm-'+id),main=document.getElementById('main');
+ const assert=(v,m)=>{if(!v)throw Error(m);};
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ async function until(fn){for(let i=0;i<200;i++){if(fn())return;await sleep(40);}throw Error('Timed out: '+document.body.innerText);}
+ const ready=()=>until(()=>$('status').textContent.includes('عنصر')&&!$('refresh').disabled);
+ const action=(row,name)=>row.querySelector('[data-mm-action="'+name+'"]');
+ const rows=()=>Array.from($('list').querySelectorAll('.mm-row'));
+ const find=t=>rows().find(r=>r.querySelector('strong').textContent.includes(t));
+ async function create(name,kind='folder'){
+  $('kind').value=kind;$('title').value=name;$('create').querySelector('[type=submit]').click();await ready();
+  assert(find(name),'creation failed '+name);
+ }
+ try{
+  assert(AdminData.isMock(),'not mock');
+  const s=await AdminData.call('createAcademicNode',{kind:'source',key:'lectures',title:'Lectures',parentKey:'mock-java',sortOrder:0});
+  AdminMaterialManager.render(main);
+  await until(()=>$('source').options.length>1&&!$('refresh').disabled);
+  $('source').value=s.id;$('source').dispatchEvent(new Event('change'));await ready();
+  await create('Lectures');const parent=find('Lectures').dataset.mmId;action(find('Lectures'),'open').click();
+  await create('Week 1');action(find('Week 1'),'open').click();
+  await create('<img src=x onerror=alert(1)>','file');
+  assert(!$('list').querySelector('img'),'unsafe markup');
+  const f=find('<img');const fid=f.dataset.mmId;
+  action(f,'edit').click();f.querySelector('form input').value='Lecture.pdf';action(f,'save').click();await ready();
+  assert(find('Lecture.pdf').dataset.mmId===fid,'rename lost id');
+  action(find('Lecture.pdf'),'move').click();find('Lecture.pdf').querySelector('form select').value=parent;action(find('Lecture.pdf'),'save').click();await ready();
+  assert(!find('Lecture.pdf'),'move failed');
+  $('path').querySelectorAll('button')[1].click();
+  assert(find('Lecture.pdf').dataset.mmId===fid,'move lost id');
+  action(find('Lecture.pdf'),'archive').click();await ready();assert(action(find('Lecture.pdf'),'restore'),'archive failed');
+  action(find('Lecture.pdf'),'restore').click();await ready();assert(action(find('Lecture.pdf'),'archive'),'restore failed');
+  $('search').value='not-found';$('search').dispatchEvent(new Event('input'));assert(rows().length===0,'search failed');
+  $('search').value='';$('search').dispatchEvent(new Event('input'));
+  assert(document.documentElement.scrollWidth<=window.innerWidth+2,'mobile horizontal overflow');
+  $('refresh').click();main.textContent='OTHER ROUTE';await sleep(1000);assert(main.textContent==='OTHER ROUTE','stale route overwritten');
+  document.getElementById('result').textContent='V2_BROWSER_PASS';
+ }catch(e){document.getElementById('result').textContent='V2_BROWSER_FAIL '+e.message;}
+})();
+</script></body></html>
