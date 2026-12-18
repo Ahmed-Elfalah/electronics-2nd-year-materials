@@ -195,4 +195,5 @@ Executed all 11 V2-03 and V2-04 disposable PostgreSQL 17 (`postgres:17`) fixture
 With explicit owner confirmation, the isolated V2-03/04 candidate schema was applied to the separate acceptance project `electronics-v2-acceptance` (`rudbosmvjphqioqkusiz`):
 - Pre-check confirmed `0` tables in `public`.
 - Applied `batch1.sql` (`material-baseline.sql`, `v2-01c`, `v2-02b`, `v2-03a`) and `batch2.sql` (`v2-03c2`..`v2-03-upload-reconciliation`): both returned `HTTP 201` / `Success. No rows returned`.
+- Applied `batch3-v2-04.sql` (`v2-03-upload-e2e`, `v2-04-snapshot-review`, `v2-04-drive-sync`, `v2-04-manual-sync`, `v2-04-apply`, `v2-04-batch`, `v2-04-schedule`) via owner SQL Editor run: returned `Success. No rows returned`.
 - Next step before the read-only Drive check and `v2-acceptance-fixture-01.txt`: deploy the isolated Edge Function runtime to `rudbosmvjphqioqkusiz` (requires `Supabase CLI` authenticated to `rudbosmvjphqioqkusiz`) and align the Service Account secret name.
