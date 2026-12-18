@@ -7,4 +7,5 @@ sql < supabase/patches/v2-04-drive-sync-candidate.sql
 sql < supabase/patches/v2-04-manual-sync-candidate.sql
 sql < supabase/patches/v2-04-apply-candidate.sql
 sql < supabase/patches/v2-04-batch-candidate.sql
+sql < supabase/patches/v2-04-schedule-candidate.sql
 V2_FIXTURE_CONTAINER="$container" node tests/test-v2-drive-sync-e2e.mjs
