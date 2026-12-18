@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import vm from 'node:vm';
+import {tickDriveSchedule} from '../supabase/functions/_shared/v2-drive-scheduler.mjs';
 import {processManualScan} from '../supabase/functions/_shared/v2-manual-drive-sync.mjs';
 import browserRegistry from '../data/resourceRegistry.js';
 import {readCatalog,seedRows} from '../scripts/catalog.js';
@@ -70,6 +71,7 @@ function rpcFor(role,user=1) {
   return async (name,p={})=>{
     let args;
     switch(name) {
+      case 'v2_tick_drive_schedule': args=[quote(p.p_scope)]; break;
       case 'v2_apply_drive_batch': args=[quote(p.p_snapshot),json(p.p_items)]; break;
       case 'v2_restore_drive_operation': args=[p.p_scope,p.p_operation].map(quote); break;
       case 'v2_drive_history': args=[p.p_scope,p.p_before].map(quote); break;
@@ -121,6 +123,7 @@ const reader=createDriveInventoryReader({approvedRoot:root,getToken:async()=>'fi
     calls++;
     if (u.pathname.endsWith('/'+root)) return Response.json(folders.find(x=>x.id===root));
     const parent=u.searchParams.get('q').split("'")[1];
+    if (mode==='throttle' && parent===folderId) return Response.json({}, {status:429});
     if (mode==='partial' && parent===folderId) return Response.json({}, {status:403});
     const changed=mode==='changed', digest={size:'20',sha256Checksum:'a'.repeat(64)};
     const entries=[...folders,item(nested,folderId,'New folder'),
@@ -393,3 +396,44 @@ await assert.rejects(restore(second.operation),codes('40001'));
 assert.equal(snapshotState(),protectedState);
 assert.equal(sql(beforeSQL),before);
 console.log('Atomic batches passed: sibling collision rollback, dependency order, scoped history, cross-generation restore, no partial undo after stale parent.');
+const tick=i=>tickDriveSchedule(options(i));
+const monitor=async()=> (await D.call('listDriveReviewScopes'))[0].schedule;
+const due=()=>sql("update v2_sync_private.schedules set due=now()-interval '1 second'");
+await assert.rejects(admin('v2_tick_drive_schedule',{p_scope:scope}),codes('42501'));
+assert.throws(()=>sql('select * from v2_sync_private.schedules','authenticated'),codes('42501'));
+sql("insert into v2_sync_private.schedules(scope_key) values('fixture')");
+assert.equal((await tick(14)).state,'idle');
+sql('update v2_sync_private.schedules set enabled=true');
+mode='throttle';
+for (const [i,delay,retries] of [[14,1,1],[15,5,2],[16,15,0]]) {
+  due();
+  assert.equal((await tick(i)).state,'partial');
+  const s=await monitor();
+  assert.equal(s.reason,'HTTP_429');
+  assert.equal(s.retries,retries);
+  assert.equal(Date.parse(s.due)-Date.parse(s.lastEnd),delay*60000);
+  assert.equal((await tick(i)).state,'idle');
+}
+mode='partial';
+due();
+await tick(17);
+assert.equal((await monitor()).blocked,true);
+assert.equal((await monitor()).due,null);
+due();
+assert.equal((await tick(18)).state,'idle');
+mode='batch';
+await request(snapshotCount());
+assert.equal((await tick(18)).state,'complete');
+assert.equal((await monitor()).blocked,false);
+assert((await monitor()).lastSuccess);
+due();
+const dispatch=()=>rpc('v2_tick_drive_schedule',{p_scope:scope});
+await dispatch(); await dispatch();
+assert.equal((await monitor()).active,'scheduled');
+assert.equal(sql("select count(*) from v2_sync_private.requests where state='queued'"),'1');
+assert.equal((await tick(19)).state,'complete');
+assert.equal((await tick(20)).state,'idle');
+sql("update v2_sync_private.schedules set heartbeat=now()-interval '4 minutes'");
+assert.equal((await monitor()).late,true);
+assert.equal(sql(beforeSQL),before);
+console.log('Schedule passed: disabled default, service only, 429 backoff 1/5/15, 403 hold, manual recovery, coalescing, heartbeat and legacy preservation.');

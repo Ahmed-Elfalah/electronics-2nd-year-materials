@@ -26,6 +26,7 @@
   assert(AdminData.isMock(),'Expected local mock');
   await open();
   assert(main.querySelectorAll('article').length===6,'Rows');
+  assert(q('.dr-monitor').textContent.includes('كل 15 دقيقة') && q('.dr-monitor').textContent.includes('الفحص التالي'),'Schedule');
   for (const s of ['الفرقة الثانية','Sheets','Lectures','تكرار محتمل','SHA256','نقل محتمل','ملف جديد','حذفه']) {
     assert(main.textContent.includes(s),s);
   }
@@ -49,7 +50,7 @@
   assert(scan.disabled && main.textContent.includes('قائمة الانتظار'),'Queued');
   await new Promise(r=>setTimeout(r,1300));
   await click(q('.dr-summary button'));
-  assert(!scan.disabled && main.textContent.includes('اكتمل الفحص اليدوي'),'Manual scan');
+  assert(!scan.disabled && main.textContent.includes('اكتمل الفحص.'),'Manual scan');
   await click(q('article .btn-primary'));
   const original=window.confirm;
   window.confirm=()=>false;
@@ -100,7 +101,9 @@
   const items=Array.from({length:21},(_,i)=>({...source.items[0],id:String(9007199254740993n+BigInt(i))}));
   items[0].details.name='<img src=x onerror=alert(1)>'+'x'.repeat(240);
   AdminData.call=async (method,...args)=>{
-    if(method==='listDriveReviewScopes') return fault==='empty' ? [] : [{...scope,complete:fault!=='partial'}];
+    if(method==='listDriveReviewScopes') return fault==='empty' ? [] : [{...scope,complete:fault!=='partial',schedule:{...scope.schedule,
+      blocked:fault==='blocked',reason:fault==='blocked'?'HTTP_403':'HTTP_429',late:true,retries:1,
+      due:fault==='blocked'?null:scope.schedule.due}}];
     if(method==='listDriveReview'){
       after=args[1];
       return {...source,current:fault!=='old',complete:fault!=='partial',
@@ -123,10 +126,13 @@
     const btn=q('article button');
     btn.click(); btn.click();
     await ready();
-    assert(!q('article button:enabled') && q('.dr-error').textContent.includes(hint),mode);
+    assert(!q('article button:enabled') && q('.dr-status.dr-error').textContent.includes(hint),mode);
   }
   assert(writes===3 && !q('article'),'No retries or leaked rows');
+  fault='blocked'; await open();
+  assert(q('.dr-monitor').textContent.includes('صلاحيات') && !q('.dr-monitor').textContent.includes('الفحص التالي'),'Blocked');
   fault='partial'; await open();
+  assert(q('.dr-monitor').textContent.includes('إعادة المحاولة 1') && q('.dr-monitor').textContent.includes('إشارة حديثة'),'Retry and heartbeat');
   assert(main.textContent.includes('الفحص غير مكتمل'),'Partial');
   fault='old'; await open();
   assert(!q('article button') && main.textContent.includes('للقراءة فقط'),'Superseded');

@@ -127,6 +127,24 @@
     const stamp = node('strong');
     const scan = button('بدء فحص',requestScan,true);
     const progress = node('p');
+    const monitor = node('div',null,'dr-monitor');
+    function renderSchedule(s) {
+      monitor.replaceChildren();
+      if(!s) { monitor.append(node('p','الجدولة غير مهيأة لهذا النطاق.')); return; }
+      const date=value=>value ? new Date(value).toLocaleString('ar-EG') : 'لم يُسجّل بعد';
+      const heading=!s.enabled?'الجدولة معطّلة':s.blocked?'الجدولة متوقفة للمراجعة':'فحص تلقائي كل '+s.minutes+' دقيقة';
+      monitor.append(node('strong',heading));
+      if(s.enabled && s.late) monitor.append(node('p','لم تصل إشارة حديثة من عامل المزامنة.','dr-error'));
+      if(s.active) monitor.append(node('p',s.active==='scheduled'?'طلب مجدول':'طلب يدوي'));
+      if(s.reason) {
+        const reason=['HTTP_401','HTTP_403'].includes(s.reason)?'راجع صلاحيات الوصول':
+          s.blocked?'راجع إعدادات الفحص':'تعذّر الاتصال أو انتهت المهلة';
+        monitor.append(node('p',reason+' · '+s.reason,'dr-error'));
+      }
+      line(monitor,'آخر فحص ناجح',date(s.lastSuccess));
+      if(s.lastEnd) line(monitor,'آخر محاولة',date(s.lastEnd));
+      if(s.due) line(monitor,s.retries?'إعادة المحاولة '+s.retries+' من 2':'الفحص التالي',date(s.due));
+    }
     const labels = {
       idle:'', queued:'الفحص في قائمة الانتظار. حدّث النتائج لمتابعته.',
       running:'الفحص جارٍ. حدّث النتائج لمتابعته.', complete:'اكتمل الفحص اليدوي.',
@@ -136,7 +154,7 @@
     };
     controls.append(scopeSelect,stamp,refresh,scan);
     const warning = node('p');
-    summary.append(controls,progress,node('p','الاعتماد يسبق التطبيق على المسودة. لن تتغير ملفات Drive أو المواد المنشورة للطلاب.'),warning);
+    summary.append(controls,progress,monitor,node('p','الاعتماد يسبق التطبيق على المسودة. لن تتغير ملفات Drive أو المواد المنشورة للطلاب.'),warning);
     const status = node('p',null,'dr-status');
     status.setAttribute('role','status');
     status.tabIndex = -1;
@@ -240,7 +258,7 @@
       if (err?.code === '42501') {
         clear();
         scopeSelect.replaceChildren();
-        scan.hidden=true; progress.textContent='';
+        scan.hidden=true; progress.textContent=''; monitor.replaceChildren();
         stamp.textContent = warning.textContent = '';
         message('تعذّر تأكيد صلاحية المشرف. سجّل الدخول من جديد.',true);
       } else if (['40001','55000'].includes(err?.code)) {
@@ -343,8 +361,9 @@
     }
     function choose() {
       scope = scopes.find(x => x.scope_key === scopeSelect.value);
+      renderSchedule(scope.schedule);
       scan.hidden=!Object.hasOwn(labels,scope.manual);
-      progress.textContent=scan.hidden?'':labels[scope.manual];
+      progress.textContent=scan.hidden?'':scope.manual==='complete' && scope.schedule?.lastEnd?'اكتمل الفحص.':labels[scope.manual];
       scan.textContent=['failed','expired','partial'].includes(scope.manual)?'إعادة الفحص':'بدء فحص';
       cursors = ['0'];
       state.value = type.value = '';
@@ -358,7 +377,7 @@
       if (busy) return;
       const previous = scopeSelect.value;
       scan.hidden=true;
-      progress.textContent='';
+      progress.textContent=''; monitor.replaceChildren();
       clear();
       scopeSelect.replaceChildren();
       stamp.textContent = warning.textContent = '';

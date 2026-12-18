@@ -300,8 +300,11 @@ details summary { cursor: pointer; color: var(--navy); font-weight: 700; } pre {
 .drive-review p, .drive-review h3 { margin: 0; }
 .dr-summary, .dr-list { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
 .dr-summary { border-inline-start: 4px solid var(--cyan); padding: 16px 20px; }
+.dr-monitor { margin-block: 10px; padding: 12px; background: var(--bg); border-radius: 8px; }
+.dr-monitor:empty { display:none; }
+.dr-monitor strong { color:var(--navy); }
 .dr-summary p { margin-top: 8px; }
-.dr-summary p:last-child { color: var(--warn); font-weight: 700; }
+.dr-summary > p:last-child { color: var(--warn); font-weight: 700; }
 .dr-summary p:empty, .dr-status:empty, .dr-bar:empty { display: none; }
 .dr-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--navy); }
 .dr-bar strong { margin-inline-end: auto; }

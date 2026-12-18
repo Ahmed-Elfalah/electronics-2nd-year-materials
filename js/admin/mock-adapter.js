@@ -143,6 +143,7 @@
   const folder = key => root.ResourceRegistry?.getResourceById('SUB_03_OOP_JAVA_MAT_' + key)?.driveId;
   const lectures = folder('LECTURE'), sheets = folder('SHEETS');
   const reviewScope = {scope_key:'year-2-t1', snapshot_id:'00000000-0000-4000-8000-000000000404',
+    schedule:{enabled:true,minutes:15,lastSuccess:new Date(NOW-900000).toISOString(),due:new Date(NOW+900000).toISOString()},
     generation:4, manual:'idle', captured_at:new Date(NOW - 900000).toISOString(), complete:true};
   const reviewRows = [
     ['new_file','تمارين على الوراثة.pdf',sheets,{}],
@@ -191,7 +192,11 @@
       const id = '00000000-0000-4000-8000-'+String(401+generation).padStart(12,'0');
       if (reviewScope.manual!=='queued') {
         reviewScope.manual='queued';
+        reviewScope.schedule.active='manual';
+        reviewScope.schedule.due=null;
         setTimeout(()=>{
+          Object.assign(reviewScope.schedule,{lastSuccess:new Date().toISOString(),active:null,
+            lastEnd:new Date().toISOString(),due:new Date(Date.now()+900000).toISOString()});
           Object.assign(reviewScope,{manual:'complete',snapshot_id:id,generation:generation+1,
             captured_at:new Date().toISOString()});
           reviewRows.forEach(row=>Object.assign(row,{decision:'pending',revision:1}));
