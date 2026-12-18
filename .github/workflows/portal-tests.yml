@@ -300,5 +300,6 @@ jobs:
           bash -n supabase/tests/v2-local-smoke/run.sh
           node --check tests/test-v2-local-supabase-smoke.mjs
           node --check tests/test-v2-local-material-auth.mjs
-      - name: Verify disposable local Supabase Auth, RLS and material RPCs
+          node --check tests/test-v2-local-upload-auth.mjs
+      - name: Verify disposable local Supabase Auth, RLS, material and upload/session RPCs
         run: bash supabase/tests/v2-local-smoke/run.sh
