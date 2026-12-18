@@ -234,3 +234,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify guarded upload reconciliation
         run: bash supabase/tests/v2-03-reconciliation/run.sh
+
+  v2-03-upload-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Integrated client runtime and disposable PostgreSQL with synthetic provider
+        run: bash supabase/tests/v2-03-e2e/run.sh
