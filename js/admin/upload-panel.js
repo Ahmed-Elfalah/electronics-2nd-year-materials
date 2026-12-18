@@ -6,20 +6,20 @@
   const D=root.AdminData;
   host.innerHTML='<section class="upload-preview"><h3>عمليات الرفع</h3><p id="up-status" role="status">الرفع الحقيقي غير مفعّل.</p><fieldset id="up-controls" hidden disabled><legend>إدارة الدفعة (جذر المصدر فقط)</legend><label>طلب سابق <select id="up-recent"><option value="">طلب جديد</option></select></label><label>معرّف الطلب <input id="up-id" dir="ltr" readonly></label><button type="button" class="btn" id="up-refresh">تحديث الطلبات</button><button type="button" class="btn" id="up-new">طلب جديد</button><button type="button" class="btn" id="up-send">بدء / استكمال الرفع بعد اختيار الملفات</button><button type="button" class="btn" id="up-pause">إيقاف مؤقت</button><button type="button" class="btn" id="up-resume">السماح بالاستكمال</button><button type="button" class="btn" id="up-cancel">طلب إلغاء (بدون حذف)</button><button type="button" class="btn" id="up-blockers">عرض العمليات المعلقة</button><progress id="up-progress" max="1" value="0"></progress><ul id="up-details"></ul></fieldset></section>';
   const $=id=>host.querySelector('#up-'+id),alive=()=>host.isConnected;
-  let enabled=false,busy=false,source=null,receipt=null,revision=null,state=null,generation=0;
+  let enabled=false,busy=false,source=null,receipt=null,revision=null,state=null,generation=0,prior=false,attempted=false;
   const msg=s=>{if(alive())$('status').textContent=s;};
   function controls(){
    if(!alive())return;
    const c=ctx.get();
    $('controls').hidden=!enabled;
    $('controls').disabled=busy||!enabled||!c||c.parent!==null;
-   $('send').disabled=!ctx.selection()||!receipt||state==='paused'||state==='cancel_requested'||state==='verified';
+   $('send').disabled=!ctx.selection()||!receipt||(prior&&revision===null)||state==='paused'||state==='cancel_requested'||state==='verified';
    $('pause').disabled=state!=='active'||revision===null;
    $('resume').disabled=state!=='paused'||revision===null;
    $('cancel').disabled=!['active','paused'].includes(state)||revision===null;
    $('blockers').disabled=revision===null;
   }
-  function resetReceipt(id=null){receipt=id;revision=null;state=null;$('id').value=id||'';$('progress').value=0;$('details').replaceChildren();}
+  function resetReceipt(id=null,isPrior=false){receipt=id;revision=null;state=null;prior=isPrior;attempted=isPrior;$('id').value=id||'';$('progress').value=0;$('details').replaceChildren();}
   function show(s){
    if(!s||s.request_id!==receipt||s.source_id!==source||!Number.isInteger(s.control_revision)||!Array.isArray(s.items))throw Error('status mismatch');
    revision=s.control_revision;state=s.state;
@@ -60,21 +60,22 @@
   $('refresh').addEventListener('click',list);
   $('new').addEventListener('click',()=>{
    if(busy||!enabled)return;
-   if(receipt&&state!=='verified'){msg('راجع الطلب الحالي أولًا. لتحديد طلب جديد بعد المراجعة اختار طلبًا من القائمة أو غيّر المصدر.');return;}
+   if(receipt&&attempted&&state!=='verified'){msg('راجع الطلب الحالي أولًا. لتحديد طلب جديد بعد المراجعة اختار طلبًا من القائمة أو غيّر المصدر.');return;}
    resetReceipt(root.crypto.randomUUID());msg('احتفظ بمعرّف الطلب. لم يبدأ الرفع.');controls();
   });
   $('recent').addEventListener('change',()=>{
    if(busy||!UUID.test($('recent').value))return;
-   resetReceipt($('recent').value);task(async()=>show(await D.call('getUploadReservation',receipt)));
+   resetReceipt($('recent').value,true);task(async()=>show(await D.call('getUploadReservation',receipt)));
   });
   $('send').addEventListener('click',()=>{
    const c=ctx.get(),batch=ctx.selection(),id=receipt;
-   if(!c||c.parent!==null||!batch||!id||busy)return;
+   if(!c||c.parent!==null||!batch||!id||busy||(prior&&revision===null)||['paused','cancel_requested','verified'].includes(state))return;
    task(async()=>{
     const prepared=await root.AdminUploadClient.prepare(batch);
     if(!alive())return;
     // For a selected previous request, require server lookup before replay.
-    if(revision!==null)root.AdminUploadClient.validateStatus(await D.call('getUploadReservation',id),id,c.source,prepared.manifest);
+    if(prior)root.AdminUploadClient.validateStatus(await D.call('getUploadReservation',id),id,c.source,prepared.manifest);
+    attempted=true;
     const result=await root.AdminUploadClient.transfer({call:D.call,requestId:id,source:c.source,prepared,
      shouldStop:()=>!alive(),onProgress:p=>{if(alive()){$('progress').max=Math.max(1,p.total);$('progress').value=p.verified;msg(p.verified+'/'+p.total+' عنصر متحقق — '+p.acknowledged+'/'+p.bytes+' بايت مؤكد.');}}});
     if(alive())show(result);

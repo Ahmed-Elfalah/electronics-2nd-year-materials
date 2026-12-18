@@ -218,3 +218,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify browser upload session gates
         run: bash supabase/tests/v2-03-upload-ui/run.sh
+
+  v2-03-upload-panel-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify upload panel and resume controls with injected transport
+        run: bash tests/run-v2-upload-panel-browser.sh

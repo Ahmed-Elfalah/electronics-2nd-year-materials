@@ -1,0 +1,45 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../css/admin.css"><div id="host"></div><pre id="result">PENDING</pre>
+<script src="../js/admin/upload-client.js"></script><script src="../js/admin/upload-batch.js"></script><script src="../js/admin/upload-panel.js"></script>
+<script>
+(async()=>{
+ const $=id=>document.getElementById(id),assert=(v,m)=>{if(!v)throw Error(m);};
+ async function until(fn){for(let i=0;i<200;i++){if(fn())return;await new Promise(r=>setTimeout(r,40));}throw Error('timeout '+document.body.innerText);}
+ const source='00000000-0000-4000-8000-000000000001',node='00000000-0000-4000-8000-000000000002';
+ let receipt=null,state='active',revision=1,itemState='session',offset=0,locked=false,interrupt=true,calls=[];
+ const selection=AdminUploadBatch.plan([new File(['abc'],'one.pdf')]);
+ const status=()=>({request_id:receipt,source_id:source,parent_id:null,control_revision:revision,state,items:[{ordinal:0,node_id:node,state:itemState,expected_bytes:3,acknowledged_bytes:offset}]});
+ window.AdminData={isMock:()=>false,has:()=>true,call:async(method,arg)=>{
+  calls.push([method,arg]);
+  if(method==='uploadAvailable')return true;
+  if(method==='listUploadReservations')return receipt?[{request_id:receipt,state}]:[];
+  if(method==='reserveUpload'){receipt=arg.requestId;return status();}
+  if(method==='getUploadReservation')return status();
+  if(method==='controlUpload'){assert(arg.revision===revision,'revision');revision++;state=arg.action==='pause'?'paused':arg.action==='resume'?'active':'cancel_requested';return status();}
+  if(method==='listUploadBlockers')return [{ordinal:0,operation:'chunk',started_at:'fixture'}];
+  if(method==='advanceUpload'){
+   if(arg.mode==='advance'&&itemState==='session')return {node_id:node,state:itemState,expected_bytes:3,acknowledged_bytes:offset};
+   if(arg.mode==='chunk'){if(interrupt){interrupt=false;throw Error('network');}itemState='needs_verification';offset=3;}
+   else if(itemState==='needs_verification'){itemState='verified';state='verified';}
+   return {node_id:node,state:itemState,expected_bytes:3,acknowledged_bytes:offset};
+  }
+  throw Error(method);
+ }};
+ try{
+  const host=$('host'),ctx={get:()=>locked?null:{source,parent:null},lock:v=>{locked=v;},selection:()=>selection};
+  AdminUploadPanel.mount(host,ctx);await until(()=>$('up-controls').hidden===false&&!$('up-controls').disabled);
+  $('up-new').click();const id=$('up-id').value;assert(id,'receipt missing');
+  $('up-send').click();await until(()=>$('up-status').textContent.includes('لم تتأكد')&&!$('up-controls').disabled);
+  assert(calls.filter(x=>x[0]==='advanceUpload'&&x[1].mode==='chunk').length===1,'blind retry');
+  AdminUploadPanel.mount(host,ctx);await until(()=>$('up-recent').options.length===2);
+  $('up-recent').value=id;$('up-recent').dispatchEvent(new Event('change'));
+  await until(()=>$('up-status').textContent.includes('نشط')&&!$('up-controls').disabled);
+  $('up-pause').click();await until(()=>$('up-status').textContent.includes('متوقف')&&!$('up-controls').disabled);
+  assert($('up-send').disabled,'paused transfer allowed');
+  $('up-resume').click();await until(()=>$('up-status').textContent.includes('نشط')&&!$('up-controls').disabled);
+  $('up-blockers').click();await until(()=>$('up-details').textContent.includes('chunk')&&!$('up-controls').disabled);
+  $('up-send').click();await until(()=>$('up-status').textContent.includes('تم التحقق')&&!$('up-controls').disabled);
+  assert($('up-id').value===id,'request changed');assert(state==='verified','not verified');
+  $('result').textContent='V2_BROWSER_PASS';
+ }catch(e){$('result').textContent='V2_BROWSER_FAIL '+e.message;}
+})();
+</script></html>
