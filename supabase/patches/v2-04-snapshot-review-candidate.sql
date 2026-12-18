@@ -147,6 +147,7 @@ begin
  select * into q from v2_sync_private.proposals where id=p_proposal and snapshot_id=p_snapshot for update;
  if not found then raise exception using errcode='55000',message='Proposal unavailable';end if;
  if q.revision is distinct from p_revision then raise exception using errcode='40001',message='Stale revision';end if;
+ if q.decision in ('applied','restored') then raise exception using errcode='55000',message='Use restore or rescan';end if;
  if q.decision<>p_decision then
   update v2_sync_private.proposals set decision=p_decision,revision=revision+1 where id=q.id;
   insert into v2_sync_private.audit(proposal_id,actor_id,prior_decision,next_decision,revision)
