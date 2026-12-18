@@ -51,9 +51,9 @@ A separate test creates synthetic admin/student users through the actual local A
 The local smoke remains a disposable integration baseline, not provider acceptance or release evidence. After the final head passes every required CI job, separately review the actual Drive test identity/root and permissions before any provider acceptance test. Do not auto-retry external operations, enable the upload UI, publish materials, or deploy hosted SQL.
 
 
-### Active implementation record — PR #42
+### Final implementation record — PR #42
 
-PR #42 (`fix/v2-local-upload-session-auth`) adds the native local upload/session Auth test described above. Its exact-head 22-job CI is pending; this is a candidate, not an accepted result. Do not advance to provider acceptance until all required jobs pass on the final head.
+PR #42 (`fix/v2-local-upload-session-auth`) final head `46a0636ea67a3a519ac6917e3c0510151a3cfcdc` passed push workflow [50273791942](https://github.com/Ahmed77khaled/electronics-2nd-year-materials/actions/runs/50273791942): **22/22 jobs successful, 0 failed, 0 skipped**. The native local Supabase job passed real Auth JWT/session binding, admin/student/anonymous isolation, reservation replay, owner controls, stale revision conflict, service claim fencing, encrypted-shape checkpoint and revoked-session denial. No Drive/provider request was made. PR remains Draft and unmerged. This closes the local Auth/session RPC test gate only, not real provider acceptance or release.
 
 
 ### First CI dependency correction — 2026-12-18
