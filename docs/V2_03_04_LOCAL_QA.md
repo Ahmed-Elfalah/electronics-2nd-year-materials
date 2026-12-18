@@ -147,3 +147,22 @@ This branch adds documentation, synthetic test fixtures and logs only. Tests in 
 - **Apply & rollback synthetic lifecycle (`qa/v2-03-04-local/apply-restore-lifecycle.test.mjs`):** Verified single-item review → approve → apply → restore (rollback) → `PT409` stale-revision and double-restore conflict refusal, plus batch apply → `driveHistory` → whole-batch `restoreDriveOperation` undo → duplicate-undo `PT409` refusal against `js/admin/contract.js` + `js/admin/mock-adapter.js`: **2/2 passed**.
 - **Consolidated synthetic QA suite:** Executed all 8 test files in `qa/v2-03-04-local/` covering file preparation, batch planning, inventory matching, review, save orchestration, simulated scheduling, acceptance fixture dry run, and apply/rollback: **26/26 passed, 0 failed, 0 skipped**. [Consolidated log](../qa/v2-03-04-local/consolidated-local-results.log).
 - **Remaining blockers (unchanged):** No live Google Drive requests, hosted database writes, migrations, runtime activations, deployments, merges, or V2-05 work were performed. Real provider acceptance remains blocked pending an owner-approved disposable test environment (separate from `electronics-materials-staging`), confirmed test application identity/permissions on `Electronics V2 Testing`, and explicit approval for the bounded fixture write.
+
+## Local PostgreSQL / Supabase feasibility check (from `48230dcecca2ed6afe8f83d4b67fa3c6f5ec8728`)
+
+- **Result:** Cannot run local PostgreSQL 17 or local Supabase CLI stack on this Windows host right now.
+- **Verified host checks:**
+  - `Docker Desktop` (`C:\Program Files\Docker\Docker\Docker Desktop.exe` and `docker.exe`): not installed.
+  - `PostgreSQL` (`C:\Program Files\PostgreSQL`, `C:\Program Files (x86)\PostgreSQL`, `psql`, `postgres`, `pg_ctl`, `initdb`): not installed.
+  - `Supabase CLI`: not installed.
+  - `WSL`: `wsl.exe` exists, but `wsl -l -v` reports no installed Linux distributions.
+  - `winget`: available (`C:\Users\msi\AppData\Local\Microsoft\WindowsApps\winget.exe`).
+- **Why remaining unrun tests are blocked locally:** `tests/test-v2-drive-sync-e2e.mjs`, `tests/test-v2-upload-e2e.mjs`, `tests/test-v2-local-supabase-smoke.mjs`, `tests/test-v2-local-material-auth.mjs`, `tests/test-v2-local-upload-auth.mjs`, and `supabase/tests/*/run.sh` require Docker (`V2_FIXTURE_CONTAINER` / PG17 container) and/or `supabase start` (`http://127.0.0.1:54321`) + Bash.
+- **Missing tools needed for local DB execution:**
+  1. **Docker Desktop** (with WSL2 backend enabled and a Linux distro, e.g. `wsl --install`) — required by both `supabase start` and all `supabase/tests/*/run.sh` PG17 fixture scripts.
+  2. **Supabase CLI** (e.g., `v2.98.2` as used in CI) — required for `supabase/tests/v2-local-smoke/run.sh`.
+  3. **Git Bash / WSL Bash** — required to execute `supabase/tests/*/run.sh`.
+- **Additional requirements for real Google Drive acceptance:**
+  1. A non-secret reference to an owner-approved disposable test Supabase/database environment (never `electronics-materials-staging`).
+  2. Confirmation from the authorized operator that the test application OAuth/service identity is configured and scoped to `Electronics V2 Testing` only.
+  3. Explicit owner approval to enable the temporary test runtime and run the single-file fixture `v2-acceptance-fixture-01.txt` (upload + readback comparison, no automatic retry).
