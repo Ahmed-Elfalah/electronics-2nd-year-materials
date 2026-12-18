@@ -6,7 +6,7 @@ container="v2-01a-pg-${GITHUB_RUN_ID:-$$}"
 trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
 docker run --rm -d --name "$container" -e POSTGRES_PASSWORD=fixture-only postgres:17 >/dev/null
 for _ in $(seq 1 60); do
-  if docker exec "$container" pg_isready -U postgres >/dev/null 2>&1; then
+  if docker exec "$container" pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1; then
     if docker exec "$container" psql -X -U postgres -d postgres -Atc 'select 1' >/dev/null 2>&1; then break; fi
   fi
   sleep 1
