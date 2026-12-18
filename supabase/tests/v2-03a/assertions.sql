@@ -1,0 +1,58 @@
+begin;
+set role anon;
+do $$ begin
+ begin perform public.v2_list_material_nodes(null);raise exception 'anon allowed';exception when insufficient_privilege then null;end;
+end $$;
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+do $$ begin
+ begin perform public.v2_create_material_node(null,null,'folder','No');raise exception 'student allowed';exception when insufficient_privilege then null;end;
+ begin perform public.v2_change_material_node(null,1,'archive');raise exception 'student change allowed';exception when insufficient_privilege then null;end;
+end $$;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+do $$ declare s uuid; s2 uuid; a uuid;b uuid;f uuid;d uuid;cur uuid;result jsonb;i integer;
+begin
+ perform public.v2_create_academic_node('source','lectures','Lectures','oop-java');
+ perform public.v2_create_academic_node('source','other','Other','oop-java');
+ select (x->>'id')::uuid into s from jsonb_array_elements(public.v2_list_academic_nodes('source')) x where x->>'key'='oop-java:lectures';
+ select (x->>'id')::uuid into s2 from jsonb_array_elements(public.v2_list_academic_nodes('source')) x where x->>'key'='oop-java:other';
+ a:=(public.v2_create_material_node(s,null,'folder','محاضرات')->>'id')::uuid;
+ b:=(public.v2_create_material_node(s,a,'folder','Week 1')->>'id')::uuid;
+ f:=(public.v2_create_material_node(s,b,'file','lecture.pdf')->>'id')::uuid;
+ d:=(public.v2_create_material_node(s2,null,'folder','Other')->>'id')::uuid;
+ begin perform public.v2_create_material_node(s,a,'folder','week 1');raise exception 'duplicate accepted';exception when unique_violation then null;end;
+ begin perform public.v2_create_material_node(s,f,'folder','Bad');raise exception 'file parent accepted';exception when object_not_in_prerequisite_state then null;end;
+ begin perform public.v2_create_material_node(s,d,'folder','Bad');raise exception 'cross source accepted';exception when object_not_in_prerequisite_state then null;end;
+ begin perform public.v2_create_material_node(s,null,'file','../bad');raise exception 'unsafe name accepted';exception when check_violation then null;end;
+ begin perform public.v2_change_material_node(a,1,'move',null,null,b);raise exception 'cycle accepted';exception when invalid_parameter_value then null;end;
+ result:=public.v2_change_material_node(f,1,'edit','Lecture 01.pdf',5);
+ if (result->>'id')::uuid<>f or (result->>'revision')::int<>2 then raise exception 'identity or revision changed';end if;
+ begin perform public.v2_change_material_node(f,1,'archive');raise exception 'stale accepted';exception when serialization_failure then null;end;
+ perform public.v2_change_material_node(f,2,'move',null,null,a);
+ begin perform public.v2_change_material_node(a,1,'archive');raise exception 'parent archive accepted';exception when object_not_in_prerequisite_state then null;end;
+ begin perform public.v2_change_academic_node('source','oop-java:lectures',1,'archive');raise exception 'source archive accepted';exception when object_not_in_prerequisite_state then null;end;
+ perform public.v2_change_material_node(f,3,'archive');
+ perform public.v2_change_material_node(b,1,'archive');
+ perform public.v2_change_material_node(a,1,'archive');
+ perform public.v2_change_academic_node('source','oop-java:lectures',1,'archive');
+ begin perform public.v2_create_material_node(s,null,'folder','Blocked');raise exception 'archived source accepted';exception when object_not_in_prerequisite_state then null;end;
+ perform public.v2_change_academic_node('source','oop-java:lectures',2,'restore');
+ begin perform public.v2_change_material_node(f,4,'restore');raise exception 'archived parent accepted';exception when object_not_in_prerequisite_state then null;end;
+ perform public.v2_change_material_node(a,2,'restore');
+ perform public.v2_change_material_node(f,4,'restore');
+ if jsonb_array_length(public.v2_list_material_nodes(s))<>3 or jsonb_array_length(public.v2_list_material_nodes(s,null,1))<>1 then raise exception 'list isolation/limit';end if;
+ cur:=d;
+ for i in 2..12 loop cur:=(public.v2_create_material_node(s2,cur,'folder','Depth '||i)->>'id')::uuid;end loop;
+ begin perform public.v2_create_material_node(s2,cur,'file','too deep');raise exception 'depth accepted';exception when invalid_parameter_value then null;end;
+ begin perform * from v2_material_private.nodes;raise exception 'direct table read accepted';exception when insufficient_privilege then null;end;
+end $$;
+reset role;
+do $$ begin
+ if (select count(*) from v2_material_private.nodes)<>15 then raise exception 'unexpected node count';end if;
+ if (select count(*) from v2_material_private.audit)<>22 then raise exception 'audit mismatch';end if;
+ if exists(select 1 from v2_material_private.audit where actor_id<>'00000000-0000-4000-8000-000000000001') then raise exception 'actor mismatch';end if;
+ if not exists(select 1 from public.courses where slug='oop-java' and is_active and title='Java') then raise exception 'legacy changed';end if;
+end $$;
+rollback;
+select 'V2-03A material foundation assertions passed' as result;
