@@ -1,6 +1,6 @@
 # V2-03C1 — Upload preparation and failure handling
 
-Candidate, not deployed. V2-03B CI 8/8 verified. C1 CI pending.
+Candidate, not deployed. V2-03B CI 8/8 verified. C1 CI verified 9/9 (50202307506, dc0de8b).
 
 ## Implemented
 Single/multiple native file input and directory selection (webkitdirectory where supported; empty folders are not represented by FileList). Local manifest retains relative folder structure, creates parent-first order, checks depth, unsafe paths, duplicate/case/NFC aliases, and conflicts with existing top-level siblings including archived nodes. Existing folders are not silently merged. Provisional limits: 100 files, 50 MiB per file, 250 MiB batch, 500 nodes, depth 12; allowlist of common academic filename extensions. This is UX preflight, not server security; file content/MIME is not verified. No persistent local file bytes. In local mock only, simulate metadata creation through AdminData, with per-item progress, known failure blocks descendants, uncertain result halts all further operations, cancel stops between nodes. No auto retry, no claim of actual file transfer. In real adapter the simulation action is disabled. No provider token or secret is requested.
@@ -12,3 +12,6 @@ References: https://developers.google.com/workspace/drive/api/guides/manage-uplo
 
 ## Verification
 Node manifest and fault injection tests; Chromium fixture with synthetic file selection and local metadata simulation; existing regression fixtures unchanged. No real Drive files, database writes or deployment. Baseline, backup/restore, live authorization, provider root and release approval remain open.
+
+
+C2A candidate implements reservation/allocated state only; see [V2_03C2_UPLOAD_RESERVATIONS.md](V2_03C2_UPLOAD_RESERVATIONS.md).
