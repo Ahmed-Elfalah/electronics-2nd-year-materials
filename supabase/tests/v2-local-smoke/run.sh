@@ -57,3 +57,27 @@ notify pgrst, 'reload schema';
 SQL
 node "$repo/tests/test-v2-local-supabase-smoke.mjs" "$scratch/status.json"
 echo "Local Supabase Auth + JWT + RLS smoke passed; no cloud or provider acceptance implied."
+
+# Apply only the explicit additive candidate baseline, never legacy migrations.
+sql() { docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres "$@"; }
+sql < "$repo/supabase/tests/v2-local-smoke/material-baseline.sql"
+for patch in v2-01c-academic-candidate v2-02b-academic-lifecycle-candidate v2-03a-material-foundation-candidate; do
+  sql < "$repo/supabase/patches/$patch.sql"
+done
+sql -c "notify pgrst, 'reload schema';"
+# Wait for PostgREST schema cache through a harmless check; no writes retried.
+node --input-type=module - "$scratch/status.json" <<'JS'
+import { readFileSync } from 'node:fs';
+const config=JSON.parse(readFileSync(process.argv[2],'utf8'));
+const url=new URL(config.API_URL);
+if(url.protocol!=='http:' || !['localhost','127.0.0.1'].includes(url.hostname) || url.port!=='54321' || url.username || url.password) throw Error('Nonlocal URL');
+for(let i=0;i<20;i++){
+  const r=await fetch(new URL('/rest/v1/rpc/v2_list_academic_nodes',url),{method:'POST',redirect:'error',headers:{apikey:config.ANON_KEY,Authorization:'Bearer '+config.ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_kind:'source'}),signal:AbortSignal.timeout(5000)});
+  const data=await r.json().catch(()=>null);
+  if([401,403].includes(r.status) && data?.code==='42501') process.exit(0);
+  if(r.status===404 && data?.code==='PGRST202') {await new Promise(r=>setTimeout(r,1000));continue;}
+  throw Error('Unexpected schema cache/authorization response: '+r.status);
+}
+throw Error('Schema cache did not load');
+JS
+node "$repo/tests/test-v2-local-material-auth.mjs" "$scratch/status.json" "$container"
