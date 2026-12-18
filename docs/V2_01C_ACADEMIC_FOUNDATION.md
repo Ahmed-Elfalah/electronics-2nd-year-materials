@@ -1,0 +1,15 @@
+# V2-01C — Academic foundation (candidate)
+
+Prepared, not applied to hosted Supabase. Prior B CI run 50195659507 passed all three jobs. C CI pending.
+
+## Design
+Read-only inspection of the actual configured project confirmed study_levels(key,name,sort_order), portal_terms(key,level_key,number,title,status), and courses(UUID id, globally unique slug, term_key FK, is_active) match the reviewed migration definitions. Reuse those tables. Add a draft lecturer/material-source relation and append-only-through-RPC creation audit. No backfill, deletion, resource-key rewrite, or change to existing catalog grants. Static catalog still authoritative. New course slugs are term-prefixed; existing slugs are untouched. New term keys follow the current level-key + term-number constraint; terms start planned, courses inactive, sources draft. New levels have no publication flag in legacy schema; student-facing dynamic visibility and level hiding must be designed before cutover. Do not interpret creation as publication.
+
+## API
+v2_create_academic_node(kind,key,title,parent_key,sort_order,term_number): authenticated admin only; server-derived actor; typed input and FK/unique checks; audit in same transaction. Term sort_order must be zero (legacy term order is number). Source is scoped to a course; no Drive ID mapped until material-manager design. v2_list_academic_nodes(kind,after,limit): authenticated admin only; lexicographic stable cursor, 1–100 results. UI will display teaching order separately, no student access to these admin RPCs. Both functions explicitly revoke inherited direct grants and check admin membership with the existing is_admin helper. Empty search_path and qualified relation references. See https://supabase.com/docs/guides/database/functions. Privileged routines are narrowly exposed in public for the existing API contract; evaluate private-schema wrapper pattern before release.
+
+## Verification
+Synthetic PostgreSQL 17 fixture models migration 001/014 tables and role rules, deliberately broad default ACLs; actual new SQL exercised under anon, authenticated students and admin claims. Tests create fourth year/two terms/two courses with identical local slug and a source, reject unauthorized calls, duplicate/missing parents/invalid inputs, verify draft visibility, immutable legacy identifiers, audit attribution/atomicity and rollback. This is not proof of actual JWT validation or full legacy RLS/RPC behavior. Real student-to-student isolation on existing analytics, full baseline parity, source mappings, edit/reorder/hide/publish and lifecycle rules, browser UI and deployment remain pending. No hosted modifications. SQL candidate is outside migrations until verified baseline and explicit release approval. Prior A/B gates still apply.
+
+## Next
+V2-02 Academic Manager design/implementation in AdminData contract + mock + live adapter, with safe edit/order/hide/publish lifecycle after publication/read-path design. Do not publish the new tree before protected delivery, ancestor checks and compatibility rollout.
