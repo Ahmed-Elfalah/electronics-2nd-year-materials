@@ -292,3 +292,5 @@ details summary { cursor: pointer; color: var(--navy); font-weight: 700; } pre {
 .mm-row { display:grid; gap:5px; padding:12px; border:1px solid #E2E8F0; border-radius:8px; margin-block:8px; overflow-wrap:anywhere; }
 .mm-row small { color:var(--muted); }
 @media(max-width:700px){.mm-layout{grid-template-columns:minmax(0,1fr);}.mm-subtree{padding-inline-start:6px;}}
+
+.upload-preview{border:1px solid #CBD5E1;border-radius:10px;padding:12px;overflow-wrap:anywhere}.upload-preview fieldset{display:grid;gap:8px;min-inline-size:0}.upload-preview progress{width:100%}.upload-preview ul{max-height:260px;overflow:auto;padding-inline-start:20px}.upload-preview [hidden]{display:none!important}

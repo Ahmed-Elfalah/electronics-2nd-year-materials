@@ -50,6 +50,8 @@ jobs:
           node tests/test-v2-02b-lifecycle.js
           node --check js/admin/material-manager.js
           node tests/test-v2-03b-material-manager.js
+          node --check js/admin/upload-batch.js
+          node tests/test-v2-03c-upload-batch.js
 
       - name: Run Portal Regression Tests
         run: node tests/test-suite.js
@@ -146,3 +148,12 @@ jobs:
         uses: actions/checkout@v4
       - name: Run headless Chromium material manager smoke test
         run: bash tests/run-v2-03-browser.sh
+
+  v2-03c1-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Verify local upload preview and mock simulation
+        run: bash tests/run-v2-03c-browser.sh

@@ -65,9 +65,9 @@
    '<label>النوع <select id="mm-kind"><option value="folder">مجلد</option><option value="file">سجل ملف (بدون رفع)</option></select></label>'+
    '<label>الاسم <input id="mm-title" required maxlength="200"></label><label>الترتيب <input type="number" id="mm-order" min="0" max="100000" value="0" required></label>'+
    '<button type="submit" class="btn btn-primary">إضافة</button></fieldset></form>'+
-   '<label>بحث داخل المجلد <input type="search" id="mm-search"></label><div id="mm-list"></div></div></div></section>';
+   '<div id="mm-upload"></div><label>بحث داخل المجلد <input type="search" id="mm-search"></label><div id="mm-list"></div></div></div></section>';
   const panel=main.querySelector('.material-manager'),$=key=>panel.querySelector('#mm-'+key);
-  let sources=[],tree=null,current=null,loading=false,writing=false,uncertain=false,expanded=new Set();
+  let sources=[],tree=null,current=null,loading=false,writing=false,uncertain=false,expanded=new Set(),upload=null,viewVersion=0;
   const alive=()=>panel.isConnected;
   const status=(key,value)=>{if(alive())$(key).textContent=value;};
   function node(tag,value){const e=document.createElement(tag);if(value!==undefined)e.textContent=value;return e;}
@@ -82,8 +82,9 @@
    $('fields').disabled=!editable()||!pathActive();
    panel.querySelectorAll('[data-mm-write]').forEach(b=>{b.disabled=!editable();});
    panel.querySelectorAll('[data-mm-action="open"]').forEach(b=>{b.disabled=loading||writing;});
+   if(upload)upload.sync();
   }
-  function openFolder(key){if(loading||writing||!tree)return;current=key;$('search').value='';if(key)tree.chain(key).forEach(n=>expanded.add(n.id));draw();}
+  function openFolder(key){if(loading||writing||!tree)return;current=key;viewVersion++;if(upload)upload.reset();$('search').value='';if(key)tree.chain(key).forEach(n=>expanded.add(n.id));draw();}
   function draw(){
    if(!alive())return;
    const list=$('list'),nav=$('path'),sidebar=$('tree');list.replaceChildren();nav.replaceChildren();sidebar.replaceChildren();
@@ -138,7 +139,7 @@
   }
   async function load(refreshSources=false){
    if(!alive()||loading||writing)return;
-   loading=true;tree=null;draw();status('status','جاري تحميل المكتبة…');
+   loading=true;viewVersion++;tree=null;draw();status('status','جاري تحميل المكتبة…');
    try{
     if(refreshSources){
      const old=$('source').value;
@@ -171,9 +172,14 @@
    }catch(e){if(!['42501','22023','23514','23505','23503','55000','PGRST202','42883','UNAVAILABLE'].includes(e?.code))uncertain=true;status('save-status',message(e,true));}
    finally{writing=false;if(alive()){sync();if(saved)await load(true);}}
   }
-  $('source').addEventListener('change',()=>{current=null;expanded.clear();$('search').value='';status('save-status','');load();});
+  $('source').addEventListener('change',()=>{current=null;if(upload)upload.reset();expanded.clear();$('search').value='';status('save-status','');load();});
   $('refresh').addEventListener('click',()=>load(true));$('search').addEventListener('input',draw);
   $('create').addEventListener('submit',event=>{event.preventDefault();if(!editable()||!pathActive()||!$('create').reportValidity())return;mutate('createMaterialNode',()=>createRequest({source:$('source').value,parent:current,kind:$('kind').value,title:$('title').value,sortOrder:$('order').value}));});
+  if(root.AdminUploadBatch)upload=root.AdminUploadBatch.mount($('upload'),{
+   get:()=>editable()&&pathActive()?{source:$('source').value,parent:current,depth:current===null?0:tree.chain(current).length,existing:tree.children.get(current)||[],token:viewVersion}:null,
+   lock:value=>{writing=value;sync();},
+   reload:()=>load(true)
+  });
   load(true);
  }
  root.AdminMaterialManager={render,createRequest,changeRequest,indexTree,destinations,readAll};
