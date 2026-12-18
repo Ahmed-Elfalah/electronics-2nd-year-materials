@@ -67,7 +67,7 @@ The URL and currently served commit were not independently verified as reachable
 ### Supabase
 - Browser config points to project ref qgcabhbwlzalvfqpdzfl.
 - Browser config uses a publishable key.
-- The initial Project Brain audit did not query the live database. During V2-R01, a read-only migration-history request was attempted against the exact configured ref and denied; no SQL or writes were performed.
+- The initial Project Brain audit did not query the live database. During V2-R01, read-only access succeeded via Fel7o6; see the detailed audit report. No SQL writes were performed.
 - FINAL_STAGING_VERIFICATION_REPORT.md (2026-11-05) reports migrations 001–005 applied to an electronics-materials-staging project.
 - supabase/TRACKING_RPCS.md reports migrations 007 and 008 present/applied in its verified environment and says migration 009 had not yet been applied to production at the time of that document.
 - There is no reliable current evidence confirming whether 009 or 011–020 are applied to the current target project.
@@ -89,7 +89,7 @@ The repository contains Google Identity/Picker integration and Drive links. Actu
 
 ## Platform V2 planning
 
-The owner approved the goal of managing academic and material structures without AI, using Drive as storage, providing in-platform file viewing/downloads and extending the individual student activity timeline. See [PLATFORM_V2_PLAN.md](PLATFORM_V2_PLAN.md). This is a proposed engineering plan; implementation has not started. V2-R01 is PARTIAL: repository and recursive Drive inventory complete; database and authenticated browser checks blocked. See [V2_R01_REVIEW.md](V2_R01_REVIEW.md). Drive: 58 folders, 51 registry matches, seven absent from static registry (all Java), 126 non-folder entries, 96 PDFs, ~347 MB. The exact configured Supabase project qgcabhbwlzalvfqpdzfl was absent from the connected account's project list and list_migrations denied access. Pages/admin web reader attempts failed; no outage inferred. Next: restore read access and complete R01 before R02 approval. No production changes.
+The owner approved the goal of managing academic and material structures without AI, using Drive as storage, providing in-platform file viewing/downloads and extending the individual student activity timeline. See [PLATFORM_V2_PLAN.md](PLATFORM_V2_PLAN.md). This is a proposed engineering plan; implementation has not started. V2-R01 is substantially advanced. Repository/Drive inventory is complete; live Supabase read-only review now succeeded through the Fel7o6 connection. See [V2_R01_REVIEW.md](V2_R01_REVIEW.md) and [V2_R01_SUPABASE_REVIEW.md](V2_R01_SUPABASE_REVIEW.md). Live project electronics-materials-staging (qgcabhbwlzalvfqpdzfl) is ACTIVE_HEALTHY. Drive: 58 folders, 51 registry matches, seven absent from static registry (all Java), 126 non-folder entries, 96 PDFs, ~347 MB. Live audit found 19 migration files in repo but empty live migration history; one critical public RLS-disabled _test_table; SECURITY DEFINER ACL warnings; and other auth/performance findings. No writes were made. Remaining R01 gates: migration baseline reconciliation, full three-way Drive/catalog/DB parity, confirm environment role, authenticated browser and negative authorization tests. No production changes.
 
 ## Immediate next step
 
