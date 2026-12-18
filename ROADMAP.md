@@ -190,3 +190,7 @@ Check all current-head jobs before continuing. Within V2-04, address manual sync
 ## V2-04 manual sync — 2026-12-18
 
 After the 100% current-head gate, address destination policy, conflict handling and rollback before content application. Real provider approval remains required. See [manual sync and recovery](docs/V2_04_MANUAL_SYNC.md).
+
+## V2-04 draft application — 2026-12-18
+
+#34 passed 21/21 (50216803404). [Draft apply and restore](docs/V2_04_APPLY.md) adds explicit bindings, approved per-item creation, rename and move with audited reversal and conflict refusal. Local Node 50/50 and Chromium mock passed. Check the stacked PR for final CI. Hosted acceptance and publication remain open.

@@ -883,7 +883,7 @@
     main = $('main');
     var mock = /[?&]mock=1(&|$)/.test(location.search);
     if (mock) {
-      var sc = document.createElement('script'); sc.src = '../js/admin/mock-adapter.js?v=v2-04-manual'; sc.onload = boot; sc.onerror = boot; document.head.appendChild(sc);
+      var sc = document.createElement('script'); sc.src = '../js/admin/mock-adapter.js?v=v2-04-apply'; sc.onload = boot; sc.onerror = boot; document.head.appendChild(sc);
     } else boot();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

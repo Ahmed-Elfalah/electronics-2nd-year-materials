@@ -1261,6 +1261,9 @@
       withdrawNotification: withdrawNotification,
       listDriveSuggestions: listDriveSuggestions,
       dismissDriveSuggestion: dismissDriveSuggestion,
+      applyDriveChange: (snapshot,id,revision,restore) => materialRpc('v2_apply_drive_change',{
+        p_snapshot:snapshot,p_proposal:id,p_revision:revision,p_restore:restore
+      }),
       requestDriveScan: (scope,generation) => materialRpc('v2_request_drive_scan',{p_scope:scope,p_generation:generation}),
       approveDriveProposal: (snapshot,id,revision) => materialRpc('v2_approve_drive_proposal',{
         p_snapshot:snapshot,p_proposal:id,p_revision:revision

@@ -70,6 +70,7 @@ function rpcFor(role,user=1) {
   return async (name,p={})=>{
     let args;
     switch(name) {
+      case 'v2_apply_drive_change': args=[p.p_snapshot,p.p_proposal,p.p_revision,p.p_restore].map(quote); break;
       case 'v2_request_drive_scan': args=[p.p_scope,p.p_generation].map(quote); break;
       case 'v2_claim_drive_scan': args=[quote(p.p_scope)]; break;
       case 'v2_finish_drive_scan': args=[quote(p.p_scope),quote(p.p_id),quote(p.p_token),
@@ -124,6 +125,7 @@ const reader=createDriveInventoryReader({approvedRoot:root,getToken:async()=>'fi
         changed?{size:'25',sha256Checksum:'c'.repeat(64)}:digest),
       item(b,folderId,'Duplicate.pdf','application/pdf',digest),
       item(fresh,nested,'First.pdf','application/pdf',{size:'30'})];
+    if(mode==='structure') Object.assign(entries.find(x=>x.id===a),{name:'Final.pdf',size:'25',sha256Checksum:'c'.repeat(64)});
     if(mode==='partial') entries.push(item('partialVisible01',root,'Visible.pdf','application/pdf'));
     const files=entries.filter(x=>x.parents[0]===parent);
     if (parent!==root) return Response.json({files});
@@ -296,3 +298,55 @@ assert.equal(snapshotCount(),8);
 assert.equal(sql(beforeSQL),before);
 assert.equal(sql('select count(*) from v2_material_private.nodes'),'0');
 console.log('Manual requests, claim fencing, failed/partial retries, lost ACK, review-only approval and reopening passed. Eight generations. Resources unchanged.');
+sql("select public.v2_create_academic_node('source','e2e','E2E','oop-java')",'authenticated');
+const source=sql("select id from public.v2_academic_sources where source_key='e2e'");
+const bind=(drive,node=null)=>sql("insert into v2_sync_private.bindings values ('fixture',"+quote(drive)+","+quote(source)+","+quote(node)+","+(node?1:'null')+")");
+const create=(kind,title)=>sql("select public.v2_create_material_node("+quote(source)+",null,"+quote(kind)+","+quote(title)+",0)->>'id'",'authenticated');
+const change=(r,rev,restore=false)=>D.call('applyDriveChange',r.snapshot,r.id,rev,restore);
+async function authorize(id,kind){
+ const page=await readLatest();
+ const r={...page.items.find(x=>x.drive_id===id && x.kind===kind),snapshot:page.snapshot_id};
+ assert(r.id);
+ await assert.rejects(change(r,1),codes('40001'));
+ await D.call('reviewDriveProposal',r.snapshot,r.id,1,'reviewed');
+ await approve(r,2);
+ return r;
+}
+const child=await authorize(fresh,'new_file'), parentRow=await authorize(nested,'new_folder');
+await assert.rejects(change(child,3),codes('55000'));
+bind(folderId);
+await assert.rejects(student('v2_apply_drive_change',{p_snapshot:child.snapshot,p_proposal:parentRow.id,p_revision:3,p_restore:false}),codes('42501'));
+assert.equal((await change(parentRow,3)).decision,'applied');
+await assert.rejects(change(parentRow,3),codes('40001'));
+await change(child,3);
+assert.equal(sql("select count(*) from v2_material_private.nodes c join v2_material_private.nodes p on p.id=c.parent_id where p.title='New folder' and c.title='First.pdf'"),'1');
+await assert.rejects(change(parentRow,4,true),codes('55000'));
+await assert.rejects(D.call('reviewDriveProposal',child.snapshot,child.id,4,'pending'),codes('55000'));
+await change(child,4,true);
+await change(parentRow,4,true);
+assert.equal(sql('select count(*) from v2_material_private.nodes where not archived'),'0');
+assert.equal(sql('select count(*) from v2_sync_private.effects where restored is not null'),'2');
+const lectureNode=create('folder','Lectures');
+bind(lectureId,lectureNode);
+const file=sql("select public.v2_create_material_node("+quote(source)+","+quote(lectureNode)+",'file','Renamed.pdf',0)->>'id'",'authenticated');
+bind(a,file);
+mode='structure';
+await request(8);
+await worker(11);
+const rename=await authorize(a,'rename_candidate'),move=await authorize(a,'move_candidate');
+await change(rename,3);
+await change(rename,4,true);
+const state=()=>JSON.parse(sql('select to_jsonb(m)::text from v2_material_private.nodes m where id='+quote(file)));
+assert.equal(state().title,'Renamed.pdf');
+await change(move,3);
+assert.equal(state().parent_id,null);
+await change(move,4,true);
+assert.equal(state().parent_id,lectureNode);
+assert.equal(state().id,file);
+const repeat=await authorize(nested,'new_folder');
+await change(repeat,3);
+const active=JSON.parse(sql("select to_jsonb(m)::text from v2_material_private.nodes m where title='New folder'"));
+sql("select public.v2_change_material_node("+quote(active.id)+","+active.revision+",'edit','Local edit',0)",'authenticated');
+await assert.rejects(change(repeat,4,true),codes('40001'));
+assert.equal(sql(beforeSQL),before);
+console.log('Draft apply/restore passed: nested creation, guarded undo, move and rename round trips, stable UUIDs, stale-edit refusal and legacy preservation.');

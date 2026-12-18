@@ -6,7 +6,7 @@
     not_observed_review:'لم يظهر في الفحص', content_change_candidate:'تغيّر المحتوى',
     shared_identity_review:'أكثر من مرجع', unsupported_review:'نوع غير مدعوم'
   };
-  const decisions = {pending:'بانتظار المراجعة', reviewed:'تمت المراجعة', deferred:'مؤجل', approved:'معتمد مبدئيًا'};
+  const decisions = {pending:'بانتظار المراجعة', reviewed:'تمت المراجعة', deferred:'مؤجل', approved:'معتمد مبدئيًا', applied:'طُبّق على المسودة', restored:'تمت الاستعادة'};
   const actions = {pending:'إعادة للمراجعة', reviewed:'تسجيل المراجعة', deferred:'تأجيل'};
   const size = 20;
   const validId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{10,150}$/.test(id);
@@ -136,7 +136,7 @@
     };
     controls.append(scopeSelect,stamp,refresh,scan);
     const warning = node('p');
-    summary.append(controls,progress,node('p','تُحفظ قرارات المشرف للمراجعة فقط. تظل الملفات كما هي ولا تُنشر للطلاب.'),warning);
+    summary.append(controls,progress,node('p','الاعتماد يسبق التطبيق على المسودة. لن تتغير ملفات Drive أو المواد المنشورة للطلاب.'),warning);
     const status = node('p',null,'dr-status');
     status.setAttribute('role','status');
     status.tabIndex = -1;
@@ -208,7 +208,9 @@
       lock(true);
       message('جارٍ حفظ القرار…');
       try {
-        const result = choice==='approved'
+        const result = ['applied','restored'].includes(choice)
+          ? await api.call('applyDriveChange',scope.snapshot_id,row.id,row.revision,choice==='restored')
+          : choice==='approved'
           ? await api.call('approveDriveProposal',scope.snapshot_id,row.id,row.revision)
           : await api.call('reviewDriveProposal',scope.snapshot_id,row.id,row.revision,choice);
         check(result?.id === row.id && result.decision === choice && result.revision === row.revision + 1);
@@ -217,7 +219,11 @@
         draw();
         message('حُفظ القرار · ' + decisions[choice]);
         status.focus({preventScroll:true});
-      } catch (err) { failure(err,true); }
+      } catch (err) {
+        failure(err,true);
+        if (['55000','23505','23514','22023'].includes(err?.code))
+          message('تعذّر التنفيذ. راجع ربط المجلد وتعارض الأسماء والعناصر التابعة ثم حدّث النتائج.',true);
+      }
       finally { lock(false); }
     }
     function draw() {
@@ -236,7 +242,16 @@
             if (root.confirm('اعتماد هذا التغيير للمراجعة النهائية؟ لن يتم نشر أو تعديل أي ملف.')) decide(row,'approved');
           },true));
         }
-        if (page.current) for (const [key,label] of Object.entries(actions)) {
+        const restore=row.decision==='applied';
+        if (restore || (page.current && scope.complete && row.decision==='approved' &&
+            ['idle','complete'].includes(scope.manual) &&
+            ['new_file','new_folder','move_candidate','rename_candidate'].includes(row.kind))) {
+          const label=restore?'استعادة الحالة السابقة':'تطبيق على المسودة';
+          side.append(button(label,()=>{
+            if (root.confirm(label+' — '+(row.details.name || row.drive_id)+'؟')) decide(row,restore?'restored':'applied');
+          },true));
+        }
+        if (page.current && !['applied','restored'].includes(row.decision)) for (const [key,label] of Object.entries(actions)) {
           if (row.decision !== key) side.append(button(label,() => decide(row,key),key === 'reviewed'));
         }
         article.append(evidence(row),side);

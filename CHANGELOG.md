@@ -183,3 +183,7 @@ Connected recursive inventory, scoped legacy file matching, snapshot persistence
 ## V2-04 manual sync — 2026-12-18
 
 Added manual scan controls, status and retry, claim expiry, reviewed-only approval, audit readback and expanded browser/PG17 tests. See [manual sync and recovery](docs/V2_04_MANUAL_SYNC.md).
+
+## V2-04 draft application — 2026-12-18
+
+#34 passed 21/21 (50216803404). [Draft apply and restore](docs/V2_04_APPLY.md) adds explicit bindings, approved per-item creation, rename and move with audited reversal and conflict refusal. Local Node 50/50 and Chromium mock passed. Check the stacked PR for final CI. Hosted acceptance and publication remain open.

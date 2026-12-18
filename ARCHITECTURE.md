@@ -232,3 +232,7 @@ The trusted runDriveSync service reads term-scoped identities, scans an approved
 ## V2-04 manual sync — 2026-12-18
 
 Manual requests use AdminData and a private scoped queue. A trusted worker claims a request and commits the result and outcome together. See [manual sync and recovery](docs/V2_04_MANUAL_SYNC.md).
+
+## V2-04 draft application — 2026-12-18
+
+#34 passed 21/21 (50216803404). [Draft apply and restore](docs/V2_04_APPLY.md) adds explicit bindings, approved per-item creation, rename and move with audited reversal and conflict refusal. Local Node 50/50 and Chromium mock passed. Check the stacked PR for final CI. Hosted acceptance and publication remain open.

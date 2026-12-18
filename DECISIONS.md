@@ -143,3 +143,7 @@ Preserve all UUID/key bindings by exact Drive identity, including unpublished an
 ## V2-04 manual sync — 2026-12-18
 
 Separate refresh from scan submission. Approval is an audited, reversible decision on a reviewed revision of a current complete scan. No content mutation or automatic retry. See [manual sync and recovery](docs/V2_04_MANUAL_SYNC.md).
+
+## V2-04 draft application — 2026-12-18
+
+#34 passed 21/21 (50216803404). [Draft apply and restore](docs/V2_04_APPLY.md) adds explicit bindings, approved per-item creation, rename and move with audited reversal and conflict refusal. Local Node 50/50 and Chromium mock passed. Check the stacked PR for final CI. Hosted acceptance and publication remain open.

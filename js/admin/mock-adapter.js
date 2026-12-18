@@ -171,6 +171,13 @@
       }
       return {id,state:'queued'};
     },
+    applyDriveChange(snapshot,id,revision,restore) {
+      const row=reviewRows.find(x=>x.id===id);
+      if (snapshot!==reviewScope.snapshot_id || row?.revision!==revision ||
+          row.decision!==(restore?'applied':'approved') || reviewScope.manual==='queued') throw mockError('40001');
+      row.decision=restore?'restored':'applied';
+      return {id,revision:++row.revision,decision:row.decision};
+    },
     approveDriveProposal(snapshot,id,revision) {
       const row=reviewRows.find(r=>r.id===id);
       if (!reviewScope.complete || !['idle','complete'].includes(reviewScope.manual) ||
