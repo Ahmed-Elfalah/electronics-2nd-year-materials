@@ -54,3 +54,8 @@ The local smoke remains a disposable integration baseline, not provider acceptan
 ### Active implementation record — PR #42
 
 PR #42 (`fix/v2-local-upload-session-auth`) adds the native local upload/session Auth test described above. Its exact-head 22-job CI is pending; this is a candidate, not an accepted result. Do not advance to provider acceptance until all required jobs pass on the final head.
+
+
+### First CI dependency correction — 2026-12-18
+
+Initial PR #42 push run [50272278639](https://github.com/Ahmed77khaled/electronics-2nd-year-materials/actions/runs/50272278639) completed 21/22: 21 successful, zero skipped, and the disposable local Supabase job failed while compiling the reconciliation candidate because it references v2_upload_private.operations before the C2D broker patch creates that table. The native Auth/RLS and existing academic/material smoke passed; the upload test script passed syntax validation but was not reached. Corrected the candidate patch order to C2A → C2B → C2C → C2D → reconciliation → C2E. Also aligned the test assertions with PostgREST PT409/HTTP 409 and the expected 55000 blocked-operation response. A new exact-head 22-job run is required; no rerun of the prior run, hosted writes, provider calls or deployment.
