@@ -282,3 +282,21 @@ jobs:
           node-version: '22'
       - name: Exercise isolated Drive scan, mapping, persistence and review on PostgreSQL 17
         run: bash supabase/tests/v2-04-sync/run.sh
+
+  v2-local-supabase-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: supabase/setup-cli@v3
+        with:
+          version: '2.98.2'
+      - name: Syntax-check local test scripts
+        run: |
+          bash -n supabase/tests/v2-local-smoke/run.sh
+          node --check tests/test-v2-local-supabase-smoke.mjs
+      - name: Verify disposable local Supabase Auth and RLS
+        run: bash supabase/tests/v2-local-smoke/run.sh
