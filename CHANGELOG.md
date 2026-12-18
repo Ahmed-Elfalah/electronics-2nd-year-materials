@@ -2,6 +2,11 @@
 
 GitHub commits and PR diffs remain the detailed source of truth.
 
+## 2026-12-18 — V2 hybrid architecture approved
+
+- Owner approved the hybrid modular architecture on 2026-12-18: retain static GitHub Pages and the existing UI/Auth/tracker; Drive stores original files, Supabase manages canonical metadata and authorization after cutover, protected Edge Functions mediate delivery, PDF.js provides in-portal viewing. Large ZIP worker/provider is deferred until measured need and cost validation. This is directional approval, not authorization to mutate the live database or Drive permissions. R01 migration provenance, environment identity, full per-file permissions and authenticated browser/JWT tests remain open; detailed R02 design, retention, cost and release gates remain open.
+- Prior PR #12 head 5b79d889 passed workflow 50192866380. No production changes.
+
 ## 2026-12-18 — R01 three-way parity follow-up
 
 - Reconciled 51 registry folder IDs with 51 database resource folder IDs (51/51); 50/50 scanner source folders are registered. The root folder is intentionally not a scanner source.

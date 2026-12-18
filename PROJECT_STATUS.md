@@ -3,6 +3,12 @@
 **Snapshot date:** 2026-12-18  
 **Scope:** Repository inspection only; not a live production certification.
 
+## V2 owner approval — 2026-12-18
+
+Owner approved the hybrid modular architecture on 2026-12-18: retain static GitHub Pages and the existing UI/Auth/tracker; Drive stores original files, Supabase manages canonical metadata and authorization after cutover, protected Edge Functions mediate delivery, PDF.js provides in-portal viewing. Large ZIP worker/provider is deferred until measured need and cost validation. This is directional approval, not authorization to mutate the live database or Drive permissions. R01 migration provenance, environment identity, full per-file permissions and authenticated browser/JWT tests remain open; detailed R02 design, retention, cost and release gates remain open.
+
+PR #12 prior head 5b79d889: workflow 50192866380 completed successfully. Next: prepare V2-01A candidate on a separate branch; no live deployment.
+
 ## Executive status
 
 The main branch contains a substantial static student portal, multi-term catalog, Supabase tracking/admin system, material publishing, notifications, Drive import suggestion code, and shareable PDF support. Latest observed application-code baseline is 2026-11-28; Project Brain documentation was subsequently merged. Code/CI baseline is in good shape, but documentation and live-environment status require reconciliation.

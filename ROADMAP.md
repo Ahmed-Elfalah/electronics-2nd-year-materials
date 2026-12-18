@@ -4,7 +4,7 @@ Re-check PROJECT_STATUS.md and GitHub before starting; branches and deployment s
 
 ## Platform V2 — approved product direction
 
-See [PLATFORM_V2_PLAN.md](PLATFORM_V2_PLAN.md) for the staged review and delivery plan, including admin-managed academic hierarchy, recursive Drive synchronization, in-platform PDF viewing, selection/folder downloads and privacy-aware student activity timelines. Current: V2-R01 read-only review and three-way folder/file-ID reconciliation are complete; see [V2_R01_REVIEW.md](V2_R01_REVIEW.md) and [V2_R01_SUPABASE_REVIEW.md](V2_R01_SUPABASE_REVIEW.md). Remaining R01 gates are migration provenance/baseline, confirmation whether the staging-named project is student-facing, and authenticated browser/JWT negative tests. Do not replay migrations or make hosted/Drive changes. R02 architecture remains a draft pending owner approval.
+See [PLATFORM_V2_PLAN.md](PLATFORM_V2_PLAN.md) for the staged review and delivery plan, including admin-managed academic hierarchy, recursive Drive synchronization, in-platform PDF viewing, selection/folder downloads and privacy-aware student activity timelines. Current: V2-R01 read-only review and three-way folder/file-ID reconciliation are complete; see [V2_R01_REVIEW.md](V2_R01_REVIEW.md) and [V2_R01_SUPABASE_REVIEW.md](V2_R01_SUPABASE_REVIEW.md). Remaining R01 gates are migration provenance/baseline, confirmation whether the staging-named project is student-facing, and authenticated browser/JWT negative tests. Do not replay migrations or make hosted/Drive changes. R02 hybrid architecture direction approved by owner; detailed gates remain open. Prepare V2-01A security candidate in isolated test environment before any hosted change.
 
 ## P0 — Resolve current blockers and unknowns
 
@@ -12,7 +12,7 @@ See [PLATFORM_V2_PLAN.md](PLATFORM_V2_PLAN.md) for the staged review and deliver
 
 - Confirm whether electronics-materials-staging is truly staging-only or currently student-facing; the public frontend config references this project.
 - The live migration listing is empty, but migration-defined schema and seed data are substantially present. Establish an authoritative baseline from the live schema and repository; never replay migrations 001–020 blindly, and treat migration 009 as a one-time archive/reset.
-- Read-only RLS/function review found a public RLS-disabled _test_table, an unnecessary anon EXECUTE grant on is_admin(), and postgres-owned default privileges in public that grant anon/authenticated broad access to future tables, sequences and functions. Draft least-privilege remediation only after baseline and environment-role gates; preserve the four intentional anonymous tracking RPCs.
+- Read-only RLS/function review found a public RLS-disabled _test_table, an unnecessary anon EXECUTE grant on is_admin(), and postgres-owned default privileges in public that grant anon/authenticated broad access to future tables, sequences and functions. Prepare and test least-privilege candidate offline; apply only after baseline and environment-role gates; preserve the four intentional anonymous tracking RPCs.
 - Verify RLS and function grants for tracking, notifications, publishing, and admin views with authenticated browser/JWT tests.
 - Check whether migration 009 has run. If not, understand its archive/reset behavior, confirm backup/rollover state, and obtain explicit approval before applying.
 - Reconcile migration files 001–009 and 011–020 against live objects/seeds before recording any baseline. Do not run the sequence as a batch.

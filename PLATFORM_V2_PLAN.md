@@ -1,9 +1,9 @@
 # Platform V2 — Master Review and Delivery Plan
 
 **Date:** 2026-12-18 (Cairo)  
-**Status:** Product direction approved; R01 evidence substantially complete; R02 architecture is a draft for owner approval. No hosted/production changes are authorized by this plan.  
+**Status:** Hybrid modular architecture direction approved by owner; detailed R02 design and live release gates remain open.
 **Baseline:** main 0f1c854 (Project Brain merged); application baseline b6f1c1e (PR #10).  
-**Current task:** V2-R01 is substantially complete but remains open. Repository, Drive inventory, live Supabase schema/security/operations review, and three-way folder/file-ID parity are complete through the Fel7o6 connection. Remaining: establish authoritative migration provenance/baseline (do not replay migrations), confirm whether the staging-named project is student-facing, and run authenticated browser/negative authorization tests. The empty migration listing is not proof of missing schema; migration-defined schema and seed data are substantially present. R02 architecture remains a draft for owner approval.
+**Current task:** V2-R01 is substantially complete but remains open. Repository, Drive inventory, live Supabase schema/security/operations review, and three-way folder/file-ID parity are complete through the Fel7o6 connection. Remaining: establish authoritative migration provenance/baseline (do not replay migrations), confirm whether the staging-named project is student-facing, and run authenticated browser/negative authorization tests. The empty migration listing is not proof of missing schema; migration-defined schema and seed data are substantially present. R02 architecture direction is approved; detailed engineering and release gates remain open.
 
 ## Goal
 
@@ -58,7 +58,7 @@ Privacy gate: update the existing privacy notice before deployment; explain indi
 - Archive/soft-hide missing items pending verification; never interpret a partial scan or API failure as deletion. Destructive Drive operations require explicit confirmation and audit.
 - Existing application remains operational during migration. Use staging and feature flags; no production reset or migration 009 rerun.
 
-## R02 architecture recommendation — draft for owner approval
+## R02 architecture — owner-approved direction; detailed design pending
 
 ### Options considered
 
@@ -104,3 +104,10 @@ No coding, deployment, database writes, Drive writes or permission changes are p
 ## Final owner acceptance scenario
 
 From admin only, create a new year and two terms, add subjects/sources, create and import nested folders, upload several files, preview and publish. A signed-in student opens the correct term, browses folders, opens a PDF within the portal, navigates pages, uses search, copies a link/text within the viewer, downloads a file and a ZIP selection, then leaves. Admin sees the attributable ordered interaction timeline with proper status and estimated active time, without collecting copied text or search text. Repeat import/sync without duplicates; rename and move without breaking old URLs; verify student cannot access drafts or hidden nodes. No AI, GitHub editing or external Drive UI required for ordinary management or student access.
+
+
+## Owner approval — 2026-12-18
+
+Owner approved the hybrid modular architecture on 2026-12-18: retain static GitHub Pages and the existing UI/Auth/tracker; Drive stores original files, Supabase manages canonical metadata and authorization after cutover, protected Edge Functions mediate delivery, PDF.js provides in-portal viewing. Large ZIP worker/provider is deferred until measured need and cost validation. This is directional approval, not authorization to mutate the live database or Drive permissions. R01 migration provenance, environment identity, full per-file permissions and authenticated browser/JWT tests remain open; detailed R02 design, retention, cost and release gates remain open.
+
+Prepare and test the first narrowly scoped security patch in an isolated branch/database fixture; do not install it on the configured hosted project. PostgreSQL global default PUBLIC function EXECUTE is a separate issue from schema-specific anon/authenticated grants; a schema-local revoke cannot remove a global default. Review creator roles and explicit grants before a separate default-privilege patch.
