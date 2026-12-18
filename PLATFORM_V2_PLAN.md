@@ -1,9 +1,9 @@
 # Platform V2 — Master Review and Delivery Plan
 
 **Date:** 2026-12-18 (Cairo)  
-**Status:** Product direction approved; engineering design proposed; no implementation or production changes authorized by this plan.  
+**Status:** Product direction approved; R01 evidence substantially complete; R02 architecture is a draft for owner approval. No hosted/production changes are authorized by this plan.  
 **Baseline:** main 0f1c854 (Project Brain merged); application baseline b6f1c1e (PR #10).  
-**Current task:** V2-R01, substantially advanced but not yet complete. See [V2_R01_REVIEW.md](V2_R01_REVIEW.md) and [V2_R01_SUPABASE_REVIEW.md](V2_R01_SUPABASE_REVIEW.md). Repository/Drive inventory and live Supabase schema/security/operations review are complete through the Fel7o6 connection. Remaining: establish authoritative migration provenance/baseline (do not replay migrations), finish three-way Drive/catalog/DB file-ID parity, confirm staging vs student-facing role, and run authenticated browser/negative authorization tests. The empty migration listing is not proof of missing schema; the migration-defined schema and seed data are substantially present. R02 is not approved.
+**Current task:** V2-R01 is substantially complete but remains open. Repository, Drive inventory, live Supabase schema/security/operations review, and three-way folder/file-ID parity are complete through the Fel7o6 connection. Remaining: establish authoritative migration provenance/baseline (do not replay migrations), confirm whether the staging-named project is student-facing, and run authenticated browser/negative authorization tests. The empty migration listing is not proof of missing schema; migration-defined schema and seed data are substantially present. R02 architecture remains a draft for owner approval.
 
 ## Goal
 
@@ -11,7 +11,7 @@ An independent educational platform: the owner manages study levels, terms, subj
 
 ## Current implementation vs target
 
-The existing catalog is generated from JSON and used for backend seeding. Migration 015's scanner only checks previously registered folders. Its drive.ts ignores Google-native entries (including folders), and does not recursively discover new subfolders. The first scan is a baseline; later files can be reviewed as suggestions. The current student renderer in js/material-updates.js attaches published files to known DOM parents. The existing upload picker accepts a single PDF under a selected parent. Existing admin views, tracker, session RPCs and resource identities must be preserved. Live configuration, permissions and database/Drive parity have not been verified.
+The existing catalog is generated from JSON and used for backend seeding. Migration 015's scanner only checks previously registered folders. Its drive.ts ignores Google-native entries (including folders), and does not recursively discover new subfolders. The first scan is a baseline; later files can be reviewed as suggestions. The current student renderer in js/material-updates.js attaches published files to known DOM parents. The existing upload picker accepts a single PDF under a selected parent. Existing admin views, tracker, session RPCs and resource identities must be preserved. Read-only review verified the configured Supabase project, schema/security, scanner state and folder/file-ID parity. Current Pages deployment, complete per-file Drive permissions and authenticated UI behavior remain unverified.
 
 Proposed target: database-managed published academic hierarchy and material tree, Drive as binary storage, a protected delivery API, a recursive synchronization/review layer, and a dynamic student UI. JSON remains the legacy source until an explicit migration/cutover is approved. Do not change AGENTS.md's current source-of-truth rules prematurely. Existing URLs, resource keys, UUIDs, student records and activity history must survive migration.
 
@@ -58,6 +58,37 @@ Privacy gate: update the existing privacy notice before deployment; explain indi
 - Archive/soft-hide missing items pending verification; never interpret a partial scan or API failure as deletion. Destructive Drive operations require explicit confirmation and audit.
 - Existing application remains operational during migration. Use staging and feature flags; no production reset or migration 009 rerun.
 
+## R02 architecture recommendation — draft for owner approval
+
+### Options considered
+
+| Option | Advantages | Risks / trade-offs | Assessment |
+|---|---|---|---|
+| Direct student-facing Google Drive links | Lowest implementation effort; current links already work | No reliable in-portal viewer, platform-only authorization or delivery telemetry; file permissions remain the security boundary | Does not meet the approved product goal |
+| Move all originals to Supabase Storage | Straightforward signed URLs and PDF.js integration | Requires migrating/revalidating the 347 MB current inventory and future growth; storage/egress costs and Drive coexistence/rollback complexity | Viable fallback if Drive API delivery is not reliable |
+| Hybrid: Drive bytes + Supabase metadata + authenticated delivery broker | Preserves existing Drive storage and stable IDs; centralizes publication/authorization; supports PDF viewer and controlled download flow | Requires server-side Drive credentials, range/stream testing, quota monitoring and a separate strategy for large ZIP jobs | **Recommended**, subject to quota/cost proof |
+
+### Recommended target
+
+1. **Canonical metadata:** Supabase becomes the canonical source for levels, terms, courses, sources, nested resources, draft/published state, stable resource keys, Drive-ID mapping and audit history after an approved additive migration/cutover. Keep the current JSON catalog as a compatibility/fallback source until parity and rollback are proven.
+2. **Binary storage:** Google Drive remains the original file store. The student frontend never receives service credentials. Do not change current Drive permissions until the protected delivery path and student authorization tests pass.
+3. **Protected file delivery:** a Supabase Edge Function validates the student's JWT, published resource and all published ancestors, then streams the Drive object or returns a short-lived authorized delivery response. Test byte-range requests, large files, CORS, caching and quota behavior before choosing streaming vs redirect.
+4. **PDF experience:** use a pinned PDF.js version in the portal, with page navigation, search, copy/print actions and download. Emit allowlisted events; never store PDF text, copied text or raw search terms.
+5. **ZIP downloads:** use an asynchronous bounded job/queue for multi-file and folder archives. Evaluate temporary Supabase Storage vs Cloudflare R2/worker only after measuring file sizes, memory/time limits, egress and expected concurrency. Do not build large ZIPs synchronously inside a normal Edge Function request.
+6. **Drive sync:** recurse only from explicitly approved roots; paginate fully; detect cycles, shortcuts, duplicates, moves, missing items and partial failures; enforce depth/file/byte limits; upsert by Drive ID; collect checksums where available; present add/move/rename/missing candidates for human approval. Never auto-delete or auto-publish on a partial scan.
+7. **Activity timeline:** extend existing activity_events and sessions with allowlisted navigation, folder, PDF, search-used, copy-action, print, download-requested/completed/failed and admin actions. Derive user identity server-side, deduplicate retries, distinguish client-reported requests from server-confirmed delivery, and keep active time approximate. No raw search text, clipboard contents, keystrokes, screenshots or off-portal activity.
+8. **Privacy:** update privacy.html before deploying viewer-level tracking. The current 90-day identifiable-event retention is a proposal, not an approved policy; obtain owner/institutional review before implementation.
+9. **Migration safety:** first capture a schema baseline and reconcile the live objects/seeds with migrations 001–009 and 011–020. Do not replay the sequence, do not rerun migration 009, and do not mark versions applied without object-by-object evidence. Use additive migrations, feature flags, backups and rollback tests.
+
+### First security/sync fixes to prepare after R02 approval
+
+- Retain public._test_table for now; its current zero-row/no-dependency state supports a non-destructive lockdown candidate: enable RLS and revoke browser-role table privileges from PUBLIC/anon/authenticated, retaining service_role only for server-side use.
+- Revoke anon EXECUTE on public.is_admin() while preserving authenticated and service_role; preserve the four intentionally anonymous tracking RPCs.
+- Correct scanner suggestion identity matching to exclude any resource with the same canonical Drive file ID, not only resources with non-NULL published_at; surface checksum-identical different IDs as duplicate candidates.
+- Add explicit move/missing review for the 10 stale folder associations and register the seven missing Java folders only through an owner-approved import workflow.
+
+**R02 acceptance before implementation:** owner approves the hybrid storage/delivery model, security/authorization matrix, ZIP execution/temporary-storage choice, migration-baseline process, event schema and retention policy, cost limits, rollback plan and test matrix. Until then, this section is a proposal only; no database, Drive, permission or production changes are performed.
+
 ## First review checklist (V2-R01)
 
 1. Record main/PR/CI state and inventory the existing portal/admin/analytics code.
@@ -67,7 +98,7 @@ Privacy gate: update the existing privacy notice before deployment; explain indi
 5. Smoke-test existing auth, material publish/view routes and current activity logs using approved test accounts; avoid production data mutations.
 6. Assess backend file access, quotas, delivery/range support and ZIP constraints; prepare technical alternatives and risks for R02.
 
-No coding, deployment, database writes, Drive writes or permission changes are part of R01. The review found 58 Drive folders (51 registered, seven unregistered), 126 file entries including 96 PDFs, and approximately 347 MB of reported sizes. The target Supabase project denied migration-history access; do not substitute a different project. Record evidence and blockers in PROJECT_STATUS.md and the next review report.
+No coding, deployment, database writes, Drive writes or permission changes are part of R01. The review found 58 Drive folders, 126 current unique files (96 PDFs), 51/51 registry-to-database folder-ID matches, 50/50 scanner sources, and seven unregistered Java folders with 19 files. The live migration list is empty while migration-defined schema/data are substantially present; establish a safe baseline rather than replaying migrations. Authenticated browser tests and environment-role confirmation remain open.
 
 ## Final owner acceptance scenario
 
