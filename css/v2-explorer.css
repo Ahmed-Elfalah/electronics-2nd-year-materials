@@ -452,22 +452,27 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .v2-hero-en {
   margin: 0;
   font-family: var(--v2-font-heading);
-  font-size: 22px;
-  font-weight: 700;
+  font-size: clamp(24px, 4vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
   color: #FFFFFF;
 }
 
 .v2-hero-ar {
-  font-size: 16px;
-  color: #B8C8FE;
+  font-family: var(--v2-font-heading);
+  font-size: clamp(15px, 2.2vw, 19px);
+  font-weight: 700;
+  color: #E2EEFF;
+  line-height: 1.4;
 }
 
 .v2-cyan-bar {
-  width: 52px;
+  width: 56px;
   height: 4px;
   border-radius: var(--v2-radius-pill);
   background: var(--v2-cyan);
-  margin: 4px 0;
+  margin: 6px 0 4px;
 }
 
 .v2-hero-desc {
