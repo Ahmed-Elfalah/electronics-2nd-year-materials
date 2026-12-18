@@ -135,3 +135,8 @@ Static tests do not prove live PostgreSQL RLS enforcement.
 - Workflow also runs multi-term, shareable-sheet, resource-drilldown, and admin acceptance tests.
 
 CI does not test live Supabase, Google OAuth, Drive permissions, Vault, cron, or current Pages reachability.
+
+
+## V2-01C — 2026-12-18
+
+V2-01B verified: run 50195659507 on d9d481a passed all three jobs. V2-01C candidate on feature/v2-01c-academic-foundation reuses existing level/term/course identities, adds draft source and create audit, provides bounded admin list/create RPCs, and keeps legacy catalog/permissions untouched. See docs/V2_01C_ACADEMIC_FOUNDATION.md. C CI pending. No hosted writes. Publication/edit/order/hide and real legacy analytics JWT authorization tests remain open; baseline, target identity, backup/restore and release gates remain open.

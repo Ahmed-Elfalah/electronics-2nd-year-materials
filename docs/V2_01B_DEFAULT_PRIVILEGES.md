@@ -1,6 +1,6 @@
 # V2-01B — Future-object privilege foundation
 
-Status: candidate only; not applied to hosted Supabase. Depends on V2-01A, verified by run 50195038756 at c2f778c. V2-01B isolated CI pending.
+Status: candidate only; not applied to hosted Supabase. Depends on V2-01A, verified by run 50195038756 at c2f778c. V2-01B isolated CI verified: run 50195659507, all three jobs successful on d9d481a.
 
 ## Evidence and scope
 
