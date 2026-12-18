@@ -67,7 +67,7 @@
  const messages={INVALID_PATH:'اسم أو مسار غير صالح.',FILE_COUNT:'اختار من 1 إلى 100 ملف.',FILE_SIZE:'الملف فارغ أو أكبر من 50 MiB.',FILE_TYPE:'امتداد ملف غير مدعوم في التجربة.',BATCH_SIZE:'إجمالي الدفعة أكبر من 250 MiB.',NODE_COUNT:'عدد الملفات والمجلدات أكبر من 500.',DEPTH:'المسار يتجاوز عمق 12 مستوى.',EXISTING_NAME:'اسم موجود بالفعل في المجلد، حتى لو مؤرشف.',DUPLICATE_PATH:'مسارات متكررة أو متعارضة داخل الدفعة.'};
  function mount(host,context){
   const D=root.AdminData;
-  host.innerHTML='<section class="upload-preview"><h3>تجهيز دفعة رفع</h3><p>معاينة محلية فقط. النقل الفعلي إلى Google Drive غير مفعّل.</p><fieldset id="ub-fields" disabled><legend>اختيار الملفات</legend><label>ملف واحد أو عدة ملفات <input id="ub-files" type="file" multiple></label><label>مجلد كامل <input id="ub-folder" type="file" webkitdirectory multiple></label><button type="button" id="ub-simulate" class="btn" disabled>محاكاة إنشاء السجلات (تجريبي)</button><button type="button" id="ub-clear" class="btn">مسح الاختيار</button></fieldset><p id="ub-status" role="status"></p><progress id="ub-progress" hidden max="1" value="0"></progress><button type="button" id="ub-stop" class="btn" hidden>إيقاف بعد العنصر الحالي</button><ul id="ub-list"></ul></section>';
+  host.innerHTML='<section class="upload-preview"><h3>تجهيز دفعة رفع</h3><p>معاينة محلية فقط. النقل الفعلي إلى Google Drive غير مفعّل.</p><fieldset id="ub-fields" disabled><legend>اختيار الملفات</legend><label>ملف واحد أو عدة ملفات <input id="ub-files" type="file" multiple></label><label>مجلد كامل <input id="ub-folder" type="file" webkitdirectory multiple></label><button type="button" id="ub-simulate" class="btn" disabled>محاكاة إنشاء السجلات (تجريبي)</button><button type="button" id="ub-hash" class="btn" disabled>فحص بصمات الملفات محليًا</button><button type="button" id="ub-clear" class="btn">مسح الاختيار</button></fieldset><p id="ub-status" role="status"></p><progress id="ub-progress" hidden max="1" value="0"></progress><button type="button" id="ub-stop" class="btn" hidden>إيقاف بعد العنصر الحالي</button><ul id="ub-list"></ul></section>';
   const $=k=>host.querySelector('#ub-'+k);
   let batch=null,snapshot=null,busy=false,stop=false;
   const alive=()=>host.isConnected;
@@ -77,7 +77,8 @@
    const c=context.get();
    $('fields').disabled=busy||!c;
    $('simulate').disabled=busy||!batch||!c||!D.isMock()||snapshot?.token!==c.token;
-   $('stop').hidden=!busy;
+   $('hash').disabled=busy||!batch||!c||!root.AdminUploadClient||snapshot?.token!==c.token;
+   $('stop').hidden=!busy||$('hash').dataset.hashing==='1';
   }
   function prepare(input,mode){
    if(busy)return;
@@ -95,6 +96,18 @@
   $('folder').addEventListener('change',()=>{$('files').value='';prepare($('folder'),'folder');});
   $('clear').addEventListener('click',clear);
   $('stop').addEventListener('click',()=>{stop=true;});
+  $('hash').addEventListener('click',async()=>{
+   const c=context.get();if(busy||!batch||!c||snapshot?.token!==c.token||!root.AdminUploadClient)return;
+   busy=true;stop=false;$('hash').dataset.hashing='1';context.lock(true);sync();
+   try{
+    const prepared=await root.AdminUploadClient.prepare(batch,{onProgress:(done,total)=>{if(alive())$('status').textContent='فحص البصمات محليًا: '+done+'/'+total;}});
+    if(!alive())return;
+    $('status').textContent='تم حساب SHA-256 لـ '+prepared.contents.size+' ملف محليًا. لم تُرفع أي بيانات.';
+    const rows=batch.nodes.slice().sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
+    $('list').replaceChildren(...prepared.manifest.map((item,i)=>{const li=document.createElement('li');li.textContent=rows[i].path+(item.sha256?' — SHA-256: '+item.sha256:'');return li;}));
+   }catch(e){if(alive())$('status').textContent='تعذّر فحص البصمات. لم يتم رفع شيء.';}
+   finally{busy=false;if(alive())delete $('hash').dataset.hashing;context.lock(false);if(alive())sync();}
+  });
   $('simulate').addEventListener('click',async()=>{
    const c=context.get();
    if(busy||!batch||!c||c.token!==snapshot?.token||!D.isMock())return;

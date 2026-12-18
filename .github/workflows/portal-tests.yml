@@ -56,6 +56,8 @@ jobs:
           node tests/test-v2-upload-session-crypto.mjs
           node tests/test-v2-upload-handler.mjs
           node tests/test-v2-upload-runtime.mjs
+          node --check js/admin/upload-client.js
+          node tests/test-v2-upload-client.js
 
       - name: Run Portal Regression Tests
         run: node tests/test-suite.js
