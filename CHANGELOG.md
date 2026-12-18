@@ -2,6 +2,15 @@
 
 GitHub commits and PR diffs remain the detailed source of truth.
 
+## 2026-12-18 — R01 three-way parity follow-up
+
+- Reconciled 51 registry folder IDs with 51 database resource folder IDs (51/51); 50/50 scanner source folders are registered. The root folder is intentionally not a scanner source.
+- Latest scan at 00:25:02.388 UTC: 107 current file IDs, 80/80 resource file IDs present, 27 scanner-only IDs. The scanner table holds 117 rows including 10 stale folder associations across 10 file IDs; these are move/location-history candidates, not deletions.
+- Confirmed seven unregistered Java folders contain 19 files (12 PDFs, 7 other), absent from registry, scanner and resources. Total current Drive inventory reconciles to 126 unique files, 96 PDFs and approx. 347 MB.
+- Confirmed three raw reviewable rows: one stale static resource association, one already-published Playbook copy, and one current Playbook copy with a different Drive ID but identical size/MD5 to the published copy. The scanner suggestion RPC does not checksum-deduplicate and only excludes resources with non-NULL published_at.
+- Confirmed _test_table has no detected code/database dependencies, zero rows, RLS disabled and broad anon/authenticated/service_role grants. is_admin() anon EXECUTE is unnecessary for inspected callers/policies; preserve the four anonymous tracking RPCs.
+- Updated R01 evidence and roadmap. No SQL, migration, Drive write, file publication/deletion, permission change, or production setting change.
+
 ## 2026-12-18 — V2-R01 live Supabase review (Fel7o6)
 
 - Connected to electronics-materials-staging (qgcabhbwlzalvfqpdzfl), ACTIVE_HEALTHY, and completed read-only schema, RLS, SECURITY DEFINER, views, extensions, Edge Function, cron, catalog and Drive scanner review.
