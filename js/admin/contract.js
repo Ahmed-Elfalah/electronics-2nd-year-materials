@@ -23,7 +23,7 @@
     'getSessionDetails', 'getActivityEvents', 'getCourseAnalytics', 'getResourceAnalytics', 'exportReport'
   ];
   var OPTIONAL = ['getFilterOptions', 'signOut', 'deleteUser', 'publishMaterial', 'listPublishedFiles', 'sendNotification',
-    'listSentNotifications', 'withdrawNotification', 'listDriveSuggestions', 'dismissDriveSuggestion', 'listAcademicNodes', 'createAcademicNode', 'changeAcademicNode'];
+    'listSentNotifications', 'withdrawNotification', 'listDriveSuggestions', 'dismissDriveSuggestion', 'listAcademicNodes', 'createAcademicNode', 'changeAcademicNode', 'listMaterialNodes', 'createMaterialNode', 'changeMaterialNode'];
 
   var current = { adapter: null, mock: false };
 
