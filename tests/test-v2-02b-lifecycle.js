@@ -23,7 +23,7 @@ for(const p of ['js/admin/contract.js','js/admin/academic.js'])vm.runInContext(s
  const change=(kind,key,revision,action,title,sortOrder)=>D.call('changeAcademicNode',{kind,key,revision,action,title,sortOrder});
  await assert.rejects(change('level','year-2',1,'archive'),e=>e.code==='55000');
  await D.call('changeAcademicNode',req);
- await assert.rejects(D.call('changeAcademicNode',req),e=>e.code==='40001');
+ await assert.rejects(D.call('changeAcademicNode',req),e=>e.code==='PT409');
  await assert.rejects(change('course',req.key,2,'archive'),e=>e.code==='55000');
  await change('source',req.key+':lectures',1,'archive');
  await change('course',req.key,2,'archive');
