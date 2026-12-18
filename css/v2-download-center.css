@@ -22,6 +22,24 @@
   --dl-font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
+[data-theme="dark"] {
+  --dl-navy: #0D1E42;
+  --dl-bg: #050B16;
+  --dl-surface: #111F36;
+  --dl-surface-low: #182C4A;
+  --dl-border: #2C466D;
+  --dl-text: #F1F5F9;
+  --dl-muted: #A9BCD8;
+  --dl-primary: #2563EB;
+  --dl-primary-hover: #3B82F6;
+  --dl-success-bg: #0F3A26;
+  --dl-success-text: #86EFAC;
+  --dl-warning-bg: #3F2A08;
+  --dl-warning-text: #FCD34D;
+  --dl-error-bg: #450A0A;
+  --dl-error-text: #FCA5A5;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
 }

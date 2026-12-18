@@ -64,7 +64,25 @@
 }
 
 [data-theme="dark"] .credit-banner {
-  border: 1px solid rgba(34, 211, 238, 0.16);
+  border: 1px solid rgba(34, 211, 238, 0.22);
+}
+
+[data-theme="dark"] .v2-tree-btn.is-active,
+[data-theme="dark"] .v2-mobile-tab.is-active,
+[data-theme="dark"] .v2-subfolder-btn.is-active,
+[data-theme="dark"] .v2-modal-term-btn.is-current {
+  background: #0F2E5A;
+  border: 1.5px solid #22D3EE;
+  color: #F1F5F9;
+}
+
+[data-theme="dark"] .v2-card {
+  border-color: #2C466D;
+}
+
+[data-theme="dark"] .v2-search-input:focus {
+  border-color: #22D3EE;
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.28);
 }
 
 *, *::before, *::after {
