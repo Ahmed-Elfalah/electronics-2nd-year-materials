@@ -252,3 +252,8 @@ PR #33 verified 21/21 (50215819015, 0b1352b). Manual candidate on feature/v2-04-
 ## V2-03/04 provider acceptance preparation — 2026-12-18
 
 PR #37 head `fa1081fc21b4327e9c035eb385741b579c1870cd` independently verified: push [run 50218922256](https://github.com/Ahmed77khaled/electronics-2nd-year-materials/actions/runs/50218922256), 21/21 successful jobs. Main remains `0f1c854` (#11). Read-only inventory across both connected Supabase accounts found no distinct active disposable Electronics project; current portal target is not a sandbox. [Provider acceptance gate](docs/V2_03_04_PROVIDER_ACCEPTANCE_GATE.md) records entry requirements, U01–U07 and S01–S09, and exit criteria. No live writes or tests; V2-03/04 remain open. This documentation batch requires its own final CI before any further batch.
+
+
+## Local Supabase smoke gate — 2026-12-18
+
+#38 final CI verified 21/21 (50219608485, `3ed29310df6e1f33bf0a538c650dca78a9bf11ec`). Owner approved local CLI + Docker after hosted free-project creation and temporary staging restoration were rejected by quota. [Local smoke](docs/V2_LOCAL_SUPABASE_SMOKE.md) adds a separate disposable CI stack with real local Auth, JWT and RLS probe, no hosted credentials, and cleanup. The local chat runner cannot execute Docker; new head CI is the verification gate. This is infrastructure smoke only, not product schema, Drive or full provider acceptance. V2-03/04 and staging restoration remain open. No live changes.
