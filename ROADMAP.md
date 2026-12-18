@@ -4,17 +4,18 @@ Re-check PROJECT_STATUS.md and GitHub before starting; branches and deployment s
 
 ## Platform V2 — approved product direction
 
-See [PLATFORM_V2_PLAN.md](PLATFORM_V2_PLAN.md) for the staged review and delivery plan, including admin-managed academic hierarchy, recursive Drive synchronization, in-platform PDF viewing, selection/folder downloads and privacy-aware student activity timelines. Current: V2-R01 substantially advanced; see [V2_R01_REVIEW.md](V2_R01_REVIEW.md) and [V2_R01_SUPABASE_REVIEW.md](V2_R01_SUPABASE_REVIEW.md). Fel7o6 Supabase read-only audit completed. Reconcile migration provenance without replaying existing migrations, finish three-way file-ID parity and browser/auth tests before R02 approval. Do not start implementation or production changes before the design review and acceptance gates. The existing P0 tasks below feed that review.
+See [PLATFORM_V2_PLAN.md](PLATFORM_V2_PLAN.md) for the staged review and delivery plan, including admin-managed academic hierarchy, recursive Drive synchronization, in-platform PDF viewing, selection/folder downloads and privacy-aware student activity timelines. Current: V2-R01 read-only review and three-way folder/file-ID reconciliation are complete; see [V2_R01_REVIEW.md](V2_R01_REVIEW.md) and [V2_R01_SUPABASE_REVIEW.md](V2_R01_SUPABASE_REVIEW.md). Remaining R01 gates are migration provenance/baseline, confirmation whether the staging-named project is student-facing, and authenticated browser/JWT negative tests. Do not replay migrations or make hosted/Drive changes. R02 architecture remains a draft pending owner approval.
 
 ## P0 — Resolve current blockers and unknowns
 
 ### 1. Verify the live Supabase environment
 
-- Confirm the intended staging/production project.
-- Inspect migration history and actual schema before applying anything.
-- Verify RLS and function grants for tracking, notifications, publishing, and admin views.
+- Confirm whether electronics-materials-staging is truly staging-only or currently student-facing; the public frontend config references this project.
+- The live migration listing is empty, but migration-defined schema and seed data are substantially present. Establish an authoritative baseline from the live schema and repository; never replay migrations 001–020 blindly, and treat migration 009 as a one-time archive/reset.
+- Read-only RLS/function review found a public RLS-disabled _test_table and an unnecessary anon EXECUTE grant on is_admin(). Draft least-privilege remediation only after baseline and environment-role gates; preserve the four intentional anonymous tracking RPCs.
+- Verify RLS and function grants for tracking, notifications, publishing, and admin views with authenticated browser/JWT tests.
 - Check whether migration 009 has run. If not, understand its archive/reset behavior, confirm backup/rollover state, and obtain explicit approval before applying.
-- Verify migrations 011–020 in dependency order.
+- Reconcile migration files 001–009 and 011–020 against live objects/seeds before recording any baseline. Do not run the sequence as a batch.
 - Verify admin-delete-user and drive-import-scan deployments.
 - Verify Drive API restrictions, Edge Function secrets, Vault entries, and the five-minute cron schedule.
 - Confirm migration 020 inserted the expected records; it depends on scanner data from migration 015.
@@ -45,6 +46,15 @@ See [PLATFORM_V2_PLAN.md](PLATFORM_V2_PLAN.md) for the staged review and deliver
 Check Pages URL and deployed commit. Test login/OAuth return, term preference, gate/content lock, search, mobile layout, Drive/YouTube links, published files, shareable URL, first-sheet preview, notifications, admin denial/grant, reports, resource drilldown, material publishing, user deletion, and Drive suggestions if enabled.
 
 **Acceptance:** Dated browser evidence tied to deployed commit and Supabase environment.
+
+### 5. Reconcile Drive scanner state and missing Java folders
+
+- Register/review the seven Java folders absent from the static registry: Assighment, sheets, Sheet 1–4, and quiz 1. They contain 19 files (12 PDFs, 7 other); do not auto-publish.
+- Add explicit moved/missing review for 10 stale folder associations; never interpret a partial scan as deletion.
+- Fix suggestion deduplication: match any existing resource by canonical Drive ID, not only rows with non-NULL published_at; add checksum-based duplicate candidates for different Drive IDs.
+- Keep the existing 50 registered sources and 107 current file IDs intact until an approved import workflow is implemented.
+
+**Acceptance:** repeated full/incremental scan produces an explainable 51-folder registry/DB match, 50 source scans, no duplicate publication, and a human-reviewable add/move/missing queue.
 
 ## P1 — Documentation and reliability
 
