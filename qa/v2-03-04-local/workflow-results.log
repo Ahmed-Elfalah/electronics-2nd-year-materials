@@ -1,0 +1,13 @@
+✔ initial inventory captures the synthetic hierarchy (1.0909ms)
+✔ second inventory follows pages and nested folders (0.1479ms)
+✔ workflow maps a moved and renamed file to its original identity (0.5253ms)
+✔ new copy and missing file produce review suggestions (0.1016ms)
+✔ interrupted scan retains observations without suggesting missing files (0.3014ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 72.7364

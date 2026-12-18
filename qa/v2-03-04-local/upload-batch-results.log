@@ -1,0 +1,12 @@
+✔ folder plan preserves Arabic names and parent-first ordering (6.2379ms)
+✔ simulated sequence passes generated parent IDs to children (1.7555ms)
+✔ uncertain result stops later items without automatic retry (0.2586ms)
+✔ cancellation stops after the current item (0.2007ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83.7912

@@ -1,0 +1,16 @@
+✔ scan, prepare, retain and save run in sequence (5.6399ms)
+✔ uncertain save does not automatically repeat the submission (1.897ms)
+✔ partial scan is saved as partial (0.3979ms)
+✔ initial inventory captures the synthetic hierarchy (1.1842ms)
+✔ second inventory follows pages and nested folders (0.1762ms)
+✔ workflow maps a moved and renamed file to its original identity (0.6706ms)
+✔ new copy and missing file produce review suggestions (0.1185ms)
+✔ interrupted scan retains observations without suggesting missing files (0.3429ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 105.4407

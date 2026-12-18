@@ -1,0 +1,31 @@
+✔ manifest ordering is stable when selection order changes (7.7666ms)
+✔ manifest hashes and byte counts match synthetic file contents (1.8281ms)
+✔ preparation reports file progress and retains file references (1.9548ms)
+✔ changed file length stops preparation (1.3651ms)
+✔ scan, prepare, retain and save run in sequence (5.3895ms)
+✔ uncertain save does not automatically repeat the submission (1.0615ms)
+✔ partial scan is saved as partial (0.837ms)
+✔ scheduled scan prepares and records a synthetic result, then polls idle (5.491ms)
+✔ an unconfirmed tick waits for the next scheduled poll (0.2283ms)
+✔ baseline order does not change proposals (2.0544ms)
+✔ move and rename retain the same identity and Arabic names (0.1746ms)
+✔ two matching hashes yield one duplicate decision per file (0.2116ms)
+✔ partial observation does not report absence (0.2698ms)
+✔ inputs remain unchanged (0.287ms)
+✔ folder plan preserves Arabic names and parent-first ordering (1.7264ms)
+✔ simulated sequence passes generated parent IDs to children (1.2542ms)
+✔ uncertain result stops later items without automatic retry (0.2958ms)
+✔ cancellation stops after the current item (0.228ms)
+✔ initial inventory captures the synthetic hierarchy (1.4862ms)
+✔ second inventory follows pages and nested folders (0.2478ms)
+✔ workflow maps a moved and renamed file to its original identity (0.7498ms)
+✔ new copy and missing file produce review suggestions (0.1633ms)
+✔ interrupted scan retains observations without suggesting missing files (0.3502ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 167.9271

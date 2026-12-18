@@ -1,0 +1,12 @@
+✔ manifest ordering is stable when selection order changes (6.4171ms)
+✔ manifest hashes and byte counts match synthetic file contents (1.5716ms)
+✔ preparation reports file progress and retains file references (0.6848ms)
+✔ changed file length stops preparation (0.7386ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90.626
