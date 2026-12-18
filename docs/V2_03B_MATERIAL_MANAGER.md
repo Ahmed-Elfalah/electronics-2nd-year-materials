@@ -1,6 +1,6 @@
 # V2-03B — Material Manager UI
 
-Candidate, not deployed. Prior V2-03A CI verified 7/7 (50200679841). New CI pending.
+Candidate, not deployed. Prior V2-03A CI verified 7/7 (50200679841). CI verified 8/8 (50201662128, d21d9dd).
 
 ## Scope
 New admin route #/material-manager, distinct from existing publisher. Select source with level/term/course context; native expandable folder tree, breadcrumb navigation, search within current folder; create folder or explicitly empty file metadata placeholder; edit name/order, same-source move, archive/restore. No deletion, real upload, publication, preview, or legacy catalog modifications. Archived source or unavailable academic ancestor is read-only. Server remains authorization and consistency authority. AdminData adapter calls existing V2-03A RPCs; missing backend is unavailable, never fake success. Mock is localhost/file only, nonpersistent, with synthetic IDs and guards.

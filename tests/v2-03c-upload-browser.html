@@ -1,0 +1,20 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../css/admin.css"><main id="main"></main><pre id="result">PENDING</pre>
+<script src="../js/admin/contract.js"></script><script src="../js/admin/academic.js"></script><script src="../js/admin/upload-batch.js"></script><script src="../js/admin/material-manager.js"></script><script src="../js/admin/mock-adapter.js"></script>
+<script>
+(async()=>{const $=id=>document.getElementById(id);const assert=(x,m)=>{if(!x)throw Error(m);};
+async function until(fn){for(let i=0;i<200;i++){if(fn())return;await new Promise(r=>setTimeout(r,40));}throw Error('timeout '+document.body.innerText);}
+try{
+ const s=await AdminData.call('createAcademicNode',{kind:'source',key:'lectures',title:'Lectures',parentKey:'mock-java',sortOrder:0});
+ AdminMaterialManager.render($('main'));await until(()=>$('mm-source').options.length>1&&!$('mm-refresh').disabled);
+ $('mm-source').value=s.id;$('mm-source').dispatchEvent(new Event('change'));await until(()=>$('mm-status').textContent.includes('عنصر')&&!$('ub-fields').disabled);
+ const dt=new DataTransfer();dt.items.add(new File(['mock'],'one.pdf'));dt.items.add(new File(['mock'],'two.txt'));
+ $('ub-files').files=dt.files;$('ub-files').dispatchEvent(new Event('change'));
+ assert($('ub-status').textContent.includes('2 ملف'),'preview missing');assert(!$('ub-simulate').disabled,'mock action disabled');
+ $('ub-simulate').click();await until(()=>$('ub-status').textContent.includes('انتهت المحاكاة')&&!$('mm-refresh').disabled);
+ const rows=await AdminData.call('listMaterialNodes',s.id,null,100);assert(rows.length===2,'expected metadata rows');
+ assert(rows.every(x=>x.kind==='file'),'not metadata');assert($('ub-status').textContent.includes('لم تُرفع'),'false upload claim');
+ assert($('ub-simulate').disabled,'simulation repeated');
+ assert(document.documentElement.scrollWidth<=innerWidth+2,'overflow');
+ $('result').textContent='V2_BROWSER_PASS';
+}catch(e){$('result').textContent='V2_BROWSER_FAIL '+e.message;}})();
+</script></html>
