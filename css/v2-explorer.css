@@ -887,6 +887,120 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   font-size: 13px;
 }
 
+/* Term Picker Floating Modal */
+.v2-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(11, 28, 48, 0.45);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.v2-term-modal {
+  width: 100%;
+  max-width: 500px;
+  background: var(--v2-surface);
+  border: 1px solid var(--v2-border);
+  border-radius: 18px;
+  box-shadow: 0 20px 50px rgba(15, 33, 77, 0.24);
+  padding: 20px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.v2-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.v2-modal-title {
+  margin: 0;
+  font-family: var(--v2-font-heading);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--v2-text);
+}
+
+.v2-modal-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid #DBEAFE;
+  background: var(--v2-surface-low);
+  color: var(--v2-primary);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.v2-modal-close:hover {
+  background: var(--v2-surface-container);
+}
+
+.v2-modal-level {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.v2-modal-level-title {
+  font-family: var(--v2-font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--v2-text);
+}
+
+.v2-modal-terms-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.v2-modal-term-btn {
+  min-height: 46px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--v2-border);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  font-family: var(--v2-font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.v2-modal-term-btn:hover:not(:disabled) {
+  border-color: var(--v2-primary);
+  background: var(--v2-surface-low);
+}
+
+.v2-modal-term-btn.is-current {
+  border-color: var(--v2-primary);
+  background: var(--v2-surface-low);
+  color: var(--v2-primary);
+}
+
+.v2-modal-term-btn:disabled {
+  background: #F8FAFC;
+  color: var(--v2-muted);
+  cursor: not-allowed;
+}
+
 .v2-footer-inner {
   display: flex;
   flex-direction: column;

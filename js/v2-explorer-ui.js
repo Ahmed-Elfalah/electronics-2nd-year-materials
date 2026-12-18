@@ -35,7 +35,8 @@
     const notifications = Array.isArray(config.notifications) ? config.notifications.map((n) => ({ ...n })) : [];
 
     let tree = Model.buildCatalogTree(config.catalogData || { levels: [] }, config.termsByKey || {});
-    let view = 'home'; // 'terms' | 'home' | 'sources' | 'explorer'
+    let view = 'home'; // 'home' | 'sources' | 'explorer'
+    let termModalOpen = false;
     let activeTermKey = tree.defaultTermKey;
     let activeSubjectId = null;
     let activeSourceId = null;
@@ -140,9 +141,8 @@
       const termBtn = el('button', 'v2-term-btn', termLabel);
       termBtn.type = 'button';
       termBtn.addEventListener('click', () => {
-        view = 'terms';
-        syncHash();
-        render();
+        termModalOpen = true;
+        renderTermModal();
       });
 
       meta.append(greet, termBtn);
@@ -253,51 +253,55 @@
       render();
     }
 
-    function renderTermsView(rootEl) {
-      const topbar = el('header', 'v2-topbar');
-      const inner = el('div', 'v2-container v2-topbar-inner');
-      const start = el('div', 'v2-topbar-start');
-      start.append(el('span', 'v2-brand-badge', 'E2'), el('h1', 'v2-topbar-title', 'منصة مواد هندسة الإلكترونيات'));
-      const logoutBtn = el('button', 'v2-btn v2-btn-ghost-dark', 'تسجيل الخروج');
-      logoutBtn.type = 'button';
-      logoutBtn.addEventListener('click', () => {
-        emit('logout_clicked');
-        if (onLogout) onLogout();
-        else showToast('تم تسجيل الخروج (وضع المعاينة)');
-      });
-      inner.append(start, logoutBtn);
-      topbar.appendChild(inner);
+    function closeTermModal() {
+      termModalOpen = false;
+      const existing = container.querySelector('.v2-modal-backdrop');
+      if (existing) existing.remove();
+    }
 
-      const main = el('main', 'v2-container v2-main');
-      const grid = el('div', 'v2-grid-2');
+    function renderTermModal() {
+      const existing = container.querySelector('.v2-modal-backdrop');
+      if (existing) existing.remove();
+      if (!termModalOpen) return;
+
+      const backdrop = el('div', 'v2-modal-backdrop');
+      backdrop.setAttribute('role', 'dialog');
+      backdrop.setAttribute('aria-modal', 'true');
+      backdrop.setAttribute('aria-labelledby', 'v2-term-modal-title');
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeTermModal();
+      });
+
+      const modal = el('div', 'v2-term-modal');
+      const head = el('div', 'v2-modal-head');
+      const title = el('h2', 'v2-modal-title', 'اختار الفرقة والترم');
+      title.id = 'v2-term-modal-title';
+      const closeBtn = el('button', 'v2-modal-close', '×');
+      closeBtn.type = 'button';
+      closeBtn.setAttribute('aria-label', 'إغلاق');
+      closeBtn.addEventListener('click', closeTermModal);
+      head.append(title, closeBtn);
+      modal.appendChild(head);
 
       tree.levels.forEach((level) => {
-        const card = el('article', 'v2-card');
-        card.style.display = 'flex';
-        card.style.flexDirection = 'column';
-        card.style.gap = '14px';
-
-        const titleWrap = el('div');
-        titleWrap.append(
-          el('h2', 'v2-subject-title', level.name),
-          el('span', 'v2-item-meta', level.shortName)
-        );
-        card.appendChild(titleWrap);
+        const group = el('div', 'v2-modal-level');
+        group.appendChild(el('span', 'v2-modal-level-title', level.name));
+        const row = el('div', 'v2-modal-terms-row');
 
         level.terms.forEach((term) => {
-          const btn = el('button', 'v2-term-option');
+          const isCurrent = term.key === activeTermKey && term.status === 'available';
+          const btn = el('button', `v2-modal-term-btn${isCurrent ? ' is-current' : ''}`);
           btn.type = 'button';
           btn.appendChild(el('span', '', term.name));
-          const badge = el(
-            'span',
-            `v2-pill ${term.status === 'available' ? 'v2-pill-success' : 'v2-pill-warning'}`,
-            term.statusLabel
-          );
-          btn.appendChild(badge);
+
           if (term.status !== 'available') {
             btn.disabled = true;
             btn.setAttribute('aria-disabled', 'true');
+            btn.appendChild(el('span', 'v2-pill v2-pill-info', term.statusLabel));
           } else {
+            if (!isCurrent) {
+              btn.appendChild(el('span', 'v2-pill v2-pill-success', term.statusLabel));
+            }
             btn.addEventListener('click', () => {
               activeTermKey = term.key;
               activeSubjectId = null;
@@ -305,19 +309,22 @@
               activeFolderIds = [];
               searchQuery = '';
               view = 'home';
+              termModalOpen = false;
               emit('term_selected', { levelKey: level.key, termKey: term.key });
               syncHash();
               render();
             });
           }
-          card.appendChild(btn);
+          row.appendChild(btn);
         });
 
-        grid.appendChild(card);
+        group.appendChild(row);
+        modal.appendChild(group);
       });
 
-      main.appendChild(grid);
-      rootEl.append(topbar, main, renderFooter());
+      backdrop.appendChild(modal);
+      container.appendChild(backdrop);
+      closeBtn.focus();
     }
 
     function renderHomeView(rootEl, loc) {
@@ -571,7 +578,7 @@
       };
 
       addCrumb('الرئيسية', () => { view = 'home'; activeSubjectId = null; syncHash(); render(); });
-      if (loc.level) addCrumb(loc.level.name, () => { view = 'terms'; syncHash(); render(); });
+      if (loc.level) addCrumb(loc.level.name, () => { termModalOpen = true; renderTermModal(); });
       if (loc.term) addCrumb(loc.term.name, null);
       addCrumb(loc.subject.crumbLabel, loc.subject.sources.length >= 2 ? () => { view = 'sources'; syncHash(); render(); } : null);
       if (loc.subject.sources.length >= 2) {
@@ -799,15 +806,20 @@
         activeTermKey = loc.term.key;
       }
 
-      if (view === 'terms') renderTermsView(container);
-      else if (view === 'sources') renderSourcePickerView(container, loc);
+      if (view === 'sources') renderSourcePickerView(container, loc);
       else if (view === 'explorer') renderExplorerView(container, loc);
       else renderHomeView(container, loc);
+
+      if (termModalOpen) renderTermModal();
     }
 
-    // Close notifications popover on Escape or outside click
+    // Close notifications popover & term modal on Escape or outside click
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        if (termModalOpen) {
+          closeTermModal();
+          return;
+        }
         const pop = container.querySelector('.v2-notif-popover');
         const bell = container.querySelector('.v2-icon-btn');
         if (pop && !pop.hidden) {
