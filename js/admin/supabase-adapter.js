@@ -1216,6 +1216,17 @@
     return result.data;
   }
 
+  async function materialRpc(name,args){
+    var client=getClient();
+    if(!client)throw Object.assign(new Error('Data source unavailable'),{code:'UNAVAILABLE'});
+    var result=await client.rpc(name,args);
+    if(result.error)throw result.error;
+    return result.data;
+  }
+  function listMaterialNodes(source,after,limit){return materialRpc('v2_list_material_nodes',{p_source:source,p_after:after,p_limit:limit});}
+  function createMaterialNode(r){return materialRpc('v2_create_material_node',{p_source:r.source,p_parent:r.parent,p_kind:r.kind,p_title:r.title,p_sort_order:r.sortOrder});}
+  function changeMaterialNode(r){return materialRpc('v2_change_material_node',{p_id:r.id,p_revision:r.revision,p_action:r.action,p_title:r.title,p_sort_order:r.sortOrder,p_parent:r.parent});}
+
   // 13. signOut
   async function signOut() {
     var bridge = getBridge();
@@ -1253,6 +1264,9 @@
       listAcademicNodes: listAcademicNodes,
       createAcademicNode: createAcademicNode,
       changeAcademicNode: changeAcademicNode,
+      listMaterialNodes: listMaterialNodes,
+      createMaterialNode: createMaterialNode,
+      changeMaterialNode: changeMaterialNode,
       signOut: signOut
     });
   }

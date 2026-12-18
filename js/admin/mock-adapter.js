@@ -122,6 +122,22 @@
     course:[{key:'mock-java',title:'Java (تجريبي)',term_key:'year-2-t1',sort_order:1,is_active:true}],
     source:[]
   };
+  var materialNodes=[], materialSequence=0;
+  function nextMaterialId(){return '00000000-0000-4000-8000-'+String(++materialSequence).padStart(12,'0');}
+  function materialSource(id){
+    var s=academic.source.find(x=>x.id===id),c=academic.course.find(x=>x.key===s?.course_key),t=academic.term.find(x=>x.key===c?.term_key),l=academic.level.find(x=>x.key===t?.level_key);
+    if(!s||!c||!t||!l||s.status!=='draft'||[s,c,t,l].some(x=>x.archived))throw mockError('55000');
+  }
+  function materialTree(id){return root.AdminMaterialManager.indexTree(materialNodes.filter(x=>x.source_id===id),id);}
+  function materialParent(source,parent){
+    if(parent===null)return 0;
+    var tree=materialTree(source),p=tree.map.get(parent);
+    if(!p||p.kind!=='folder'||tree.chain(parent).some(x=>x.archived))throw mockError('55000');
+    return tree.chain(parent).length;
+  }
+  function uniqueTitle(source,parent,title,exclude){
+    if(materialNodes.some(x=>x.source_id===source&&x.parent_id===parent&&x.id!==exclude&&x.title.toLowerCase()===title.toLowerCase()))throw mockError('23505');
+  }
   function mockError(code) { return Object.assign(new Error('Mock academic validation'),{code:code}); }
   var raw = {
     listAcademicNodes: function(kind,after,limit) {
@@ -138,9 +154,9 @@
       var row={key:key,title:req.title,sort_order:req.sortOrder,editable:true,archived:false,revision:1};
       if(kind==='term'){row.level_key=req.parentKey;row.number=req.termNumber;row.status='planned';}
       if(kind==='course'){row.term_key=req.parentKey;row.is_active=false;}
-      if(kind==='source'){row.course_key=req.parentKey;row.source_key=req.key;row.status='draft';}
+      if(kind==='source'){row.course_key=req.parentKey;row.source_key=req.key;row.status='draft';row.id=nextMaterialId();}
       academic[kind].push(row);
-      return {kind:kind,key:key,id:null};
+      return {kind:kind,key:key,id:row.id||null};
     },
     changeAcademicNode: function(input) {
       var req=root.AdminAcademic.makeChange(input), row=academic[req.kind].find(x=>x.key===req.key);
@@ -154,6 +170,7 @@
         row.title=req.title;row.sort_order=req.sortOrder;
       }else if(req.action==='archive') {
         if(row.archived)throw mockError('22023');
+        if(req.kind==='source'&&materialNodes.some(n=>n.source_id===row.id&&!n.archived))throw mockError('55000');
         if(childKind&&academic[childKind].some(x=>x[parentField[childKind]]===row.key&&!x.archived))throw mockError('55000');
         row.archived=true;
       }else{
@@ -163,6 +180,37 @@
       }
       row.revision++;
       return {kind:req.kind,key:req.key,revision:row.revision,archived:row.archived};
+    },
+    listMaterialNodes: function(source,after,limit){
+      if(!academic.source.some(x=>x.id===source))throw mockError('55000');
+      if(!Number.isInteger(limit)||limit<1||limit>100)throw mockError('22023');
+      return materialNodes.filter(x=>x.source_id===source&&(after===null||x.id>after)).sort((a,b)=>a.id.localeCompare(b.id)).slice(0,limit).map(x=>({...x}));
+    },
+    createMaterialNode: function(input){
+      var r=root.AdminMaterialManager.createRequest(input);materialSource(r.source);
+      if(materialParent(r.source,r.parent)+1>12)throw mockError('22023');
+      uniqueTitle(r.source,r.parent,r.title,null);
+      var n={id:nextMaterialId(),source_id:r.source,parent_id:r.parent,kind:r.kind,title:r.title,sort_order:r.sortOrder,archived:false,revision:1};
+      materialNodes.push(n);return {...n};
+    },
+    changeMaterialNode: function(input){
+      var r=root.AdminMaterialManager.changeRequest(input),n=materialNodes.find(x=>x.id===r.id);
+      if(!n)throw mockError('55000');materialSource(n.source_id);
+      if(n.revision!==r.revision)throw mockError('40001');
+      if(r.action==='edit'){
+        if(n.archived)throw mockError('22023');materialParent(n.source_id,n.parent_id);uniqueTitle(n.source_id,n.parent_id,r.title,n.id);
+        n.title=r.title;n.sort_order=r.sortOrder;
+      }else if(r.action==='move'){
+        if(n.archived)throw mockError('22023');
+        materialParent(n.source_id,r.parent);
+        if(r.parent!==null&&!root.AdminMaterialManager.destinations(materialTree(n.source_id),n).some(x=>x.id===r.parent))throw mockError('22023');
+        uniqueTitle(n.source_id,r.parent,n.title,n.id);n.parent_id=r.parent;
+      }else if(r.action==='archive'){
+        if(n.archived||materialNodes.some(x=>x.parent_id===n.id&&!x.archived))throw mockError('55000');n.archived=true;
+      }else{
+        if(!n.archived)throw mockError('55000');materialParent(n.source_id,n.parent_id);n.archived=false;
+      }
+      n.revision++;return {...n};
     },
     checkAccess: function () { return { granted: true, admin: { name: 'مشرف تجريبي', email: 'admin@example.test', avatarUrl: null } }; },
     getFilterOptions: function () {
