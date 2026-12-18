@@ -36,3 +36,8 @@ Durable decisions visible in the current implementation. Revisit deliberately; d
 - Are migrations 011–020 applied?
 - Is the Drive scanner deployed and scheduled?
 - Should PDF preview expand beyond the first sheet?
+
+
+## V2-01A — 2026-12-18
+
+V2-01A is deliberately kept in supabase/patches, outside automatic migration discovery, until the deployment baseline is reconciled. Separate future default-ACL changes from existing-object lockdown.
