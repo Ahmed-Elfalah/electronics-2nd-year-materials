@@ -30,7 +30,7 @@ begin
  on q.id=x.id and q.revision=x.revision
  where q.snapshot_id=p_snapshot and q.decision='approved'
  having count(distinct q.drive_id)=total;
- if pending is null then raise exception using errcode='40001',message='Stale or repeated selection';end if;
+ if pending is null then raise exception using errcode='PT409',message='Stale or repeated selection';end if;
  -- Topological order. Refuse cycles and multiple changes for the same identity.
  while cardinality(pending)>0 loop
    select q.id,q.revision into picked,rev from v2_sync_private.proposals q
@@ -70,7 +70,7 @@ begin
    join v2_sync_private.proposals q on q.id=e.proposal join v2_sync_private.snapshots n on n.id=q.snapshot_id
    where n.scope_key=p_scope and coalesce(e.batch,e.ordinal)=p_operation order by e.ordinal desc
  loop
-   if r.restored_at is not null then raise exception using errcode='40001',message='Already restored';end if;
+   if r.restored_at is not null then raise exception using errcode='PT409',message='Already restored';end if;
    perform public.v2_apply_drive_member(r.snapshot_id,r.id,r.revision,true);
    total:=total+1;
  end loop;
