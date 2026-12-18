@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import vm from 'node:vm';
+import {processManualScan} from '../supabase/functions/_shared/v2-manual-drive-sync.mjs';
 import browserRegistry from '../data/resourceRegistry.js';
 import {readCatalog,seedRows} from '../scripts/catalog.js';
 import {createDriveInventoryReader} from '../supabase/functions/_shared/v2-drive-inventory.mjs';
@@ -69,6 +70,11 @@ function rpcFor(role,user=1) {
   return async (name,p={})=>{
     let args;
     switch(name) {
+      case 'v2_request_drive_scan': args=[p.p_scope,p.p_generation].map(quote); break;
+      case 'v2_claim_drive_scan': args=[quote(p.p_scope)]; break;
+      case 'v2_finish_drive_scan': args=[quote(p.p_scope),quote(p.p_id),quote(p.p_token),
+        p.p_payload===null?'NULL':json(p.p_payload)]; break;
+      case 'v2_approve_drive_proposal': args=[p.p_snapshot,p.p_proposal,p.p_revision].map(quote); break;
       case 'v2_drive_sync_context': args=[quote(p.p_scope)]; break;
       case 'v2_commit_drive_scan': args=[quote(p.p_id),quote(p.p_scope),quote(p.p_captured_at),quote(p.p_baseline_ref),
         json(p.p_inventory),json(p.p_baseline),json(p.p_proposals),quote(p.p_fingerprint)]; break;
@@ -118,6 +124,7 @@ const reader=createDriveInventoryReader({approvedRoot:root,getToken:async()=>'fi
         changed?{size:'25',sha256Checksum:'c'.repeat(64)}:digest),
       item(b,folderId,'Duplicate.pdf','application/pdf',digest),
       item(fresh,nested,'First.pdf','application/pdf',{size:'30'})];
+    if(mode==='partial') entries.push(item('partialVisible01',root,'Visible.pdf','application/pdf'));
     const files=entries.filter(x=>x.parents[0]===parent);
     if (parent!==root) return Response.json({files});
     return Response.json(u.searchParams.has('pageToken')?{files:files.slice(2)}:
@@ -222,3 +229,69 @@ assert.equal(sql('select count(*) from v2_sync_private.audit'),'1');
 assert.equal(sql(beforeSQL),before);
 console.log('PG17 sync passed: 51 registry IDs + 3 file IDs, five generations, partial rejection of absence, '+
   'lost-ack replay, admin readback, move/rename/content, duplicates, scope isolation, drift and competing scans. Resources unchanged.');
+
+// Continue in the same disposable database. The browser adapter can request
+// and approve but never claim or supply inventory.
+const request=gen=>D.call('requestDriveScan',scope,gen);
+const status=async()=> (await D.call('listDriveReviewScopes'))[0].manual;
+const worker=i=>processManualScan(options(i));
+const approve=(r,revision=r.revision)=>D.call('approveDriveProposal',r.snapshot,r.id,revision);
+const pick=async()=>{
+  const p=await readLatest();
+  return {...p.items[0],snapshot:p.snapshot_id};
+};
+await assert.rejects(student('v2_request_drive_scan',{p_scope:scope,p_generation:5}),codes('42501'));
+await assert.rejects(admin('v2_claim_drive_scan',{p_scope:scope}),codes('42501'));
+await assert.rejects(request(4),codes('40001'));
+const ticket=await request(5);
+assert.equal((await request(5)).id,ticket.id);
+assert.equal(await status(),'queued');
+const oldClaim=(await rpc('v2_claim_drive_scan',{p_scope:scope})).data;
+assert.equal(await status(),'running');
+assert.equal((await worker(7)).state,'idle');
+sql("update v2_sync_private.requests set deadline=now()-interval '1 minute' where state='running'");
+assert.equal(await status(),'expired');
+assert.notEqual((await request(5)).id,ticket.id);
+await assert.rejects(rpc('v2_finish_drive_scan',{p_scope:scope,p_id:oldClaim.id,p_token:oldClaim.token,p_payload:null}),codes('40001'));
+assert.equal((await processManualScan({...options(7),baselineRef:'bad'})).state,'failed');
+assert.equal(await status(),'failed');
+assert.equal(snapshotCount(),5);
+await request(5);
+mode='partial';
+assert.equal((await worker(8)).state,'partial');
+assert.equal(await status(),'partial');
+const visible=await pick();
+assert(visible.id);
+await D.call('reviewDriveProposal',visible.snapshot,visible.id,1,'reviewed');
+await assert.rejects(approve(visible,2),codes('40001'));
+await request(6);
+mode='changed';
+const interrupted=async(name,args)=>{
+  const result=await rpc(name,args);
+  if(name==='v2_finish_drive_scan') throw Error('UNCERTAIN');
+  return result;
+};
+await assert.rejects(processManualScan({...options(9),rpc:interrupted}),/UNCERTAIN/);
+assert.equal(await status(),'complete');
+assert.equal(snapshotCount(),7);
+const proposal=await pick();
+await assert.rejects(approve(proposal),codes('40001'));
+await D.call('reviewDriveProposal',proposal.snapshot,proposal.id,1,'reviewed');
+await assert.rejects(approve(proposal,1),codes('40001'));
+await assert.rejects(student('v2_approve_drive_proposal',{p_snapshot:proposal.snapshot,p_proposal:proposal.id,p_revision:2}),codes('42501'));
+sql("update public.resources set resource_key='altered' where resource_key='never_published'");
+await assert.rejects(approve(proposal,2),codes('40001'));
+sql("update public.resources set resource_key='never_published' where resource_key='altered'");
+assert.equal((await approve(proposal,2)).decision,'approved');
+assert.equal((await pick()).decision,'approved');
+await assert.rejects(approve(proposal,2),codes('40001'));
+assert.equal(sql("select count(*) from v2_sync_private.audit where prior_decision='reviewed' and next_decision='approved'"),'1');
+await D.call('reviewDriveProposal',proposal.snapshot,proposal.id,3,'pending');
+assert.equal((await pick()).decision,'pending');
+await request(7);
+assert.equal((await worker(10)).state,'complete');
+await assert.rejects(approve(proposal,4),codes('40001'));
+assert.equal(snapshotCount(),8);
+assert.equal(sql(beforeSQL),before);
+assert.equal(sql('select count(*) from v2_material_private.nodes'),'0');
+console.log('Manual requests, claim fencing, failed/partial retries, lost ACK, review-only approval and reopening passed. Eight generations. Resources unchanged.');

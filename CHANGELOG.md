@@ -179,3 +179,7 @@ Added the Arabic review queue, exact catalog context, filters, guarded annotatio
 ## V2-04 isolated sync — 2026-12-18
 
 Connected recursive inventory, scoped legacy file matching, snapshot persistence and admin readback. Added a service-only SQL candidate, Node tests and a disposable PostgreSQL integration job. No hosted changes, migrations or student changes. See [isolated sync evidence and limits](docs/V2_04_ISOLATED_DRIVE_SYNC.md).
+
+## V2-04 manual sync — 2026-12-18
+
+Added manual scan controls, status and retry, claim expiry, reviewed-only approval, audit readback and expanded browser/PG17 tests. See [manual sync and recovery](docs/V2_04_MANUAL_SYNC.md).

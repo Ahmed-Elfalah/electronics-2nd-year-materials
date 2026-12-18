@@ -139,3 +139,7 @@ Catalog paths are display context only. Match exact IDs and preserve aliases. Ne
 ## V2-04 isolated sync — 2026-12-18
 
 Preserve all UUID/key bindings by exact Drive identity, including unpublished and inactive files. Ignore inherited folder URLs on catalog text items. Only the last complete provider observation supplies prior physical names and locations. Replay the same envelope after an uncertain save. Reject drift before a fresh commit. See [isolated sync evidence and limits](docs/V2_04_ISOLATED_DRIVE_SYNC.md).
+
+## V2-04 manual sync — 2026-12-18
+
+Separate refresh from scan submission. Approval is an audited, reversible decision on a reviewed revision of a current complete scan. No content mutation or automatic retry. See [manual sync and recovery](docs/V2_04_MANUAL_SYNC.md).

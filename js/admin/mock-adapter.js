@@ -143,7 +143,7 @@
   const folder = key => root.ResourceRegistry?.getResourceById('SUB_03_OOP_JAVA_MAT_' + key)?.driveId;
   const lectures = folder('LECTURE'), sheets = folder('SHEETS');
   const reviewScope = {scope_key:'year-2-t1', snapshot_id:'00000000-0000-4000-8000-000000000404',
-    generation:4, captured_at:new Date(NOW - 900000).toISOString(), complete:true};
+    generation:4, manual:'idle', captured_at:new Date(NOW - 900000).toISOString(), complete:true};
   const reviewRows = [
     ['new_file','تمارين على الوراثة.pdf',sheets,{}],
     ['move_candidate','مراجعة المحاضرة الثالثة.pdf',lectures,{from:sheets,to:lectures}],
@@ -158,6 +158,27 @@
       details:{driveId,type:kind,name,parentId,...extra}};
   });
   var raw = {
+    requestDriveScan(scope,generation) {
+      if (scope!==reviewScope.scope_key || generation!==reviewScope.generation) throw mockError('40001');
+      const id = '00000000-0000-4000-8000-'+String(401+generation).padStart(12,'0');
+      if (reviewScope.manual!=='queued') {
+        reviewScope.manual='queued';
+        setTimeout(()=>{
+          Object.assign(reviewScope,{manual:'complete',snapshot_id:id,generation:generation+1,
+            captured_at:new Date().toISOString()});
+          reviewRows.forEach(row=>Object.assign(row,{decision:'pending',revision:1}));
+        },1200);
+      }
+      return {id,state:'queued'};
+    },
+    approveDriveProposal(snapshot,id,revision) {
+      const row=reviewRows.find(r=>r.id===id);
+      if (!reviewScope.complete || !['idle','complete'].includes(reviewScope.manual) ||
+          snapshot!==reviewScope.snapshot_id || row?.decision!=='reviewed' || revision!==row.revision)
+        throw mockError('40001');
+      row.decision='approved';
+      return {id,decision:row.decision,revision:++row.revision};
+    },
     listDriveReviewScopes() { return [{...reviewScope}]; },
     listDriveReview(snapshot,after,limit) {
       if (snapshot !== reviewScope.snapshot_id) throw mockError('55000');

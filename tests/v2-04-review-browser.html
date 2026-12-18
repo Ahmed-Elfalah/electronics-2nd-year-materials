@@ -43,6 +43,26 @@
   filter.dispatchEvent(new Event('change'));
   assert(main.querySelectorAll('article').length===1 && q('article').textContent.includes('copy'),'Filter');
 
+  await open();
+  const scan=q('.dr-summary .btn-primary');
+  await click(scan);
+  assert(scan.disabled && main.textContent.includes('قائمة الانتظار'),'Queued');
+  await new Promise(r=>setTimeout(r,1300));
+  await click(q('.dr-summary button'));
+  assert(!scan.disabled && main.textContent.includes('اكتمل الفحص اليدوي'),'Manual scan');
+  await click(q('article .btn-primary'));
+  const original=window.confirm;
+  window.confirm=()=>false;
+  await click(q('article .btn-primary'));
+  assert(q('article .dr-reviewed'),'Cancelled approval');
+  window.confirm=()=>true;
+  await click(q('article .btn-primary'));
+  window.confirm=original;
+  assert(q('article .dr-approved'),'Approved');
+  await open();
+  assert(q('article .dr-approved'),'Approval readback');
+  await click(q('article .dr-choice button'));
+  assert(q('article .dr-pending'),'Approval reopened');
   const call=AdminData.call.bind(AdminData);
   const [scope]=await call('listDriveReviewScopes');
   const source=await call('listDriveReview',scope.snapshot_id,'0',10);

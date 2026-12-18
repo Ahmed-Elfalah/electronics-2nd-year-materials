@@ -321,7 +321,7 @@ details summary { cursor: pointer; color: var(--navy); font-weight: 700; } pre {
 .dr-choice strong { grid-column: 1/-1; }
 .dr-pending { color: var(--navy); }
 .dr-deferred { color: var(--warn); }
-.dr-reviewed { color: var(--ok); }
+.dr-approved, .dr-reviewed { color: var(--ok); }
 @media(max-width: 760px) {
   .dr-list article { grid-template-columns: minmax(0,1fr); gap: 10px; padding: 15px; }
   .dr-summary { padding: 14px; }

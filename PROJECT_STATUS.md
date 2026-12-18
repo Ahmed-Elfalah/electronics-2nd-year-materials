@@ -231,3 +231,7 @@ Candidate feature/v2-04-review-ui adds the isolated RTL queue and annotation wor
 ## V2-04 isolated sync — 2026-12-18
 
 PR #32 at d5c5aa6 passed 20/20 (50214392112). New candidate feature/v2-04-isolated-drive-sync passed 49/49 local Node commands. Exact final head and Actions evidence belong on its stacked PR. No live DB, provider, real JWT or deployment. V2-03 and V2-04 remain open. See [isolated sync evidence and limits](docs/V2_04_ISOLATED_DRIVE_SYNC.md).
+
+## V2-04 manual sync — 2026-12-18
+
+PR #33 verified 21/21 (50215819015, 0b1352b). Manual candidate on feature/v2-04-manual-sync. Local Chromium mock passed at four widths. See the stacked PR for final CI, including disposable PostgreSQL. No deployment. See [manual sync and recovery](docs/V2_04_MANUAL_SYNC.md).

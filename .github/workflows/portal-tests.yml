@@ -67,6 +67,7 @@ jobs:
           node tests/test-v2-drive-review.mjs
           node --check supabase/functions/_shared/v2-drive-sync.mjs
           node --check tests/test-v2-drive-sync-e2e.mjs
+          node --check supabase/functions/_shared/v2-manual-drive-sync.mjs
           node tests/test-v2-drive-sync.mjs
 
       - name: Run Portal Regression Tests

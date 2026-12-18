@@ -276,3 +276,7 @@ The admin route #/drive-review shows saved observations, exact academic context,
 ## V2-04 isolated sync — 2026-12-18
 
 Use the server-only sync orchestrator and scoped context/commit pair for isolated scan tests. Leave the legacy scheduled scanner and browser permissions unchanged. The integration fixture includes exact resource mapping and real PostgreSQL with synthetic providers. See [isolated sync evidence and limits](docs/V2_04_ISOLATED_DRIVE_SYNC.md).
+
+## V2-04 manual sync — 2026-12-18
+
+The admin mock now simulates manual scanning. The service worker is injected in isolated tests only, with no live registration. See [manual sync and recovery](docs/V2_04_MANUAL_SYNC.md).
