@@ -64,3 +64,8 @@ Initial PR #42 push run [50272278639](https://github.com/Ahmed77khaled/electroni
 ### Anonymous authorization assertion correction — 2026-12-18
 
 PR #42 dependency-order correction reached the local upload test; the second exact-head run [50272755801](https://github.com/Ahmed77khaled/electronics-2nd-year-materials/actions/runs/50272755801) completed 21/22. All SQL candidate patches applied, local Auth/RLS and material RPC tests passed, and the upload test reached its authorization assertions. It correctly found that anonymous users have no EXECUTE grant on v2_upload_authorize (HTTP 401 / SQLSTATE 42501); the test had incorrectly expected a null result. Updated the assertion to require denial, matching the C2E grant boundary (authenticated only). No application permissions were broadened. A new full 22-job run on the corrected head is required.
+
+
+### Upload entrypoint wrapper dependency — 2026-12-18
+
+The third candidate head run [50273256936](https://github.com/Ahmed77khaled/electronics-2nd-year-materials/actions/runs/50273256936) completed 21/22. Candidate SQL application and native Auth/material tests passed. The upload test exposed that the reconciliation patch intentionally calls v2_get_upload_reservation_internal, which is created by the preceding v2-03-upload-ui-session-candidate patch that renames the direct reservation/status/control functions and wraps them with current-session authorization. The local smoke had omitted that required patch. Added it after C2E and before reconciliation, matching the established V2-03 test stack. No permission broadening or provider traffic; next full CI must verify the corrected exact head.
