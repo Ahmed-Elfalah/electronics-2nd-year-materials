@@ -30,6 +30,43 @@
   --v2-font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
+[data-theme="dark"] {
+  --v2-navy: #0B1933;
+  --v2-bg: #07111F;
+  --v2-surface: #0F1C2E;
+  --v2-surface-low: #16263E;
+  --v2-surface-container: #1C314F;
+  --v2-text: #E8F0FE;
+  --v2-muted: #9DB0CE;
+  --v2-border: #253855;
+  --v2-primary: #3B82F6;
+  --v2-primary-hover: #2563EB;
+  --v2-success-bg: #113524;
+  --v2-success-text: #86EFAC;
+  --v2-warning-bg: #3B2809;
+  --v2-warning-text: #FCD34D;
+  --v2-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="dark"] .v2-modal-term-btn:disabled {
+  background: #0B1525;
+  color: #64748B;
+}
+
+[data-theme="dark"] .v2-modal-close {
+  border-color: var(--v2-border);
+  background: var(--v2-surface-low);
+  color: var(--v2-cyan);
+}
+
+[data-theme="dark"] .v2-banner {
+  border: 1px solid rgba(34, 211, 238, 0.16);
+}
+
+[data-theme="dark"] .credit-banner {
+  border: 1px solid rgba(34, 211, 238, 0.16);
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
 }

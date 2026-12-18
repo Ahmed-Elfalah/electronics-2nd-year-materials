@@ -44,6 +44,40 @@
     let searchQuery = '';
     const selectedItemIds = new Set();
     let toastTimer = null;
+    const THEME_KEY = 'e2ym_v2_theme';
+
+    function getSavedTheme() {
+      try {
+        return root.localStorage && root.localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
+      } catch (_err) {
+        return 'light';
+      }
+    }
+
+    function applyTheme(theme) {
+      const next = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      try {
+        if (root.localStorage) root.localStorage.setItem(THEME_KEY, next);
+      } catch (_err) {}
+      return next;
+    }
+
+    let currentTheme = applyTheme(getSavedTheme());
+
+    function renderThemeToggle() {
+      const btn = el('button', 'v2-icon-btn', currentTheme === 'dark' ? '☀️' : '🌙');
+      btn.type = 'button';
+      btn.setAttribute('aria-label', currentTheme === 'dark' ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن');
+      btn.setAttribute('title', currentTheme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن');
+      btn.addEventListener('click', () => {
+        currentTheme = applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+        btn.textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+        btn.setAttribute('aria-label', currentTheme === 'dark' ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن');
+        btn.setAttribute('title', currentTheme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن');
+      });
+      return btn;
+    }
 
     function emit(eventType, extra) {
       const loc = Model.findLocation(tree, activeTermKey, activeSubjectId, activeSourceId, activeFolderIds);
@@ -360,7 +394,12 @@
       const bannerWrap = el('div', 'v2-container v2-banner-wrap');
       const banner = el('header', 'v2-banner');
       const topRow = el('div', 'v2-banner-top');
-      topRow.append(renderNotificationsBell(), renderUserPill(loc));
+      const leftTools = el('div');
+      leftTools.style.display = 'flex';
+      leftTools.style.alignItems = 'center';
+      leftTools.style.gap = '8px';
+      leftTools.append(renderNotificationsBell(), renderThemeToggle());
+      topRow.append(leftTools, renderUserPill(loc));
 
       const hero = el('div', 'v2-hero');
       const heroEn = el('h1', 'v2-hero-en', loc.level ? loc.level.heading : 'Electronics Resources');
@@ -581,7 +620,7 @@
         else showToast(`جاهز لتصدير ZIP (${ids.length} عنصر محدد) — يُفعّل في V2-07`);
       });
 
-      inner.append(start, zipBtn);
+      inner.append(start, renderThemeToggle(), zipBtn);
       topbar.appendChild(inner);
 
       const main = el('main', 'v2-container v2-main v2-has-mobile-bar');
