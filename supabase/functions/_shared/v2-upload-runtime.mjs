@@ -3,7 +3,7 @@
 import {createUploadHandler} from './v2-upload-handler.mjs';
 import {createDriveBroker} from './v2-drive-broker.mjs';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const SAFE_CODES=new Set(['42501','55000','40001','22023','PT429']);
+const SAFE_CODES=new Set(['42501','55000','PT409','22023','PT429']);
 const HEADERS='authorization, apikey, content-type, x-upload-request, x-upload-ordinal, x-upload-mode, x-upload-offset';
 const error=(code)=>Object.assign(new Error(code),{code});
 function json(data,status,headers={}){return new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store',...headers}});}
