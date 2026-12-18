@@ -226,3 +226,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify upload panel and resume controls with injected transport
         run: bash tests/run-v2-upload-panel-browser.sh
+
+  v2-03-upload-reconciliation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify guarded upload reconciliation
+        run: bash supabase/tests/v2-03-reconciliation/run.sh

@@ -1,5 +1,5 @@
 # V2-03 — Upload UI integration candidate
-Prior PR #26 verified 14/14. Current CI pending.
+Prior PR #26 verified 14/14. PR #27 CI verified 16/16 (50209077186, 7e0202a).
 
 Browser transport maps AdminData methods to user-context RPCs and fixed configured Supabase function path; only user access token and public key, no provider URLs/tokens. Configuration defaults disabled. Owner-only current-session wrappers protect reservation/status/control; private internal functions are not browser-executable. Recent list limited to 50 per source. UI controls select request, show receipt, reselect same files and explicitly replay, show progress and request pause/resume/cancel or inspect blockers. File bytes remain in memory. No auto retry; cancellation does not delete files. Existing mock and publisher remain separate. Current test coverage: Node transport mapping, syntax, PostgreSQL synthetic session checks and earlier Chromium mock regression; added enabled-panel Chromium fixture with injected adapter for interruption, reselect, pause/resume and same receipt. Actual authenticated browser/Drive E2E not proven. Root-only destination. No new main stage.
 
