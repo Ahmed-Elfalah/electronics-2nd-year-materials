@@ -31,25 +31,30 @@
 }
 
 [data-theme="dark"] {
-  --v2-navy: #0D1E42;
-  --v2-bg: #050B16;
-  --v2-surface: #111F36;
-  --v2-surface-low: #182C4A;
-  --v2-surface-container: #213A61;
-  --v2-text: #F1F5F9;
-  --v2-muted: #A9BCD8;
-  --v2-border: #2C466D;
-  --v2-primary: #2563EB;
-  --v2-primary-hover: #3B82F6;
+  --v2-navy: #0F214D;
+  --v2-bg: #0F172A;
+  --v2-surface: #1E293B;
+  --v2-surface-low: #273549;
+  --v2-surface-container: #334155;
+  --v2-text: #F8FAFC;
+  --v2-muted: #CBD5E1;
+  --v2-border: #334155;
+  --v2-cyan: #38BDF8;
+  --v2-primary: #3B82F6;
+  --v2-primary-hover: #60A5FA;
   --v2-success-bg: #0F3A26;
   --v2-success-text: #86EFAC;
   --v2-warning-bg: #3F2A08;
   --v2-warning-text: #FCD34D;
-  --v2-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --v2-shadow: 0 8px 24px rgba(2, 6, 23, 0.35);
+}
+
+[data-theme="dark"] .v2-modal-backdrop {
+  background: rgba(15, 23, 42, 0.72);
 }
 
 [data-theme="dark"] .v2-modal-term-btn:disabled {
-  background: #0B1525;
+  background: #172033;
   color: #64748B;
 }
 
@@ -59,30 +64,29 @@
   color: var(--v2-cyan);
 }
 
-[data-theme="dark"] .v2-banner {
-  border: 1px solid rgba(34, 211, 238, 0.16);
-}
-
+[data-theme="dark"] .v2-banner,
+[data-theme="dark"] .v2-topbar,
 [data-theme="dark"] .credit-banner {
-  border: 1px solid rgba(34, 211, 238, 0.22);
+  background: linear-gradient(135deg, #1E3A8A 0%, #0F214D 100%);
+  border: 1px solid rgba(56, 189, 248, 0.25);
 }
 
 [data-theme="dark"] .v2-tree-btn.is-active,
 [data-theme="dark"] .v2-mobile-tab.is-active,
 [data-theme="dark"] .v2-subfolder-btn.is-active,
 [data-theme="dark"] .v2-modal-term-btn.is-current {
-  background: #0F2E5A;
-  border: 1.5px solid #22D3EE;
-  color: #F1F5F9;
+  background: #1E3A5F;
+  border: 1.5px solid #38BDF8;
+  color: #F8FAFC;
 }
 
 [data-theme="dark"] .v2-card {
-  border-color: #2C466D;
+  border-color: #334155;
 }
 
 [data-theme="dark"] .v2-search-input:focus {
-  border-color: #22D3EE;
-  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.28);
+  border-color: #38BDF8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.32);
 }
 
 *, *::before, *::after {
