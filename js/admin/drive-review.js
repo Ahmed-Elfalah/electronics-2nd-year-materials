@@ -1,0 +1,271 @@
+(function (root) {
+  'use strict';
+  const kinds = {
+    new_file:'ملف جديد', new_folder:'مجلد جديد', move_candidate:'نقل محتمل',
+    rename_candidate:'تغيّر الاسم', duplicate_review:'تكرار محتمل',
+    not_observed_review:'لم يظهر في الفحص', content_change_candidate:'تغيّر المحتوى',
+    shared_identity_review:'أكثر من مرجع', unsupported_review:'نوع غير مدعوم'
+  };
+  const decisions = {pending:'بانتظار المراجعة', reviewed:'تمت المراجعة', deferred:'مؤجل'};
+  const actions = {pending:'إعادة للمراجعة', reviewed:'تسجيل المراجعة', deferred:'تأجيل'};
+  const size = 20;
+  const validId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{10,150}$/.test(id);
+  function check(ok) { if (!ok) throw Error('Invalid review data'); }
+
+  function validatePage(page, scope, cursor) {
+    check(page?.snapshot_id === scope.snapshot_id && page.generation === scope.generation &&
+      page.complete === scope.complete && typeof page.current === 'boolean' &&
+      Array.isArray(page.items) && page.items.length <= size + 1);
+    for (const row of page.items) {
+      const d = row.details;
+      check(typeof row.id === 'string' && /^[1-9]\d{0,18}$/.test(row.id) &&
+        BigInt(row.id) > BigInt(cursor) && BigInt(row.id) <= 9223372036854775807n &&
+        Number.isSafeInteger(row.revision) && row.revision > 0 &&
+        typeof row.decision === 'string' && Object.hasOwn(decisions,row.decision) &&
+        typeof row.kind === 'string' && Object.hasOwn(kinds,row.kind) &&
+        validId(row.drive_id) && d?.driveId === row.drive_id && d.type === row.kind &&
+        (scope.complete || row.kind !== 'not_observed_review'));
+      for (const id of [d.from,d.to,d.parentId,d.priorParentId,d.folderId]) check(id == null || validId(id));
+      for (const name of [d.name,d.priorName]) check(name == null || typeof name === 'string');
+      if (row.kind === 'move_candidate') check(validId(d.from) && validId(d.to) && (!d.parentId || d.to === d.parentId));
+      if (d.resourceKeys != null) check(Array.isArray(d.resourceKeys) && d.resourceKeys.every(k => typeof k === 'string'));
+      if (d.peers != null) check(Array.isArray(d.peers) && d.peers.length <= 2 &&
+        d.peers.every(p => validId(p.id) && p.id !== row.drive_id && ['md5','sha256'].includes(p.algorithm)
+          && Number.isSafeInteger(p.count) && p.count >= 2 && typeof p.name === 'string'));
+      cursor = row.id;
+    }
+  }
+
+  // Display every exact match. Catalog ancestry never proves a Drive move.
+  function catalogPaths(registry, id) {
+    if (!validId(id) || !registry) return [];
+    return registry.getAllResources().filter(x => x.driveId === id).map(x => {
+      const term = registry.getTerm(x.termKey);
+      const level = registry.getLevels().find(l => l.key === term?.levelKey);
+      const trail = [], visited = new Set();
+      for (let node=x; node && node.type !== 'root'; node=registry.getResourceById(node.parentKey)) {
+        if (visited.has(node.id)) return '';
+        visited.add(node.id);
+        trail.unshift(node.title || node.name || node.id);
+      }
+      return [level?.name,term?.name,...trail].filter(Boolean);
+    }).filter(Boolean);
+  }
+
+  function node(tag, text, cls) {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text != null) el.textContent = text;
+    return el;
+  }
+  function button(title, run, primary=false) {
+    const el = node('button',title,primary ? 'btn btn-primary' : 'btn');
+    el.type = 'button';
+    el.onclick = run;
+    return el;
+  }
+  function select(label, choices) {
+    const el = node('select');
+    el.setAttribute('aria-label',label);
+    for (const [value,title] of Object.entries(choices)) el.add(new Option(title,value));
+    return el;
+  }
+  function line(parent, label, value, ltr=false) {
+    const p = node('p',label + ' ');
+    const text = node('bdi',value);
+    text.dir = ltr ? 'ltr' : 'auto';
+    p.append(text);
+    parent.append(p);
+  }
+  function evidence(row) {
+    const d = row.details, box = node('div',null,'dr-info');
+    const heading = node('h3');
+    heading.append(node('span',kinds[row.kind],'dr-kind'),node('bdi',d.name || d.priorName || row.drive_id));
+    box.append(heading);
+    const more = node('details');
+    more.append(node('summary','معرّفات الملف والمجلدات'));
+    line(more,'Drive',row.drive_id,true);
+    if (d.resourceKeys?.length) line(more,'مفاتيح المنصة',d.resourceKeys.join(' · '),true);
+    function location(label,id,ancestor) {
+      const paths = catalogPaths(root.ResourceRegistry,id);
+      const fallback = !paths.length && catalogPaths(root.ResourceRegistry,ancestor);
+      if (id) line(more,label,id,true);
+      function trail(path, prefix) {
+        const p = node('p',prefix + ' ');
+        for (const part of path) {
+          if (p.childElementCount) p.append(' / ');
+          p.append(node('bdi',part));
+        }
+        box.append(p);
+      }
+      if (paths.length) paths.forEach(p => trail(p,label));
+      else if (fallback.length) fallback.forEach(p => trail(p,label + ' (أقرب مجلد مسجّل)'));
+      else line(box,label,'غير مرتبط بالكتالوج');
+    }
+    if (row.kind === 'rename_candidate' && d.priorName) line(box,'الاسم السابق',d.priorName);
+    if (row.kind === 'move_candidate') location('من',d.from);
+    if (row.kind === 'not_observed_review') {
+      location('الموقع السابق',d.priorParentId);
+      box.append(node('p','غياب الملف عن الفحص لا يعني حذفه.'));
+    } else location(row.kind === 'move_candidate' ? 'إلى' : 'الموقع',d.parentId || d.to,d.folderId);
+    for (const peer of d.peers || []) {
+      line(box,'تطابق الحجم وبصمة ' + peer.algorithm.toUpperCase() + ' ضمن ' + peer.count + ' ملفات مع',peer.name);
+      line(more,'النسخة المحتملة',peer.id,true);
+      location('موقع النسخة',peer.parentId,peer.folderId);
+    }
+    box.append(more);
+    return box;
+  }
+
+  function render(main) {
+    const api = root.AdminData;
+    const view = node('section',null,'drive-review');
+    const scopeSelect = select('نطاق الفحص',{});
+    const refresh = button('تحديث النتائج',loadScopes);
+    const summary = node('div',null,'dr-summary');
+    const controls = node('div',null,'dr-bar');
+    const stamp = node('strong');
+    controls.append(scopeSelect,stamp,refresh);
+    const warning = node('p');
+    summary.append(controls,node('p','تُحفظ قرارات المشرف للمراجعة فقط. تظل الملفات كما هي ولا تُنشر للطلاب.'),warning);
+    const status = node('p',null,'dr-status');
+    status.setAttribute('role','status');
+    status.tabIndex = -1;
+    const state = select('حالة المراجعة',{'':'كل الحالات',...decisions});
+    const type = select('نوع التغيير',{'':'كل التغييرات',...kinds});
+    const filters = node('div',null,'dr-bar');
+    const count = node('strong');
+    filters.append(count,state,type);
+    const list = node('div',null,'dr-list');
+    const pager = node('div',null,'dr-bar');
+    view.append(summary,status,filters,list,pager);
+    main.replaceChildren(view);
+    let scopes = [], scope, page, cursors, busy = false, locked = true;
+    function message(text, error=false) {
+      status.textContent = text;
+      status.classList.toggle('dr-error',error);
+    }
+    function lock(value) {
+      busy = value;
+      view.setAttribute('aria-busy',String(value));
+      for (const el of view.querySelectorAll('button,select')) {
+        const blocked = locked && (list.contains(el) || (page?.current && pager.contains(el)));
+        el.disabled = value || blocked || (el === scopeSelect && !scopeSelect.options.length);
+      }
+    }
+    function clear() {
+      list.replaceChildren();
+      pager.replaceChildren();
+      filters.hidden = true;
+      locked = true;
+    }
+    function failure(err, writing=false) {
+      locked = true;
+      if (err?.code === '42501') {
+        clear();
+        scopeSelect.replaceChildren();
+        stamp.textContent = warning.textContent = '';
+        message('تعذّر تأكيد صلاحية المشرف. سجّل الدخول من جديد.',true);
+      } else if (['40001','55000'].includes(err?.code)) {
+        message('تغيّرت النتائج أو عدّل مشرف آخر القرار. حدّث النتائج قبل المتابعة.',true);
+      } else {
+        message(writing ? 'لم نتأكد من حفظ القرار. حدّث النتائج للتحقق قبل تكرار المحاولة.' :
+          'تعذّر تحميل نتائج موثوقة. حدّث النتائج للمحاولة من جديد.',true);
+      }
+      if (view.isConnected) status.focus();
+    }
+
+    async function decide(row, choice) {
+      if (busy || locked || !view.isConnected || !page.current) return;
+      lock(true);
+      message('جارٍ حفظ القرار…');
+      try {
+        const result = await api.call('reviewDriveProposal',scope.snapshot_id,row.id,row.revision,choice);
+        check(result?.id === row.id && result.decision === choice && result.revision === row.revision + 1);
+        row.decision = choice;
+        row.revision = result.revision;
+        draw();
+        message('حُفظ القرار · ' + decisions[choice]);
+        status.focus({preventScroll:true});
+      } catch (err) { failure(err,true); }
+      finally { lock(false); }
+    }
+    function draw() {
+      const rows = page.items.slice(0,size);
+      const shown = rows.filter(r => (!state.value || state.value === r.decision) && (!type.value || type.value === r.kind));
+      count.textContent = 'نتائج الصفحة · ' + shown.length + ' من ' + rows.length;
+      filters.hidden = !rows.length;
+      list.replaceChildren();
+      if (!shown.length) list.append(node('p',rows.length ? 'لا توجد نتائج مطابقة في هذه الصفحة.' : 'لا توجد تغييرات مسجّلة في هذا الفحص.'));
+      for (const row of shown) {
+        const article = node('article');
+        const side = node('div',null,'dr-choice');
+        side.append(node('strong',decisions[row.decision],'dr-' + row.decision));
+        if (page.current) for (const [key,label] of Object.entries(actions)) {
+          if (row.decision !== key) side.append(button(label,() => decide(row,key),key === 'reviewed'));
+        }
+        article.append(evidence(row),side);
+        list.append(article);
+      }
+      pager.replaceChildren();
+      if (cursors.length > 1) pager.append(button('السابق',() => { cursors.pop(); loadPage(); }));
+      if (cursors.length > 1 || page.items.length > size) pager.append(node('span','صفحة ' + cursors.length));
+      if (page.items.length > size) pager.append(button('التالي',() => { cursors.push(rows.at(-1).id); loadPage(); }));
+      lock(busy);
+    }
+    async function loadPage() {
+      clear();
+      if (!scope.snapshot_id) { message('لم يُسجّل فحص لهذا النطاق بعد.'); return; }
+      lock(true);
+      message('جارٍ تحميل التغييرات…');
+      try {
+        const cursor = cursors.at(-1);
+        page = await api.call('listDriveReview',scope.snapshot_id,cursor,size+1);
+        validatePage(page,scope,cursor);
+        locked = !page.current;
+        draw();
+        message(locked ? 'هذا الفحص قديم ومتاح للقراءة فقط. حدّث النتائج لعرض أحدث فحص.' : '',locked);
+      } catch (err) { clear(); failure(err); }
+      finally { lock(false); }
+    }
+    function choose() {
+      scope = scopes.find(x => x.scope_key === scopeSelect.value);
+      cursors = ['0'];
+      state.value = type.value = '';
+      stamp.textContent = scope.snapshot_id ? 'فحص ' + scope.generation + ' · ' +
+        new Date(scope.captured_at).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}) +
+        (scope.complete ? ' · مكتمل' : ' · جزئي') : '';
+      warning.textContent = scope.complete === false ? 'الفحص غير مكتمل. تظهر التغييرات المرصودة فقط، ولا يمكن استنتاج غياب أي ملف.' : '';
+      return loadPage();
+    }
+    async function loadScopes() {
+      if (busy) return;
+      const previous = scopeSelect.value;
+      clear();
+      scopeSelect.replaceChildren();
+      stamp.textContent = warning.textContent = '';
+      lock(true);
+      message('جارٍ تحميل نطاقات الفحص…');
+      try {
+        scopes = await api.call('listDriveReviewScopes');
+        check(Array.isArray(scopes) && scopes.every(s => typeof s?.scope_key === 'string' &&
+          /^[a-z0-9][a-z0-9_-]{0,79}$/.test(s.scope_key) &&
+          (s.snapshot_id === null ? s.generation === 0 && s.complete === null :
+            typeof s.snapshot_id === 'string' && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(s.snapshot_id) &&
+            Number.isSafeInteger(s.generation) && s.generation > 0 && typeof s.complete === 'boolean' &&
+            typeof s.captured_at === 'string' && Number.isFinite(Date.parse(s.captured_at)))));
+        check(new Set(scopes.map(s => s.scope_key)).size === scopes.length);
+        if (!scopes.length) { message('لم يتم إعداد أي نطاق للفحص بعد.'); return; }
+        scopes.forEach(s => scopeSelect.add(new Option(s.scope_key,s.scope_key)));
+        if (scopes.some(s => s.scope_key === previous)) scopeSelect.value = previous;
+        await choose();
+      } catch (err) { failure(err); }
+      finally { lock(false); }
+    }
+    scopeSelect.dir = 'ltr';
+    scopeSelect.onchange = () => { if (!busy && scopeSelect.value) choose(); };
+    state.onchange = type.onchange = draw;
+    loadScopes();
+  }
+  root.AdminDriveReview = {render, catalogPaths, validatePage};
+})(window);

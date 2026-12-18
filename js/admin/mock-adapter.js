@@ -139,7 +139,40 @@
     if(materialNodes.some(x=>x.source_id===source&&x.parent_id===parent&&x.id!==exclude&&x.title.toLowerCase()===title.toLowerCase()))throw mockError('23505');
   }
   function mockError(code) { return Object.assign(new Error('Mock academic validation'),{code:code}); }
+  // Fictional files in existing catalog locations. No provider or persistence.
+  const folder = key => root.ResourceRegistry?.getResourceById('SUB_03_OOP_JAVA_MAT_' + key)?.driveId;
+  const lectures = folder('LECTURE'), sheets = folder('SHEETS');
+  const reviewScope = {scope_key:'year-2-t1', snapshot_id:'00000000-0000-4000-8000-000000000404',
+    generation:4, captured_at:new Date(NOW - 900000).toISOString(), complete:true};
+  const reviewRows = [
+    ['new_file','تمارين على الوراثة.pdf',sheets,{}],
+    ['move_candidate','مراجعة المحاضرة الثالثة.pdf',lectures,{from:sheets,to:lectures}],
+    ['duplicate_review','Java Basics.pdf',lectures,{peers:[{algorithm:'sha256',id:'mockOtherCopy001',
+      name:'Java Basics (copy).pdf',parentId:sheets,count:2}]}],
+    ['new_folder','حلول التمارين',sheets,{}],
+    ['rename_candidate','OOP – Lecture 04.pdf',lectures,{priorName:'Lecture 4.pdf'}],
+    ['not_observed_review',null,null,{priorName:'مسائل إضافية.pdf',priorParentId:sheets}]
+  ].map(([kind,name,parentId,extra],i) => {
+    const driveId = 'mockDriveFile00' + i;
+    return {id:String(i+9),drive_id:driveId,kind,decision:'pending',revision:1,
+      details:{driveId,type:kind,name,parentId,...extra}};
+  });
   var raw = {
+    listDriveReviewScopes() { return [{...reviewScope}]; },
+    listDriveReview(snapshot,after,limit) {
+      if (snapshot !== reviewScope.snapshot_id) throw mockError('55000');
+      if (!Number.isInteger(limit) || limit < 1 || limit > 100 || !/^\d+$/.test(after)) throw mockError('22023');
+      const items = reviewRows.filter(row => BigInt(row.id) > BigInt(after)).slice(0,limit);
+      return {...reviewScope,current:true,items:JSON.parse(JSON.stringify(items))};
+    },
+    reviewDriveProposal(snapshot,id,revision,decision) {
+      const row = reviewRows.find(x => x.id === id);
+      if (snapshot !== reviewScope.snapshot_id || !row) throw mockError('55000');
+      if (row.revision !== revision) throw mockError('40001');
+      if (!['pending','reviewed','deferred'].includes(decision)) throw mockError('22023');
+      if (decision !== row.decision) { row.decision = decision; row.revision++; }
+      return {id,decision,revision:row.revision};
+    },
     listAcademicNodes: function(kind,after,limit) {
       if(!Object.hasOwn(academic,kind)||!Number.isInteger(limit)||limit<1||limit>100)throw mockError('22023');
       return academic[kind].filter(function(row){return row.key>after;}).sort(function(a,b){return a.key<b.key?-1:a.key>b.key?1:0;}).slice(0,limit).map(function(row){return Object.assign({},row);});

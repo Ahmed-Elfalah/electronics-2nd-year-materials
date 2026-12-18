@@ -1261,6 +1261,13 @@
       withdrawNotification: withdrawNotification,
       listDriveSuggestions: listDriveSuggestions,
       dismissDriveSuggestion: dismissDriveSuggestion,
+      listDriveReviewScopes: () => materialRpc('v2_list_drive_review_scopes', {}),
+      listDriveReview: (snapshot, after, limit) => materialRpc('v2_list_drive_review', {
+        p_snapshot:snapshot, p_after:after, p_limit:limit
+      }),
+      reviewDriveProposal: (snapshot, id, revision, decision) => materialRpc('v2_review_drive_proposal', {
+        p_snapshot:snapshot, p_proposal:id, p_revision:revision, p_decision:decision
+      }),
       listAcademicNodes: listAcademicNodes,
       createAcademicNode: createAcademicNode,
       changeAcademicNode: changeAcademicNode,
