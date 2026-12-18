@@ -19,6 +19,10 @@ Branch `feature/v2-04-isolated-drive-sync` builds on #32 at `d5c5aa6fd1227e61af4
 - The integration fixture uses the real catalog seed hierarchy, four synthetic in-term file rows for three IDs and one other-term file. It tests a paginated synthetic Drive tree with a new nested folder, duplicate candidates and missing inactive file, lost acknowledgement and exact replay, a fresh repeat, HTTP 403, then a move, rename and checksum change. It exercises the actual admin adapter and page validator against SQL via a fixture RPC bridge. It checks student denial, service isolation, audit, readback, conflict, catalog drift and competition between two preparations. It compares the complete resource table before and after. Five persisted generations are expected.
 - PostgreSQL runs in Actions. Google HTTP, session claims and the RPC transport are synthetic. The separate browser job uses the existing local mock. No real JWT, hosted PostgREST, provider permission, production parity, or real user browser acceptance is implied.
 
+## Verification history
+
+[First run](https://github.com/Ahmed77khaled/electronics-2nd-year-materials/actions/runs/50215649555) reached saved proposal readback, then the fixture passed raw registry JSON to the UI path resolver, which expects the browser registry module. The test now imports the same generated module as the admin UI and checks exact folder ID agreement before the path assertion. No product behavior or assertions were removed. All jobs must rerun on the corrected head.
+
 ## Handoff
 
 V2-04 remains open for manual triggering, review/apply policy, durable recovery, schedule and retention, and approved provider/JWT acceptance. Continue in isolation only after the exact current head passes. Stage count remains ten, with V2-01 and V2-02 implemented to their isolated scope, V2-03 and V2-04 open and V2-05 through V2-10 ahead. Release gates and R01/R02 are tracked separately.
