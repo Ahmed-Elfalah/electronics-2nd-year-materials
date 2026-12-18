@@ -117,12 +117,41 @@
 
     function renderFooter() {
       const footer = el('footer', 'v2-footer');
-      const inner = el('div', 'v2-container v2-footer-inner');
-      const credit = el('span', 'v2-mono', 'Organized & Compiled by Ahmed Elfalah · 2026');
-      credit.setAttribute('dir', 'ltr');
-      const disclaimer = el('span', '', 'هذه المنصة شخصية، ولا تمت للمعهد بأي صلة.');
-      inner.append(credit, disclaimer);
-      footer.appendChild(inner);
+      const wrap = el('div', 'v2-container');
+      const banner = el('div', 'credit-banner');
+      banner.setAttribute('dir', 'ltr');
+      banner.tabIndex = 0;
+
+      const win = el('div', 'credit-window');
+
+      const buildCreditCopy = (isStatic) => {
+        const p = el('p', isStatic ? 'credit-copy credit-static' : 'credit-copy');
+        p.setAttribute('lang', 'en');
+        p.append('Organized & Compiled by ');
+        const strong = el('strong', '', 'Ahmed Elfalah');
+        const year = el('span', 'credit-year', ' · 2026');
+        p.append(strong, year);
+        return p;
+      };
+
+      win.appendChild(buildCreditCopy(true));
+
+      const track = el('div', 'credit-track');
+      track.setAttribute('aria-hidden', 'true');
+      const lanes = el('div', 'credit-lanes');
+      const lane = el('div', 'credit-lane');
+
+      for (let i = 0; i < 3; i += 1) {
+        const pulse = el('span', 'credit-pulse');
+        lane.append(buildCreditCopy(false), pulse);
+      }
+
+      lanes.append(lane, lane.cloneNode(true));
+      track.appendChild(lanes);
+      win.appendChild(track);
+      banner.appendChild(win);
+      wrap.appendChild(banner);
+      footer.appendChild(wrap);
       return footer;
     }
 

@@ -879,12 +879,130 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   box-shadow: 0 8px 24px rgba(11, 28, 48, 0.25);
 }
 
-/* Footer */
+/* Footer — Scrolling Credit Marquee Banner */
 .v2-footer {
-  border-top: 1px solid var(--v2-border);
-  padding: 18px 0;
-  color: var(--v2-muted);
+  margin-top: auto;
+  padding: 20px 0 24px;
+}
+
+.credit-banner {
+  padding: 15px 12px;
+  border-radius: 14px;
+  background: var(--v2-navy);
+  color: #DBEAFE;
+  text-align: center;
   font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--v2-shadow);
+}
+
+.credit-banner strong {
+  color: #FFFFFF;
+  font-weight: 800;
+}
+
+.credit-year {
+  color: #A5E9F9;
+  white-space: nowrap;
+}
+
+.credit-window {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+}
+
+.credit-static {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  margin: 0;
+}
+
+.credit-track {
+  display: block;
+  width: max(100%, 80em);
+}
+
+.credit-lanes {
+  position: relative;
+  display: flex;
+  left: 0;
+  animation: v2-scroll-credit 32s linear infinite;
+}
+
+.credit-lane {
+  display: flex;
+  flex: 0 0 100%;
+  align-items: center;
+  justify-content: space-around;
+}
+
+.credit-lane .credit-copy {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.credit-pulse {
+  position: relative;
+  flex: none;
+  width: 10px;
+  height: 8px;
+  margin-inline: 10px;
+  border: 2px solid var(--v2-cyan);
+  border-bottom: 0;
+}
+
+.credit-pulse::before,
+.credit-pulse::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 7px;
+  height: 2px;
+  background: var(--v2-cyan);
+}
+
+.credit-pulse::before {
+  left: -8px;
+}
+
+.credit-pulse::after {
+  right: -8px;
+}
+
+@keyframes v2-scroll-credit {
+  from { left: 0; }
+  to { left: -100%; }
+}
+
+.credit-banner:hover .credit-lanes,
+.credit-banner:focus-visible .credit-lanes {
+  animation-play-state: paused;
+}
+
+.credit-banner:focus-visible {
+  outline: 2px solid var(--v2-cyan);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .credit-lanes {
+    animation: none;
+  }
+  .credit-static {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+  .credit-track {
+    display: none;
+  }
 }
 
 /* Term Picker Floating Modal */
