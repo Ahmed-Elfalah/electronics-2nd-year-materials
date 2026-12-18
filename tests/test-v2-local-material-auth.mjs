@@ -44,7 +44,7 @@ async function identity() {
   assert(typeof session.access_token==='string');
   const who=expectOk(await call('/auth/v1/user',{token:session.access_token}),'validate JWT');
   assert.equal(who.id,created.id);
-  return {id:created.id, token:session.access_token};
+  return {id:created.id, token:session.access_token,email,password};
 }
 const admin=await identity(), student=await identity();
 assert.notEqual(admin.id,student.id);
@@ -93,5 +93,7 @@ denied(await call('/rest/v1/v2_academic_sources',{token:student.token}),'student
 denied(await call('/rest/v1/admin_users',{token:student.token}),'student direct admin table access');
 const forged=await call('/auth/v1/user',{token:student.token,method:'PUT',body:{data:{role:'admin',is_admin:true}}});
 expectOk(forged,'student changes own user metadata');
-denied(await rpc('v2_list_material_nodes',listArgs,student),'student metadata cannot confer admin');
+const renewed=expectOk(await call('/auth/v1/token?grant_type=password',{method:'POST',body:{email:student.email,password:student.password}}),'renew student JWT');
+assert.equal(renewed.user.user_metadata.is_admin,true);
+denied(await rpc('v2_list_material_nodes',listArgs,{token:renewed.access_token}),'student metadata cannot confer admin');
 console.log('Real local application RPCs: admin create/list/edit/archive/restore, stale revision, student/anon denial passed.');
