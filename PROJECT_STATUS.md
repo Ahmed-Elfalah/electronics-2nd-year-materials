@@ -227,3 +227,7 @@ PR #30 final CI 18/18 verified (50211111455, 06c4004). User gate: never advance 
 ## V2-04 admin review UI — 2026-12-18
 
 Candidate feature/v2-04-review-ui adds the isolated RTL queue and annotation workflow. Local checks passed (46/46 Node commands, Chromium fixture and four admin viewport profiles). Find the exact final head and run on the stacked draft PR. No live Auth, Drive or hosted DB tests, no merge or deployment. See [verification and limits](docs/V2_04_REVIEW_UI.md). The 100% CI transition gate applies to each new head.
+
+## V2-04 isolated sync — 2026-12-18
+
+PR #32 at d5c5aa6 passed 20/20 (50214392112). New candidate feature/v2-04-isolated-drive-sync passed 49/49 local Node commands. Exact final head and Actions evidence belong on its stacked PR. No live DB, provider, real JWT or deployment. V2-03 and V2-04 remain open. See [isolated sync evidence and limits](docs/V2_04_ISOLATED_DRIVE_SYNC.md).

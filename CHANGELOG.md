@@ -175,3 +175,7 @@ PR #30 final CI 18/18 verified (50211111455, 06c4004). User gate: never advance 
 ## V2-04 admin review UI — 2026-12-18
 
 Added the Arabic review queue, exact catalog context, filters, guarded annotation actions, mock and RPC adapters, duplicate evidence builder, Node coverage and a Chromium CI job. No hosted writes or publication. See [verification and limits](docs/V2_04_REVIEW_UI.md). The 100% CI transition gate applies to each new head.
+
+## V2-04 isolated sync — 2026-12-18
+
+Connected recursive inventory, scoped legacy file matching, snapshot persistence and admin readback. Added a service-only SQL candidate, Node tests and a disposable PostgreSQL integration job. No hosted changes, migrations or student changes. See [isolated sync evidence and limits](docs/V2_04_ISOLATED_DRIVE_SYNC.md).

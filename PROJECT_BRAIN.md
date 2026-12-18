@@ -272,3 +272,7 @@ PR #30 final CI 18/18 verified (50211111455, 06c4004). User gate: never advance 
 ## V2-04 admin review UI — 2026-12-18
 
 The admin route #/drive-review shows saved observations, exact academic context, possible duplicates and review decisions. Use local mock mode for demonstration. The provider pipeline is still disconnected. Current catalog and existing release gates remain authoritative. See [verification and limits](docs/V2_04_REVIEW_UI.md). The 100% CI transition gate applies to each new head.
+
+## V2-04 isolated sync — 2026-12-18
+
+Use the server-only sync orchestrator and scoped context/commit pair for isolated scan tests. Leave the legacy scheduled scanner and browser permissions unchanged. The integration fixture includes exact resource mapping and real PostgreSQL with synthetic providers. See [isolated sync evidence and limits](docs/V2_04_ISOLATED_DRIVE_SYNC.md).

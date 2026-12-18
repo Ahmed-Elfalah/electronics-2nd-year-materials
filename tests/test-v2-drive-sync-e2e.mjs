@@ -1,0 +1,222 @@
+// Only the local Docker container created by supabase/tests/v2-04-sync/run.sh.
+// Actual service/admin RPCs and PG17, synthetic Drive REST and session claims.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import vm from 'node:vm';
+import {readCatalog,seedRows} from '../scripts/catalog.js';
+import {createDriveInventoryReader} from '../supabase/functions/_shared/v2-drive-inventory.mjs';
+import {runDriveSync,prepareDriveScan,saveDriveScan} from '../supabase/functions/_shared/v2-drive-sync.mjs';
+
+const container=process.env.V2_FIXTURE_CONTAINER;
+assert.match(container || '',/^v2-04-snapshot-pg-[0-9]+$/);
+const quote=x=>x==null?'NULL':"'"+String(x).replaceAll("'","''")+"'";
+const json=x=>quote(JSON.stringify(x))+'::jsonb';
+function sql(statement,role='postgres',user=1) {
+  const uuid='00000000-0000-4000-8000-00000000000'+user;
+  const session='00000000-0000-4000-8000-00000000011'+user;
+  const input="\\set VERBOSITY verbose\nbegin;\nset local role "+role+";\n"+
+    "select set_config('request.jwt.claim.sub',"+quote(uuid)+",true);\n"+
+    "select set_config('request.jwt.claims',"+quote(JSON.stringify({session_id:session}))+",true);\n"+
+    statement+";\ncommit;\n";
+  try {
+    return execFileSync('docker',['exec','-i',container,'psql','-X','-qAt','-v','ON_ERROR_STOP=1',
+      '-U','postgres','-d','postgres'],{input,encoding:'utf8',stdio:['pipe','pipe','pipe']}).trim().split('\n').at(-1);
+  } catch(e) {
+    const code=/ERROR:\s+([0-9A-Z]{5}):/.exec(String(e.stderr))?.[1];
+    if (!code) throw e;
+    throw Object.assign(Error(String(e.stderr).split('\n')[0]),{code});
+  }
+}
+const codes=code=>e=>e.code===code;
+const registry=JSON.parse(readFileSync('data/resource-registry.json','utf8'));
+const root=registry.rootDrive.driveId, scope='fixture', term='year-2-t1';
+const catalog=seedRows(readCatalog()), rows=catalog.tiers.flat();
+const beforeSQL='select md5(jsonb_agg(to_jsonb(r) order by r.id)::text) from public.resources r';
+const folder='SUB_03_OOP_JAVA_MAT_SHEETS', lectures='SUB_03_OOP_JAVA_MAT_LECTURE';
+const folderId=registry.flatIndex[folder].driveId, lectureId=registry.flatIndex[lectures].driveId;
+const a='fixtureFileA001',b='fixtureFileB002',missing='fixtureMissing03';
+const nested='fixtureFolder01',fresh='fixtureNewFile01';
+const statements=[
+  'insert into v2_sync_private.scopes(scope_key,root_id) values (\'fixture\','+quote(root)+')',
+  "insert into v2_sync_private.scope_terms values ('fixture','year-2-t1')",
+  "insert into public.portal_terms values ('year-2-t2','year-2',2,'Other','planned')",
+  "insert into public.courses(slug,title,term_key) values ('other-term','Other','year-2-t2')"
+];
+for (const c of catalog.courses) {
+  statements.push('insert into public.courses(slug,title,term_key) values ('+
+    [c.slug,c.title,term].map(quote).join(',')+') on conflict(slug) do nothing');
+}
+function resource(key,course,parent,url,type='drive',published=false,active=true) {
+  statements.push('insert into public.resources(resource_key,course_id,parent_resource_id,title,url,resource_type,published_at,is_active) values ('+
+    [quote(key),'(select id from public.courses where slug='+quote(course)+')',
+      '(select id from public.resources where resource_key='+quote(parent)+')',
+      "'Display title only'",quote(url),quote(type),published?'now()':'null',String(active)].join(',')+')');
+}
+for (const r of rows) resource(r.resource_key,r.courseSlug,r.parentKey,r.url,r.resource_type);
+const url=id=>'https://drive.google.com/file/d/'+id+'/view';
+resource('never_published','oop-java',folder,url(a));
+resource('published','oop-java',folder,url(b),'drive',true);
+resource('duplicate_key','oop-java',lectures,'https://drive.google.com/open?id='+b);
+resource('hidden_file','oop-java',folder,url(missing),'drive',false,false);
+resource('out_of_scope','other-term',null,url(fresh));
+sql(statements.join(';\n'));
+const before=sql(beforeSQL);
+assert.equal(sql('select count(*) from public.resources'),'88');
+
+function rpcFor(role,user=1) {
+  return async (name,p={})=>{
+    let args;
+    switch(name) {
+      case 'v2_drive_sync_context': args=[quote(p.p_scope)]; break;
+      case 'v2_commit_drive_scan': args=[quote(p.p_id),quote(p.p_scope),quote(p.p_captured_at),quote(p.p_baseline_ref),
+        json(p.p_inventory),json(p.p_baseline),json(p.p_proposals),quote(p.p_fingerprint)]; break;
+      case 'v2_list_drive_review_scopes': args=[]; break;
+      case 'v2_list_drive_review': args=[p.p_snapshot,p.p_after,p.p_limit].map(quote); break;
+      case 'v2_review_drive_proposal': args=[p.p_snapshot,p.p_proposal,p.p_revision,p.p_decision].map(quote); break;
+      default: throw Error('Unexpected RPC');
+    }
+    const data=JSON.parse(sql('select public.'+name+'('+args.join(',')+')::text',role,user));
+    return {data};
+  };
+}
+const rpc=rpcFor('service_role'), admin=rpcFor('authenticated'), student=rpcFor('authenticated',2);
+const window={location:{search:''},SupabaseBridge:{getClient:()=>({rpc:admin})}};
+const context=vm.createContext({window,document:{dispatchEvent(){}},CustomEvent:class {}});
+for (const name of ['contract','supabase-adapter','drive-review']) {
+  vm.runInContext(readFileSync('js/admin/'+name+'.js','utf8'),context);
+}
+const D=window.AdminData;
+await assert.rejects(admin('v2_drive_sync_context',{p_scope:scope}),codes('42501'));
+await assert.rejects(rpcFor('anon')('v2_drive_sync_context',{p_scope:scope}),codes('42501'));
+await assert.rejects(rpc('v2_drive_sync_context',{p_scope:'unknown'}),codes('55000'));
+await assert.rejects(student('v2_list_drive_review_scopes'),codes('42501'));
+assert.throws(()=>sql('select * from v2_sync_private.scope_terms','service_role'),codes('42501'));
+assert.equal(sql("select has_function_privilege('service_role','public.v2_record_drive_snapshot(uuid,text,timestamptz,text,jsonb,jsonb,jsonb)','EXECUTE')"),'f');
+
+const folderMime='application/vnd.google-apps.folder';
+function item(id,parent,name,mimeType=folderMime,extra={}) {
+  return {id,name,mimeType,parents:parent?[parent]:[],trashed:false,...extra};
+}
+const folders=Object.values(registry.flatIndex).filter(r=>r.driveId).map(r=>
+  item(r.driveId,registry.flatIndex[r.parentKey]?.driveId,'Observed '+r.id));
+assert.equal(folders.length,51);
+let mode='first', calls=0;
+const reader=createDriveInventoryReader({approvedRoot:root,getToken:async()=>'fixture-only',
+  fetcher:async (target,opt)=>{
+    const u=new URL(target);
+    assert.equal(u.origin,'https://www.googleapis.com');
+    assert.equal(opt.method,'GET');
+    calls++;
+    if (u.pathname.endsWith('/'+root)) return Response.json(folders.find(x=>x.id===root));
+    const parent=u.searchParams.get('q').split("'")[1];
+    if (mode==='partial' && parent===folderId) return Response.json({}, {status:403});
+    const changed=mode==='changed', digest={size:'20',sha256Checksum:'a'.repeat(64)};
+    const entries=[...folders,item(nested,folderId,'New folder'),
+      item(a,changed?lectureId:folderId,changed?'Renamed.pdf':'First.pdf','application/pdf',
+        changed?{size:'25',sha256Checksum:'c'.repeat(64)}:digest),
+      item(b,folderId,'Duplicate.pdf','application/pdf',digest),
+      item(fresh,nested,'First.pdf','application/pdf',{size:'30'})];
+    const files=entries.filter(x=>x.parents[0]===parent);
+    if (parent!==root) return Response.json({files});
+    return Response.json(u.searchParams.has('pageToken')?{files:files.slice(2)}:
+      {files:files.slice(0,2),nextPageToken:'second'});
+  }});
+const base={registry,scope,rpc,reader,baselineRef:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()};
+const options=i=>({...base,id:'00000000-0000-4000-8000-00000000050'+i,
+  capturedAt:new Date(Date.UTC(2026,0,1,0,i)).toISOString()});
+const snapshotCount=()=>Number(sql('select count(*) from v2_sync_private.snapshots'));
+let first;
+await assert.rejects(runDriveSync({...options(1),retain:async p=>{first=p;},rpc:async(name,p)=>{
+  const result=await rpc(name,p);
+  if(name==='v2_commit_drive_scan') throw Error('LOST_ACK');
+  return result;
+}}),/LOST_ACK/);
+assert.equal(snapshotCount(),1);
+assert.equal(first.p_inventory.complete,true);
+assert.equal(first.p_inventory.pages,53);
+assert.equal(first.p_baseline.length,54);
+assert.equal(first.p_baseline.find(x=>x.id===b).bindings.length,2);
+assert.equal(first.p_proposals.filter(p=>p.type==='duplicate_review').length,2);
+assert.deepEqual(first.p_proposals.filter(p=>p.type==='new_file').map(p=>p.driveId),[fresh]);
+assert(first.p_proposals.some(p=>p.type==='new_folder' && p.driveId===nested));
+assert(first.p_proposals.some(p=>p.type==='shared_identity_review' && p.driveId===b));
+assert(first.p_proposals.some(p=>p.type==='not_observed_review' && p.driveId===missing));
+assert(!first.p_proposals.some(p=>['rename_candidate','move_candidate'].includes(p.type)));
+const reads=calls;
+assert.equal((await saveDriveScan(rpc,first)).generation,1);
+assert.equal(calls,reads);
+await assert.rejects(saveDriveScan(admin,first),codes('42501'));
+await assert.rejects(saveDriveScan(rpc,{...first,p_proposals:[]}),codes('22023'));
+assert.equal(snapshotCount(),1);
+
+async function readLatest() {
+  const [head]=await D.call('listDriveReviewScopes');
+  const page=await D.call('listDriveReview',head.snapshot_id,'0',21);
+  window.AdminDriveReview.validatePage(page,head,'0');
+  assert.equal(page.current,true);
+  return page;
+}
+const queue=await readLatest();
+assert.deepEqual(queue.items.map(r=>r.details),first.p_proposals);
+const row=queue.items.find(r=>r.drive_id===fresh);
+assert.equal(row.details.folderId,folderId);
+assert.match(window.AdminDriveReview.catalogPaths(registry,row.details.folderId)[0].join('/'),/OOP_JAVA.*Sheets/);
+const decide=(revision,decision)=>D.call('reviewDriveProposal',queue.snapshot_id,row.id,revision,decision);
+assert.equal((await decide(1,'reviewed')).revision,2);
+assert.equal((await decide(2,'reviewed')).revision,2);
+assert.equal((await readLatest()).items.find(r=>r.id===row.id).decision,'reviewed');
+await assert.rejects(decide(1,'deferred'),codes('40001'));
+await assert.rejects(student('v2_review_drive_proposal',{p_snapshot:queue.snapshot_id,p_proposal:row.id,
+  p_revision:2,p_decision:'deferred'}),codes('42501'));
+assert.equal(sql('select count(*) from v2_sync_private.audit'),'1');
+assert.equal((await saveDriveScan(rpc,first)).generation,1);
+assert.equal((await readLatest()).items.find(r=>r.id===row.id).decision,'reviewed');
+
+// New scan with unchanged inputs creates history, without duplicate proposals within a generation.
+const repeated=await runDriveSync(options(2));
+assert.equal(repeated.generation,2);
+const again=await readLatest();
+assert.deepEqual(again.items.map(x=>[x.kind,x.drive_id]),queue.items.map(x=>[x.kind,x.drive_id]));
+await assert.rejects(decide(2,'deferred'),codes('40001'));
+assert.equal((await D.call('listDriveReview',queue.snapshot_id,'0',21)).current,false);
+
+mode='partial';
+const partial=await runDriveSync(options(3));
+assert.equal(partial.complete,false);
+const incomplete=await readLatest();
+assert.equal(incomplete.complete,false);
+assert(!incomplete.items.some(r=>r.kind==='not_observed_review'));
+assert.equal(sql("select inventory->'errors'->>0 from v2_sync_private.snapshots where generation=3"),'HTTP_403');
+mode='changed';
+const changed=await runDriveSync(options(4));
+assert.equal(changed.generation,4);
+const current=await readLatest();
+for (const kind of ['move_candidate','rename_candidate','content_change_candidate']) {
+  const details=current.items.find(r=>r.kind===kind && r.drive_id===a).details;
+  assert.equal(details.priorName,'First.pdf');
+  assert.equal(details.name,'Renamed.pdf');
+  assert.equal(details.priorParentId,folderId);
+  assert.equal(details.parentId,lectureId);
+  assert.deepEqual(details.resourceKeys,['never_published']);
+}
+assert(!current.items.some(x=>x.kind==='duplicate_review'));
+assert.equal(sql(beforeSQL),before);
+assert.equal(sql('select count(*) from v2_material_private.nodes'),'0');
+
+// Emulate another process changing the mapping after preparation, then restore the fixture.
+const pending=await prepareDriveScan(options(5));
+sql("update public.resources set resource_key='altered' where resource_key='never_published'");
+await assert.rejects(saveDriveScan(rpc,pending),codes('40001'));
+sql("update public.resources set resource_key='never_published' where resource_key='altered'");
+assert.equal(snapshotCount(),4);
+const competing=await prepareDriveScan(options(6));
+assert.equal((await saveDriveScan(rpc,pending)).generation,5);
+await assert.rejects(saveDriveScan(rpc,competing),codes('40001'));
+assert.equal((await saveDriveScan(rpc,first)).generation,1);
+assert.equal((await readLatest()).generation,5);
+assert.equal(snapshotCount(),5);
+assert.equal(sql('select count(*) from v2_sync_private.audit'),'1');
+assert.equal(sql(beforeSQL),before);
+console.log('PG17 sync passed: 51 registry IDs + 3 file IDs, five generations, partial rejection of absence, '+
+  'lost-ack replay, admin readback, move/rename/content, duplicates, scope isolation, drift and competing scans. Resources unchanged.');
