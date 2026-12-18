@@ -1,5 +1,5 @@
 # V2-03C2E — Runtime authorization candidate
-Prior D 13/13 verified. Candidate only; CI pending.
+Prior D 13/13 verified. Candidate only; final CI verified 14/14 (50206389704, faa5f5a). Previously pending node-tests and v2-02b-postgres-fixture both completed successfully.
 
 Implemented: disabled-by-default server-side factory with exact configured HTTPS origin, CORS, remote /auth/v1/user lookup with user bearer and publishable key, user-context authorization RPC checking current admin and auth.sessions ownership/not_after. One rate admission per request, recheck before provider call; provisional fixed-minute 60 per admin, not a distributed edge/IP denial-of-service defense. Service JWT confined to allowlisted claim/finish RPCs; OAuth token supplier and encryption key callbacks server-only. Safe owner-only blocker list returns ordinal, operation and start time, never claim token or provider/session secret. No automatic release. Read-only inspection confirmed auth.sessions id/user_id/not_after column types in configured project; no session rows read. Supabase session documentation https://supabase.com/docs/guides/auth/sessions explains session_id correlation and sign-out deletion; row existence alone does not enforce all configured Auth inactivity/timebox policies. Changelog markdown inaccessible.
 
