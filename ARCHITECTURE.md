@@ -224,3 +224,7 @@ PR #30 final CI 18/18 verified (50211111455, 06c4004). User gate: never advance 
 ## V2-04 admin review UI — 2026-12-18
 
 Admin #/drive-review reads bounded snapshot pages and writes review annotations via AdminData and existing guarded RPCs. The server-side snapshotProposals helper enriches proposals with names, locations and duplicate evidence. No recorder deployment or browser ingest. See [verification and limits](docs/V2_04_REVIEW_UI.md). The 100% CI transition gate applies to each new head.
+
+## V2-04 isolated sync — 2026-12-18
+
+The trusted runDriveSync service reads term-scoped identities, scans an approved root, prepares proposals and saves them through a fingerprint-checked service RPC. AdminData still uses the session-guarded review RPCs. See [isolated sync evidence and limits](docs/V2_04_ISOLATED_DRIVE_SYNC.md).

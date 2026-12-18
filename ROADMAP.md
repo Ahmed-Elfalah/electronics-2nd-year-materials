@@ -182,3 +182,7 @@ PR #30 final CI 18/18 verified (50211111455, 06c4004). User gate: never advance 
 ## V2-04 admin review UI — 2026-12-18
 
 After the UI candidate passes all checks, reconcile a scoped direct-file baseline and connect the trusted scanner to the recorder in disposable tests. Keep the real environment, permission, backup and release gates open. No automatic import or publication. See [verification and limits](docs/V2_04_REVIEW_UI.md). The 100% CI transition gate applies to each new head.
+
+## V2-04 isolated sync — 2026-12-18
+
+Check all current-head jobs before continuing. Within V2-04, address manual sync, recovery and an explicit human-reviewed apply policy in isolation. Real provider, JWT, environment identity, backup and release gates remain open. Eight of ten main phases remain open by isolated-scope accounting. See [isolated sync evidence and limits](docs/V2_04_ISOLATED_DRIVE_SYNC.md).

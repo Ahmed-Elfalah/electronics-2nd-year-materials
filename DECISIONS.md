@@ -135,3 +135,7 @@ PR #30 final CI 18/18 verified (50211111455, 06c4004). User gate: never advance 
 ## V2-04 admin review UI — 2026-12-18
 
 Catalog paths are display context only. Match exact IDs and preserve aliases. Never infer destination from a name or treat absence as deletion. Record one duplicate decision per involved ID even when two digests agree. Disable further writes after conflict or uncertain acknowledgement until refresh. See [verification and limits](docs/V2_04_REVIEW_UI.md). The 100% CI transition gate applies to each new head.
+
+## V2-04 isolated sync — 2026-12-18
+
+Preserve all UUID/key bindings by exact Drive identity, including unpublished and inactive files. Ignore inherited folder URLs on catalog text items. Only the last complete provider observation supplies prior physical names and locations. Replay the same envelope after an uncertain save. Reject drift before a fresh commit. See [isolated sync evidence and limits](docs/V2_04_ISOLATED_DRIVE_SYNC.md).
