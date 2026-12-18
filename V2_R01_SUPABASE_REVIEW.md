@@ -134,3 +134,46 @@ The browser connector could not access the originating browser context in this s
 ### Corrected count
 
 The live resources query returns 163 active resource rows and **79** rows with non-null `published_at` (not 80). This correction supersedes the earlier typo in this report.
+
+
+## 10. 2026-12-18 security and Drive parity follow-up
+
+### Confirmed _test_table exposure and dependency check
+
+A second catalog inspection confirmed that public._test_table:
+- has RLS disabled and zero rows;
+- has no primary key, foreign keys, indexes, or triggers;
+- has no references from database views, materialized views, functions, or triggers;
+- has no references in the reviewed default-branch application source;
+- grants broad table privileges to anon, authenticated, and service_role (as well as its owner).
+
+This is a confirmed exposure, not just a linter warning. Do not drop the table automatically. The least-destructive candidate remediation is to enable RLS and revoke direct table privileges from PUBLIC, anon, and authenticated, while retaining service_role access unless a separate server-dependency review proves it unnecessary. This preserves the object and its contents while removing browser-role access. No remediation was applied.
+
+### Exact is_admin() privilege and caller review
+
+The live public.is_admin() function is STABLE SECURITY DEFINER, uses an empty search_path, and returns only whether auth.uid() exists in public.admin_users. Its explicit ACL grants EXECUTE to anon, authenticated, and service_role.
+
+The inspected callers and policies support removing only the anonymous grant:
+- js/auth-ui.js calls is_admin() while rendering the signed-in account menu.
+- js/admin/supabase-adapter.js first verifies getCurrentUser() and only then calls the RPC.
+- Every inspected RLS policy that calls is_admin() is scoped to authenticated.
+- Migration 006 separates anon and authenticated policies on courses/resources so anonymous requests do not invoke is_admin().
+
+Candidate remediation: revoke EXECUTE on public.is_admin() from anon (and PUBLIC defensively), while retaining/granting it to authenticated and service_role. Preserve the four anonymous visitor/session/event RPCs; their public execution is intentional and must not be blanket-revoked. No function ACL or body was changed.
+
+### Scanner/resource file-ID reconciliation
+
+The latest Drive scan at 2026-12-18 00:25:02.388 UTC scanned 50/50 registered source folders. drive_import_files has 117 rows: 107 match the latest scan and 10 are stale folder associations. The 10 stale rows correspond to 10 Drive IDs found in another source folder during the latest scan, so they represent possible moves/location-history, not confirmed deletions.
+
+There are 80 distinct Drive file IDs in resources; all 80 are present in the latest scan. The latest scan has 107 distinct current file IDs, of which 27 have no resource row. The resource_key column is NULL for all 117 scanner rows.
+
+Three raw rows remain reviewable=true and not dismissed. Their current states differ:
+1. Final 2025-2026.pdf has an existing static resource row (published_at is NULL) but its scanner association is stale.
+2. The Material H.I.E Java-Exam-Playbook.pdf copy is already published and is excluded by the current suggestion RPC.
+3. The lecturer-root Java-Exam-Playbook.pdf copy has a different Drive ID and no resource row, but its size and MD5 exactly match the published Material H.I.E copy. This is a byte-identical duplicate candidate.
+
+The current list_drive_import_suggestions() predicate requires the file to be present in the latest scan and excludes only resources with non-NULL published_at. It does not compare file checksums. A current static-catalog file with published_at NULL could therefore be offered again, and a byte-identical file with a different Drive ID is not deduplicated. The function's expected current candidate is the lecturer-root duplicate; its authenticated admin RPC response was not exercised in this read-only review.
+
+### R01 boundary
+
+These findings are evidence for R02 design and the first security/sync remediation plan. They do not authorize a hosted migration, Drive write, file deletion, permission change, or production deployment. The empty migration ledger remains a provenance problem; do not replay migrations 001–020 or run migration 009 until the target role and authoritative baseline are confirmed.
