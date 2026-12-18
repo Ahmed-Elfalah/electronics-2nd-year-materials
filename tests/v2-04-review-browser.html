@@ -120,7 +120,7 @@
   assert(main.querySelectorAll('article').length===1 && after===items[19].id,'Cursor');
   await click(q('.dr-bar:last-child button'));
   assert(after==='0','Back');
-  for (const [mode,hint] of [['40001','تغيّرت'],['NETWORK','لم نتأكد'],['42501','صلاحية']]) {
+  for (const [mode,hint] of [['PT409','تغيّرت'],['NETWORK','لم نتأكد'],['42501','صلاحية']]) {
     fault=mode;
     await open();
     const btn=q('article button');
