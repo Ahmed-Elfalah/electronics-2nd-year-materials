@@ -295,7 +295,7 @@
     changeMaterialNode: function(input){
       var r=root.AdminMaterialManager.changeRequest(input),n=materialNodes.find(x=>x.id===r.id);
       if(!n)throw mockError('55000');materialSource(n.source_id);
-      if(n.revision!==r.revision)throw mockError('40001');
+      if(n.revision!==r.revision)throw mockError('PT409');
       if(r.action==='edit'){
         if(n.archived)throw mockError('22023');materialParent(n.source_id,n.parent_id);uniqueTitle(n.source_id,n.parent_id,r.title,n.id);
         n.title=r.title;n.sort_order=r.sortOrder;
