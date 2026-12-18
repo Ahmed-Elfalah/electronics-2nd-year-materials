@@ -70,8 +70,8 @@ for patch in \
   v2-03c2-upload-reservations-candidate \
   v2-03c2b-drive-verification-candidate \
   v2-03c2c-upload-lifecycle-candidate \
-  v2-03-upload-reconciliation-candidate \
   v2-03c2d-broker-integration-candidate \
+  v2-03-upload-reconciliation-candidate \
   v2-03c2e-runtime-auth-candidate; do
   sql < "$repo/supabase/patches/$patch.sql"
 done
