@@ -17,7 +17,7 @@ This report supplements [V2_R01_REVIEW.md](V2_R01_REVIEW.md), which covers the r
 - Security linter findings include five `SECURITY DEFINER` routines executable by anon, twenty executable by authenticated, disabled leaked-password protection, `pg_net` in public, two tables with duplicate permissive SELECT policies, four unindexed foreign keys, five unused indexes, six no-primary-key findings (mostly archive tables), and 13 RLS-enabled/no-policy findings (archive and intentionally RPC-only tables need classification).
 - Most inspected SECURITY DEFINER routines set an empty search_path. Several contain explicit caller/session ownership checks or admin checks. The linter finding is a review trigger, not proof that all 25 routines are exploitable. However, anonymous grants should be narrowed where not needed, especially `is_admin()`; authenticated admin RPCs need per-function authorization verification.
 - Drive scan configuration is live: 50/50 eligible catalog folders scanned, 50 source rows, 117 imported file rows, 3 pending suggestions; last scan timestamp 2026-12-18 00:00:04 UTC. This does not contradict the Drive/static registry finding of seven unregistered folder IDs: the scanner's source list is derived from registered catalog resources and therefore cannot discover an unregistered folder tree.
-- 7 active courses/resources catalog entries (one general root + six subjects); 163 active resources, 80 published resource rows (subject breakdown below). The portal term is year-2-t1.
+- 7 active courses/resources catalog entries (one general root + six subjects); 163 active resources, 79 published resource rows (subject breakdown below). The portal term is year-2-t1.
 - No Supabase Storage buckets currently exist. Current files remain Drive-backed; this is consistent with the current storage architecture but must change deliberately if Drive becomes storage-only behind a controlled file-delivery service.
 - One active pg_cron job, `drive-import-suggestions`, scheduled every five minutes; 5,911 historical run-detail rows; latest recorded run 2026-12-18 00:00 UTC. The live edge function `drive-import-scan` is ACTIVE v3 with `verify_jwt=false`, but its code validates a bearer token using constant-time comparison before using service credentials. Keep this control; add negative/positive integration tests and monitoring. `admin-delete-user` is ACTIVE v3 with JWT verification and explicit admin checks.
 - Admin views inspected use `security_invoker=true` and `security_barrier=true`, and are not selectable by anon. Their row-level predicates call `is_admin()`.
@@ -111,3 +111,26 @@ This SQL alone intentionally blocks API access absent policies; do not run until
 7. Only after R01 is complete, approve R02 architecture.
 
 **No production changes were made during this review.**
+
+
+## 9. Reconciliation follow-up — repository migrations vs live database
+
+The repository migration files were read individually (001–009 and 011–020). The live public schema contains the expected portal foundations: profiles, courses, resources, sessions, activity events, anonymous visitor/session/event tables, notification/receipt tables, study levels/terms, Drive scan source/file tables, and the pre-launch archive. The live resource count is 163; the Drive scanner contains 50 source folders and 117 file rows. This is broadly consistent with the staged migrations and seed/batch additions.
+
+**Important correction to the earlier interpretation:** an empty Supabase migration listing and missing conventional migration-ledger relation prove that deployment provenance is unavailable through the current database history interface; they do **not** by themselves prove schema drift or that migrations were never applied. The schema and seed rows show that substantial migration-defined objects/data are present. Treat this as a migration-history/baseline reconciliation blocker, not as evidence that the database is empty or safe to replay. Do not run migrations 001–020 against this live database.
+
+### Confirmed privilege detail for the critical table
+
+A direct catalog query confirmed `public._test_table` has RLS disabled and grants to both `anon` and `authenticated` for SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES and TRIGGER (among other privileges). It has zero rows, no primary key, no foreign keys, and is not created by the reviewed repository migrations. This is a genuine exposure, not just an advisory based on a hypothetical grant. It should be isolated with RLS/revoked API privileges or removed only after checking application references and dependencies. No remediation was applied.
+
+### SECURITY DEFINER ACL inventory — exact live state
+
+The live catalog contains 23 public SECURITY DEFINER functions. Five are executable by `anon`: the four anonymous-visitor tracking/session RPCs and `is_admin()`. Twenty are executable by `authenticated`. The anonymous tracking RPCs are intentionally public-facing and their bodies include visitor/session binding and input validation; retain them subject to abuse tests. `is_admin()` is used by RLS policies and the admin UI, but its anon grant is not required by the inspected application: the frontend calls it only after obtaining a signed-in user. Removing only the anon grant is a candidate least-privilege fix, but should be applied via a reviewed migration after the migration baseline is established. All inspected definer functions set an empty search_path. No function bodies or ACLs were modified.
+
+### Runtime validation boundary
+
+The browser connector could not access the originating browser context in this session. Consequently, authenticated admin/student UI smoke tests and live negative cross-student authorization tests were **not run**. SQL catalog inspection is not a substitute for exercising JWT/RLS behavior. Use approved test accounts and the actual student-facing URL once the browser session is available. No account was signed in, no student-specific rows were read, and no writes were made.
+
+### Corrected count
+
+The live resources query returns 163 active resource rows and **79** rows with non-null `published_at` (not 80). This correction supersedes the earlier typo in this report.
