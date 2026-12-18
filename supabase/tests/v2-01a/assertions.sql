@@ -32,7 +32,7 @@ do $$ begin
   begin perform public.is_admin(); raise exception 'Anon helper allowed';
   exception when insufficient_privilege then null; end;
   if not public.start_anonymous_visitor_session(null,null,null)
-     or not public.track_anonymous_visitor_event(null,null,null,null,null,null)
+     or not public.track_anonymous_visitor_event(null::uuid,null::uuid,null::text,null::uuid,null::uuid,null::text,null::jsonb)
      or not public.heartbeat_anonymous_visitor_session(null,null)
      or not public.end_anonymous_visitor_session(null,null) then raise exception 'Anon tracking fixture grant regression'; end if;
 end $$;
