@@ -1,5 +1,5 @@
 # V2-03 upload closure candidate
-Prior PR #25: 14/14 CI verified, run 50206389704, commit faa5f5a. No failed jobs. Current candidate CI pending.
+Prior PR #25: 14/14 CI verified, run 50206389704, commit faa5f5a. No failed jobs. PR #26 verified 14/14 (50207106811, 4232e3e).
 
 Local UI now computes actual SHA-256 for selected files with WebCrypto, sequentially bounded by existing 50 MiB per-file limit. No bytes uploaded or stored persistently. Deterministic parent-first manifest order independent of selection order; same manifest can be replayed with same request UUID. Injected client driver implements reserve/advance/status contract for root only, with monotonic server-acknowledged progress, explicit probe on reselect after interrupted session, no blind retry, and bounded operation count. Stops on uncertainty or unchanged progress; only verified server status counts as success. No runtime transport registered or enabled. No persistent browser request receipt or UI pause/control wiring yet; future UI must retain request UUID, require reselect of original bytes and confirm status before resuming. Local hashing does not verify MIME/malware. Driver is not an integrated real upload test.
 

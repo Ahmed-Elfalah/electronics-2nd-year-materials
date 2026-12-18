@@ -69,13 +69,14 @@
   const D=root.AdminData;
   host.innerHTML='<section class="upload-preview"><h3>تجهيز دفعة رفع</h3><p>معاينة محلية فقط. النقل الفعلي إلى Google Drive غير مفعّل.</p><fieldset id="ub-fields" disabled><legend>اختيار الملفات</legend><label>ملف واحد أو عدة ملفات <input id="ub-files" type="file" multiple></label><label>مجلد كامل <input id="ub-folder" type="file" webkitdirectory multiple></label><button type="button" id="ub-simulate" class="btn" disabled>محاكاة إنشاء السجلات (تجريبي)</button><button type="button" id="ub-hash" class="btn" disabled>فحص بصمات الملفات محليًا</button><button type="button" id="ub-clear" class="btn">مسح الاختيار</button></fieldset><p id="ub-status" role="status"></p><progress id="ub-progress" hidden max="1" value="0"></progress><button type="button" id="ub-stop" class="btn" hidden>إيقاف بعد العنصر الحالي</button><ul id="ub-list"></ul></section>';
   const $=k=>host.querySelector('#ub-'+k);
-  let batch=null,snapshot=null,busy=false,stop=false;
+  let batch=null,snapshot=null,busy=false,stop=false,livePanel=null;
   const alive=()=>host.isConnected;
   function clear(){batch=null;snapshot=null;$('files').value='';$('folder').value='';$('list').replaceChildren();$('status').textContent='';$('progress').hidden=true;sync();}
   function sync(){
    if(!alive())return;
    const c=context.get();
    $('fields').disabled=busy||!c;
+   if(livePanel)livePanel.sync();
    $('simulate').disabled=busy||!batch||!c||!D.isMock()||snapshot?.token!==c.token;
    $('hash').disabled=busy||!batch||!c||!root.AdminUploadClient||snapshot?.token!==c.token;
    $('stop').hidden=!busy||$('hash').dataset.hashing==='1';
@@ -85,7 +86,7 @@
    batch=null;snapshot=null;$('list').replaceChildren();$('progress').hidden=true;
    const c=context.get();if(!c){sync();return;}
    try{
-    batch=plan(input.files,{mode,baseDepth:c.depth,existing:c.existing});
+    batch=plan(input.files,{mode,baseDepth:c.depth,existing:livePanel?.isRecovery()?[]:c.existing});
     snapshot=c;
     $('status').textContent=batch.fileCount+' ملف — '+batch.nodes.length+' عنصر — '+(batch.bytes/1048576).toFixed(2)+' MiB. لم يُرفع شيء.';
     for(const n of batch.nodes){const li=document.createElement('li');li.textContent=(n.kind==='folder'?'📁 ':'📄 ')+n.path;$('list').append(li);}
@@ -127,6 +128,10 @@
     batch=null;snapshot=null;busy=false;context.lock(false);if(alive()){sync();await context.reload();}
    }
   });
+  if(root.AdminUploadPanel){
+   const liveHost=document.createElement('div');host.append(liveHost);
+   livePanel=root.AdminUploadPanel.mount(liveHost,{get:context.get,lock:context.lock,selection:()=>batch&&snapshot?.token===context.get()?.token?batch:null});
+  }
   return {sync,reset(){if(!busy)clear();}};
  }
  root.AdminUploadBatch={LIMITS,plan,run,mount};

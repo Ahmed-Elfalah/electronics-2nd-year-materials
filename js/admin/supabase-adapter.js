@@ -1267,6 +1267,7 @@
       listMaterialNodes: listMaterialNodes,
       createMaterialNode: createMaterialNode,
       changeMaterialNode: changeMaterialNode,
+      ...(root.AdminUploadTransport ? root.AdminUploadTransport.create({config:root.APP_CONFIG,getClient:getClient,fetcher:(...args)=>root.fetch(...args)}) : {}),
       signOut: signOut
     });
   }
