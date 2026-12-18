@@ -1,6 +1,6 @@
 # V2-03/04 — proposed first provider acceptance check
 
-**Status: prepared, not executed or approved.** The local synthetic checks passed. The real-provider check remains open.
+**Status: owner agrees in principle; real-provider execution remains blocked.** The local synthetic checks passed. No provider operation has been performed.
 
 ## Local dry run
 
@@ -21,3 +21,9 @@
 5. Leave the test file in place unless the owner separately approves moving that exact test file to Trash. No automatic cleanup, publishing or catalog change is proposed.
 
 The environment, identity and access confirmation remain unresolved. No provider request, runtime activation, upload, cleanup or deployment was performed for this proposal. This single check would not close V2-03/04; remaining functional acceptance cases still require evidence. V2-05 remains stopped pending the agreed student-journey design review.
+
+## Owner update
+
+The owner agreed to proceed with the proposed work. The earlier approval for temporary local synthetic testing remains recorded. No separate disposable database environment or confirmed application identity has been supplied. The next input is a nonsecret reference to the approved isolated environment and confirmation from its authorized operator that the test application is ready for this folder. Do not send credentials or private folder identifiers in GitHub.
+
+The proposal cannot be executed against the existing staging project by assumption. Any concrete runtime activation and provider write must match the approved environment and exact scope before proceeding.
