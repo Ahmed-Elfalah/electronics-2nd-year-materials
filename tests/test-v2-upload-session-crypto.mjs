@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {webcrypto} from 'node:crypto';
+if(!globalThis.crypto)globalThis.crypto=webcrypto;
+import {sealSession,openSession} from '../supabase/functions/_shared/v2-upload-session-crypto.mjs';
+const key=crypto.getRandomValues(new Uint8Array(32));
+const context={requestId:'00000000-0000-4000-8000-000000000102',ordinal:1,providerId:'syntheticFile123'};
+const uri='https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&upload_id=synthetic';
+const envelope=await sealSession(uri,context,'fixture-key',key);
+assert.equal(await openSession(envelope,context,async()=>key),uri);
+assert.notEqual(envelope.iv,(await sealSession(uri,context,'fixture-key',key)).iv);
+assert(!JSON.stringify(envelope).includes('upload_id'));
+const reject=fn=>assert.rejects(fn,e=>e.code==='INVALID_SESSION_ENVELOPE');
+await reject(()=>openSession(envelope,{...context,ordinal:2},async()=>key));
+await reject(()=>openSession(envelope,{...context,providerId:'differentFile123'},async()=>key));
+await reject(()=>openSession(envelope,context,async()=>new Uint8Array(32)));
+await reject(()=>openSession({...envelope,ct:(envelope.ct[0]==='a'?'b':'a')+envelope.ct.slice(1)},context,async()=>key));
+await reject(()=>sealSession('https://evil.example/upload/drive/v3/files?upload_id=x',context,'fixture-key',key));
+console.log('Upload session AES-GCM round trip, tampering, wrong context/key and URL guards passed');

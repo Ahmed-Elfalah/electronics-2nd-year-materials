@@ -1,6 +1,6 @@
 # V2-03C2B — Drive protocol and readback verification
 
-Candidate only. Prior reservation CI 10/10 verified. New CI pending. No hosted calls, deployment or actual credentials.
+Candidate only. Prior reservation CI 10/10 verified. CI verified 11/11 (50204327820, 5a59eac). No hosted calls, deployment or actual credentials.
 
 ## Implemented
 Server-only injectable REST adapter: generateIds, metadata-only folder creation, resumable file initiation, 1 MiB chunks (final chunk can be smaller), empty PUT offset probe, metadata GET reconciliation. Fixed Google HTTPS origin and upload path for session URIs, no redirects or automatic retries; reject malformed offsets and missing/mismatched evidence. 409/expired sessions require reconciliation; 404 may mean inaccessible rather than missing. HTTP completion is not verification. Verify independent readback of reserved ID, exact name, parent, portalNode marker, binary vs folder MIME type, size and SHA-256; no fallback to unverified checksum. This checks integrity, not malware safety. No raw token/session logging. Injected fetcher tests simulate provider responses, not actual network behavior.
@@ -14,3 +14,6 @@ References: https://developers.google.com/workspace/drive/api/guides/manage-uplo
 
 ## Tests
 Node injected fetch fixture exercises generate ID, resumable start, chunk, interruption, acknowledged offset query, completion/readback, conflicts/expired sessions, invalid URLs/redirects, metadata mismatch. Disposable PostgreSQL fixture checks service-only grants, parent verification, wrong size/hash/parent/marker refusal, replay and evidence counts; no real JWT or Drive. Prior suites unchanged.
+
+
+See [V2_03C2C_UPLOAD_LIFECYCLE.md](V2_03C2C_UPLOAD_LIFECYCLE.md) for checkpoints and control.
