@@ -173,3 +173,8 @@ The owner approved the product goal of self-service academic/material administra
 ## 10. Continuation sequence
 
 Read AGENTS.md and PROJECT_STATUS.md first. Verify GitHub state. Confirm the intended Supabase environment before database work. Follow ROADMAP.md. Work on a branch/PR, run tests, and update status/roadmap/changelog with evidence.
+
+
+## V2-01A — 2026-12-18
+
+V2-01A candidate is under review on fix/v2-01a-security-foundation. It is not a migration or a live change. See docs/V2_01A_SECURITY_FOUNDATION.md for gates and verification.
