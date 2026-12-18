@@ -54,6 +54,7 @@ jobs:
           node tests/test-v2-03c-upload-batch.js
           node tests/test-v2-drive-broker.mjs
           node tests/test-v2-upload-session-crypto.mjs
+          node tests/test-v2-upload-handler.mjs
 
       - name: Run Portal Regression Tests
         run: node tests/test-suite.js
@@ -186,3 +187,12 @@ jobs:
         uses: actions/checkout@v4
       - name: Verify upload lifecycle on disposable PostgreSQL 17
         run: bash supabase/tests/v2-03c2c/run.sh
+
+  v2-03c2d-postgres-fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Verify upload broker claims on disposable PostgreSQL 17
+        run: bash supabase/tests/v2-03c2d/run.sh

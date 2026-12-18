@@ -1,6 +1,6 @@
 # V2-03C2C — Durable upload lifecycle
 
-Candidate only. C2B 11/11 verified. New CI pending. No actual provider traffic, deployed endpoint or hosted SQL.
+Candidate only. C2B 11/11 verified. CI verified 12/12 (50204951432, d5934fb). No actual provider traffic, deployed endpoint or hosted SQL.
 
 ## Implemented
 Owner-only status and revisioned control (pause/resume/cancel_requested), transactional control audit; status contains only item IDs/states/acknowledged and expected sizes, no session secrets. Service-only checkpoint read/write requires matching actor; current admin/source/root checks via descriptor. Expected revision, monotonic acknowledged bytes, session/uncertain/reconcile/needs_verification states; verified readback clears session and sets final count. Service item updates blocked when paused or cancellation requested. Previous verified batches exempted from outstanding quota. Ordinary material create/move under reserved folders blocked; reservation creates parent-first nodes with equivalent checks and audit in the same transaction. Privileged out-of-band writes remain outside these RPC guards. Verified/unfinished nodes remain locked.
