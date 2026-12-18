@@ -60,6 +60,7 @@ jobs:
           node tests/test-v2-upload-client.js
           node --check js/admin/upload-panel.js
           node tests/test-v2-upload-transport.js
+          node tests/test-v2-drive-inventory.mjs
 
       - name: Run Portal Regression Tests
         run: node tests/test-suite.js
