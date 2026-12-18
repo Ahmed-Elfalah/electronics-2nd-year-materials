@@ -7,7 +7,7 @@
 
 The main branch contains a substantial static student portal, multi-term catalog, Supabase tracking/admin system, material publishing, notifications, Drive import suggestion code, and shareable PDF support. Latest observed application-code baseline is 2026-11-28; Project Brain documentation was subsequently merged. Code/CI baseline is in good shape, but documentation and live-environment status require reconciliation.
 
-**Overall:** PR #10 CI passed; PR #5 remains open and not mergeable; current Pages/Supabase/Drive runtime state was not verified.
+**Overall:** PR #10 CI passed; PR #5 remains open and not mergeable; Supabase and Drive have now been reviewed read-only. Pages deployment and authenticated browser behavior remain unverified.
 
 ## GitHub state
 
@@ -56,7 +56,7 @@ The workflow does not trigger on arbitrary main pushes. It triggers on configure
 - Migration 003 contains the original 75 keys; migration 016 adds eight.
 - RESOURCE_REGISTRY.md and older reports still describe 75 and are historical.
 
-## Live services — not verified in this audit
+## Live services — initial status (superseded by R01 follow-up)
 
 ### GitHub Pages
 README documents:
@@ -103,3 +103,22 @@ Verify the actual Supabase target and applied migration history, RLS, Edge Funct
 | 2026-12-18 | Project Brain PR #11 | 14 documentation/readme files; CI run 50177192847 succeeded; PR merged; final-head CI run 50177426084 succeeded |
 | 2026-11-28 | PR #10 CI head commit | Workflow run 46178885921 succeeded |
 | 2026-11-05 | Historical staging/security report | 001–005 staging verification reported; see original report |
+
+
+## 2026-12-18 — R01 parity and security follow-up
+
+**Branch/PR state:** main remains at the reviewed baseline 0f1c8540a82027f2913d4720d578f721c216f92e. PR #12 remains a draft on docs/platform-v2-review-plan; its pre-follow-up head was f956e392f94c19c400729dfafbe8496cf4586ace. PR #5 remains open and mergeable=false, based on an older main SHA (785e319...); do not merge it blindly. The current PR #12 head has no combined status checks recorded yet.
+
+**Drive / registry / database parity:**
+- 58 folders inventoried; 51 folder IDs in the registry and 51 in resources, exact match.
+- 50/50 scanner source folders are in the registry; the term root is not a scan source.
+- 107 distinct current file IDs in registered scanner sources; all 80 resource file IDs are present in that current scan; 27 current scan IDs have no resource row.
+- 7 unregistered Java folders contain 19 files (12 PDFs, 7 other); none are represented in the registry, scanner table or resources.
+- Scanner table has 117 rows: 107 latest-scan rows and 10 stale folder associations across 10 IDs. Do not treat stale associations as deletions; implement explicit move review.
+- Current unique Drive inventory reconciles to 126 files (107 registered-source IDs + 19 files in the seven unregistered folders), 96 PDFs, approx. 347 MB.
+
+**Live Supabase:** electronics-materials-staging (qgcabhbwlzalvfqpdzfl) is ACTIVE_HEALTHY, PostgreSQL 17.11. The live migration list remains empty despite substantial migration-defined schema/data being present. Treat this as migration provenance/baseline debt; do not replay migrations 001–020 or migration 009. The public _test_table is RLS-disabled, empty, has no detected dependencies or code references, and grants broad access to anon, authenticated, and service_role. is_admin() is SECURITY DEFINER and grants anon execution even though inspected callers and RLS policies require authenticated users. No hosted changes were made.
+
+**Scanner review:** three raw rows are reviewable; one is a stale association for a static resource, one is already published, and one is a current lecturer-root copy of Java-Exam-Playbook.pdf with a different Drive ID but identical MD5 to the published copy. The suggestion RPC filters by latest scan and non-NULL published_at; it does not checksum-deduplicate and could re-offer a current static resource whose published_at is NULL. No file was published or deleted.
+
+**R01 gates still open:** migration baseline/provenance, confirmation whether the staging-named Supabase project is currently student-facing (the public frontend config points to it), and authenticated browser/JWT negative tests. Browser connector could not access the originating browser context. The R01 three-way folder/file-ID reconciliation is now complete. No SQL, data, secret, Drive permission or production changes were made.
