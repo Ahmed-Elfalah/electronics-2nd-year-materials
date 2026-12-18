@@ -1,5 +1,5 @@
 # V2-03 — Reconciliation and cancellation closure candidate
-PR #27 16/16 verified. New CI pending.
+PR #27 16/16 verified. PR #28 verified 17/17 (50209819777, 15a17b4).
 
 ## Implemented
 Owner with current admin session can finalize a cancelled request only if there are no provider allocations, pending claims, sessions, acknowledgements or verified bytes. Idempotent finalization frees one outstanding-batch quota slot; existing nodes and names remain reserved. UI displays eligibility and requires confirmation. Unresolved requests sorted first. No deletion or permission change. Cancelled finalization is terminal; same UUID still replays historical status. Operator-only private-schema security-invoker functions require postgres, exact claim token (recovery), explicit quiescence attestation and nonsecret evidence reference. Active abandoned claim recovery preserves checkpoint and makes allocated items reconcile/probe/readback before writes; stale token cannot finish. Cancelled batch quarantine archives claim evidence to private audit, frees outstanding counter, preserves provider IDs, records, ciphertext and path locks. Not equivalent to deleting, moving or making Drive objects private. No automatic cleanup or expiry.
