@@ -132,14 +132,37 @@
       var req=root.AdminAcademic.makeRequest(input), kind=req.kind;
       var parentKind={term:'level',course:'term',source:'course'}[kind];
       if(parentKind&&!academic[parentKind].some(function(row){return row.key===req.parentKey;}))throw mockError('23503');
+      if(parentKind&&academic[parentKind].some(row=>row.key===req.parentKey&&row.archived))throw mockError('55000');
       var key=kind==='course'?req.parentKey+'-'+req.key:kind==='source'?req.parentKey+':'+req.key:req.key;
       if(academic[kind].some(function(row){return row.key===key;}))throw mockError('23505');
-      var row={key:key,title:req.title,sort_order:req.sortOrder};
+      var row={key:key,title:req.title,sort_order:req.sortOrder,editable:true,archived:false,revision:1};
       if(kind==='term'){row.level_key=req.parentKey;row.number=req.termNumber;row.status='planned';}
       if(kind==='course'){row.term_key=req.parentKey;row.is_active=false;}
       if(kind==='source'){row.course_key=req.parentKey;row.source_key=req.key;row.status='draft';}
       academic[kind].push(row);
       return {kind:kind,key:key,id:null};
+    },
+    changeAcademicNode: function(input) {
+      var req=root.AdminAcademic.makeChange(input), row=academic[req.kind].find(x=>x.key===req.key);
+      if(!row||row.editable!==true)throw mockError('55000');
+      if(row.revision!==req.revision)throw mockError('40001');
+      var parentKind={term:'level',course:'term',source:'course'}[req.kind];
+      var childKind={level:'term',term:'course',course:'source'}[req.kind];
+      var parentField={term:'level_key',course:'term_key',source:'course_key'};
+      if(req.action==='edit') {
+        if(row.archived)throw mockError('22023');
+        row.title=req.title;row.sort_order=req.sortOrder;
+      }else if(req.action==='archive') {
+        if(row.archived)throw mockError('22023');
+        if(childKind&&academic[childKind].some(x=>x[parentField[childKind]]===row.key&&!x.archived))throw mockError('55000');
+        row.archived=true;
+      }else{
+        if(!row.archived)throw mockError('22023');
+        if(parentKind&&academic[parentKind].some(x=>x.key===row[parentField[req.kind]]&&x.archived))throw mockError('55000');
+        row.archived=false;
+      }
+      row.revision++;
+      return {kind:req.kind,key:req.key,revision:row.revision,archived:row.archived};
     },
     checkAccess: function () { return { granted: true, admin: { name: 'مشرف تجريبي', email: 'admin@example.test', avatarUrl: null } }; },
     getFilterOptions: function () {

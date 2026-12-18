@@ -21,6 +21,15 @@
         (kind === 'term' && (!Number.isInteger(number) || number < 1 || number > 20))) throw invalid();
     return {kind,key,title,parentKey,sortOrder:order,termNumber:number};
   }
+  function makeChange(input) {
+    const kind=input.kind,key=input.key,revision=input.revision,action=input.action;
+    if(!kinds.includes(kind)||typeof key!=='string'||!key||key.length>512||
+      !Number.isInteger(revision)||revision<1||!['edit','archive','restore'].includes(action))throw invalid();
+    const title=action==='edit'?String(input.title||'').trim():null;
+    const sortOrder=action==='edit'?(kind==='term'?0:Number(input.sortOrder)):null;
+    if(action==='edit'&&(!title||Array.from(title).length>160||!Number.isInteger(sortOrder)||sortOrder<0||sortOrder>100000))throw invalid();
+    return {kind,key,revision,action,title,sortOrder};
+  }
   function suggestKey(title,kind,randomId) {
     const slug = String(title || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
       .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,44).replace(/-+$/,'');
@@ -54,6 +63,8 @@
     if (code==='23505') return 'المعرّف مستخدم بالفعل. راجع القائمة أو اختر معرّفًا مختلفًا.';
     if (code==='23503') return 'العنصر الأب غير موجود. حدّث القائمة واختاره مرة أخرى.';
     if (code==='22023'||code==='23514') return 'راجع الاسم والمعرّف والترتيب والعنصر الأب.';
+    if (code==='40001') return 'العنصر اتغير في جلسة أخرى. حدّث القائمة قبل التعديل.';
+    if (code==='55000') return 'العملية غير متاحة. للأرشفة: أرشف العناصر التابعة أولًا. للاسترجاع: استرجع العنصر الأب أولًا. المحتوى القديم للعرض فقط.';
     if (code==='LIST_LIMIT') return 'القائمة أكبر من الحد الحالي. يلزم تحديث نظام التصفح قبل الإضافة.';
     return write ? 'لم نتأكد من نتيجة الحفظ. حدّث القائمة قبل إعادة المحاولة حتى لا يتكرر العنصر.' : 'تعذّر تحميل الهيكل. حدّث القائمة وحاول مرة أخرى.';
   }
@@ -61,7 +72,7 @@
     const D=root.AdminData;
     main.innerHTML = '<section class="card academic-manager" aria-labelledby="academic-title">'+
       '<h2 class="card-t" id="academic-title">إدارة الهيكل الأكاديمي</h2>'+
-      '<p class="muted">أضف فرق وترمات ومواد ومصادر. الإنشاء لا ينشر المحتوى للطلاب.</p>'+
+      '<p class="muted">أضف وعدّل ونظّم المسودات الجديدة. الأرشفة قابلة للتراجع، ولا تعني حذف الملفات. المحتوى القديم للعرض فقط، والنشر غير متاح حاليًا.</p>'+
       '<div class="academic-toolbar"><label>القسم <select id="academic-kind"><option value="level">الفرق الدراسية</option><option value="term">الترمات</option><option value="course">المواد</option><option value="source">مصادر المواد والدكاترة</option></select></label>'+
       '<button type="button" class="btn" id="academic-refresh">تحديث القائمة</button></div>'+
       '<p id="academic-load-status" role="status" aria-live="polite"></p>'+
@@ -88,6 +99,7 @@
       el('submit').disabled=fields.disabled|| (!!parents[kind.value]&&!parent.value);
       refresh.disabled=loading||writing;
       kind.disabled=writing||loading;
+      panel.querySelectorAll('[data-academic-action]').forEach(button=>{button.disabled=loading||writing||uncertain||!data;});
     }
     function setParents() {
       const k=kind.value, pk=parents[k], previous=parent.value;
@@ -96,7 +108,7 @@
       parent.replaceChildren();
       if(pk) {
         const prompt=document.createElement('option'); prompt.value='';prompt.textContent='اختار '+parentLabels[k];parent.append(prompt);
-        const rows=data?data[pk]:[];
+        const rows=data?data[pk].filter(row=>!row.archived):[];
         rows.forEach(row=>{
           const option=document.createElement('option');option.value=row.key;
           const ancestor=row.level_key||row.term_key||row.course_key;
@@ -123,12 +135,59 @@
       rows.forEach(row=>{
         const li=document.createElement('li'), title=document.createElement('strong'), meta=document.createElement('small'), code=document.createElement('bdi');
         title.textContent=row.title||row.key;code.textContent=row.key;code.dir='ltr';
-        const state=row.status==='published'?'منشور':row.status==='planned'||row.status==='draft'?'مسودة':row.status==='archived'?'مؤرشف':row.is_active===true?'نشط':row.is_active===false?'غير نشط':'';
+        const state=row.archived?'مؤرشف':row.status==='published'?'منشور':row.status==='planned'||row.status==='draft'?'مسودة':row.status==='archived'?'مؤرشف':row.is_active===true?'نشط':row.is_active===false?'غير نشط':'';
         const ancestor=row.level_key||row.term_key||row.course_key;
         const related=ancestor&&parents[k]?data[parents[k]].find(p=>p.key===ancestor):null;
         meta.textContent=[related?related.title:ancestor,state].filter(Boolean).join(' · ');
-        li.append(title,meta,code);ul.append(li);
-      });list.append(ul);
+        li.append(title,meta,code);
+        if(row.editable===true&&Number.isInteger(row.revision)&&D.has('changeAcademicNode')) {
+          const actions=document.createElement('div');actions.className='academic-row-actions';
+          function button(action,label,handler) {
+            const b=document.createElement('button');b.type='button';b.className='btn btn-sm';b.dataset.academicAction=action;
+            b.textContent=label;b.addEventListener('click',handler);actions.append(b);return b;
+          }
+          if(!row.archived) {
+            button('edit','تعديل',()=>{
+              if(writing||loading||uncertain||li.querySelector('.academic-inline-edit'))return;
+              const editor=document.createElement('form');editor.className='academic-inline-edit';
+              const nameLabel=document.createElement('label'), input=document.createElement('input');nameLabel.textContent='الاسم الجديد';
+              input.required=true;input.maxLength=160;input.value=row.title;nameLabel.append(input);editor.append(nameLabel);
+              const orderLabel=document.createElement('label'), position=document.createElement('input');
+              orderLabel.textContent='الترتيب';position.type='number';position.min='0';position.max='100000';position.required=true;
+              position.value=String(row.sort_order??0);orderLabel.append(position);if(k!=='term')editor.append(orderLabel);
+              const save=document.createElement('button');save.type='submit';save.className='btn btn-primary';save.dataset.academicAction='save';save.textContent='حفظ التعديل';
+              const cancel=document.createElement('button');cancel.type='button';cancel.className='btn';cancel.textContent='إلغاء';
+              cancel.addEventListener('click',()=>editor.remove());editor.append(save,cancel);li.append(editor);input.focus();
+              editor.addEventListener('submit',event=>{
+                event.preventDefault();if(!editor.reportValidity())return;
+                change(row,k,'edit',input.value,position.value);
+              });
+            });
+            button('archive','أرشفة المسودة',()=>change(row,k,'archive'));
+          }else button('restore','استرجاع المسودة',()=>change(row,k,'restore'));
+          li.append(actions);
+        }else{
+          const note=document.createElement('small');note.textContent='للعرض فقط';li.append(note);
+        }
+        ul.append(li);
+      });list.append(ul);syncControls();
+    }
+    async function change(row,k,action,title,sortOrder) {
+      if(writing||loading||uncertain||!data||!connected())return;
+      let request;
+      try {request=makeChange({kind:k,key:row.key,revision:row.revision,action,title,sortOrder});}
+      catch(error){status('save-status',errorText(error,false));return;}
+      writing=true;syncControls();status('save-status','جاري الحفظ…');
+      let saved=false;
+      try {
+        const result=await D.call('changeAcademicNode',request);
+        if(!result||result.key!==request.key||result.kind!==k||result.revision!==request.revision+1)throw new Error('Invalid change response');
+        saved=true;
+        status('save-status',action==='edit'?'تم حفظ التعديل.':action==='archive'?'تمت الأرشفة بدون حذف.':'تم استرجاع المسودة.');
+      }catch(error){
+        if(!['42501','22023','55000','23514','PGRST202','42883','UNAVAILABLE'].includes(error&&error.code))uncertain=true;
+        status('save-status',errorText(error,true));
+      }finally{writing=false;if(connected()){syncControls();if(saved)await load();}}
     }
     async function load() {
       if(loading||writing||!connected())return;
@@ -162,12 +221,12 @@
         saved=true;
         if(connected()){form.reset();status('save-status','تمت الإضافة. لم يتم نشر محتوى جديد للطلاب.');}
       }catch(error){
-        const known=['42501','23505','23503','22023','23514','PGRST202','42883','UNAVAILABLE'].includes(error&&error.code);
+        const known=['42501','23505','23503','22023','23514','55000','PGRST202','42883','UNAVAILABLE'].includes(error&&error.code);
         if(!known)uncertain=true;
         status('save-status',errorText(error,true));
       }finally {writing=false;if(connected()){syncControls();if(saved)await load();}}
     });
     setParents();renderList();load();
   }
-  root.AdminAcademic={render,makeRequest,suggestKey,readAll,errorText};
+  root.AdminAcademic={render,makeRequest,makeChange,suggestKey,readAll,errorText};
 })(window);

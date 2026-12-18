@@ -23,7 +23,7 @@
     'getSessionDetails', 'getActivityEvents', 'getCourseAnalytics', 'getResourceAnalytics', 'exportReport'
   ];
   var OPTIONAL = ['getFilterOptions', 'signOut', 'deleteUser', 'publishMaterial', 'listPublishedFiles', 'sendNotification',
-    'listSentNotifications', 'withdrawNotification', 'listDriveSuggestions', 'dismissDriveSuggestion', 'listAcademicNodes', 'createAcademicNode'];
+    'listSentNotifications', 'withdrawNotification', 'listDriveSuggestions', 'dismissDriveSuggestion', 'listAcademicNodes', 'createAcademicNode', 'changeAcademicNode'];
 
   var current = { adapter: null, mock: false };
 
