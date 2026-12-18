@@ -81,7 +81,10 @@ const changed=expectOk(await rpc('v2_change_material_node',edit,admin),'admin ed
 assert.equal(changed.revision,2);
 assert.equal(changed.title,'Edited.pdf');
 const stale=await rpc('v2_change_material_node',edit,admin);
-assert.equal(stale.data?.code,'40001','stale revision must be refused');
+assert.equal(stale.status,409,'stale revision must return HTTP conflict');
+assert.equal(stale.data?.code,'PT409','stale revision must be refused');
+const unchanged=expectOk(await rpc('v2_list_material_nodes',listArgs,admin),'read after conflict');
+assert(unchanged.some(n=>n.id===file.id&&n.revision===2&&n.title==='Edited.pdf'),'rejected edit must not mutate state');
 const archived=expectOk(await rpc('v2_change_material_node',{p_id:file.id,p_revision:2,p_action:'archive'},admin),'admin archive');
 assert.equal(archived.archived,true);
 const restored=expectOk(await rpc('v2_change_material_node',{p_id:file.id,p_revision:3,p_action:'restore'},admin),'admin restore');
