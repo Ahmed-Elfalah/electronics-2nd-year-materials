@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مركز التحميل الذكي — V2</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="../css/v2-download-center.css">
+</head>
+<body>
+  <div id="v2-dl-root"></div>
+
+  <script src="../js/v2-download-model.js"></script>
+  <script src="../js/v2-download-center-ui.js"></script>
+  <script>
+    (function boot() {
+      window.V2DownloadCenterUI.createDownloadCenter({
+        container: document.getElementById('v2-dl-root'),
+        label: 'EMF-Materials',
+        items: [
+          {
+            id: 'SUB_01_EMF_MAT_NOTEBOOK',
+            title: 'كشكول المحاضرات والسكاشن',
+            fileName: 'EMF_Notebook.pdf',
+            folderPath: ['EMF', 'Material'],
+            sizeBytes: 8.4 * 1024 * 1024,
+            published: true
+          },
+          {
+            id: 'SUB_01_EMF_MAT_FORMULAS',
+            title: 'ملخصات القوانين ونظم الإحداثيات',
+            fileName: 'EMF_Formulas.pdf',
+            folderPath: ['EMF', 'Material'],
+            sizeBytes: 6.2 * 1024 * 1024,
+            published: true
+          },
+          {
+            id: 'SUB_01_EMF_EXAMS_MIDTERM',
+            title: 'حل امتحان الميدترم',
+            fileName: 'Midterm_Solved.pdf',
+            folderPath: ['EMF', 'Exams', 'Midterms'],
+            sizeBytes: 3.9 * 1024 * 1024,
+            published: true
+          }
+        ],
+        onClose: function () {
+          window.location.href = '../explorer/';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
