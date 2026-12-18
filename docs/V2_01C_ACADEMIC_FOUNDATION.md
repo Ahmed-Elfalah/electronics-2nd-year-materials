@@ -1,6 +1,6 @@
 # V2-01C — Academic foundation (candidate)
 
-Prepared, not applied to hosted Supabase. Prior B CI run 50195659507 passed all three jobs. C CI pending.
+Prepared, not applied to hosted Supabase. Prior B CI run 50195659507 passed all three jobs. C isolated CI passed all four jobs (50197575686).
 
 ## Design
 Read-only inspection of the actual configured project confirmed study_levels(key,name,sort_order), portal_terms(key,level_key,number,title,status), and courses(UUID id, globally unique slug, term_key FK, is_active) match the reviewed migration definitions. Reuse those tables. Add a draft lecturer/material-source relation and append-only-through-RPC creation audit. No backfill, deletion, resource-key rewrite, or change to existing catalog grants. Static catalog still authoritative. New course slugs are term-prefixed; existing slugs are untouched. New term keys follow the current level-key + term-number constraint; terms start planned, courses inactive, sources draft. New levels have no publication flag in legacy schema; student-facing dynamic visibility and level hiding must be designed before cutover. Do not interpret creation as publication.

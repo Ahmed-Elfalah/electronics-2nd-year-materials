@@ -764,6 +764,7 @@
 
   var NAV = [['overview', 'نظرة عامة', 'overview', overview], ['users', 'المستخدمون', 'users', users], ['visitors', 'زيارات شاشة الدخول', 'users', visitors], ['sessions', 'الجلسات', 'sessions', sessions], ['logs', 'سجل النشاط', 'logs', logs],
     ['courses', 'تحليلات المواد', 'courses', courses], ['resources', 'تحليلات الموارد', 'resources', resources], ['reports', 'التقارير', 'reports', reports],
+    ['academic', 'الهيكل الأكاديمي', 'courses', function () { root.AdminAcademic.render(main); }],
     ['materials', 'نشر ملف', 'resources', function () { root.AdminMaterials.render(main); }],
     ['notifications', 'إرسال تنبيه', 'bell', function () { root.AdminNotifications.render(main); }]];
 
@@ -777,8 +778,8 @@
     var nav = NAV.filter(function (n) { return n[0] === name; })[0] || NAV[0];
     qa('.nav a').forEach(function (a) { var on = a.getAttribute('data-nav') === nav[0]; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $('page-title').textContent = (arg ? (nav[0] === 'users' ? 'ملف المستخدم' : 'تفاصيل الجلسة') : nav[1]) + (D.isMock() ? ' (تجريبي)' : '');
-    $('range-label').textContent = scope ? scope.period : rangeLabel();
-    ['preset', 'd-from', 'd-to'].forEach(function (id) { $(id).disabled = !!scope; });
+    $('range-label').textContent = nav[0] === 'academic' ? 'إدارة المحتوى' : scope ? scope.period : rangeLabel();
+    ['preset', 'd-from', 'd-to'].forEach(function (id) { $(id).disabled = !!scope || nav[0] === 'academic'; });
     document.body.classList.toggle('admin-materials', ['materials', 'notifications'].includes(nav[0]));
     document.body.classList.remove('nav-open'); root.scrollTo(0, 0);
     if (arg && nav[0] === 'users') userDetail(arg); else if (arg && nav[0] === 'sessions') sessionDetail(arg, new URLSearchParams(fragment[1]).get('back')); else nav[3]();

@@ -1186,6 +1186,25 @@
     return result.data;
   }
 
+  async function listAcademicNodes(kind, after, limit) {
+    var client = getClient();
+    if (!client) throw Object.assign(new Error('Data source unavailable'), {code:'UNAVAILABLE'});
+    var result = await client.rpc('v2_list_academic_nodes', {p_kind:kind,p_after:after,p_limit:limit});
+    if (result.error) throw result.error;
+    return result.data;
+  }
+
+  async function createAcademicNode(request) {
+    var client = getClient();
+    if (!client) throw Object.assign(new Error('Data source unavailable'), {code:'UNAVAILABLE'});
+    var result = await client.rpc('v2_create_academic_node', {
+      p_kind:request.kind,p_key:request.key,p_title:request.title,p_parent_key:request.parentKey,
+      p_sort_order:request.sortOrder,p_term_number:request.termNumber
+    });
+    if (result.error) throw result.error;
+    return result.data;
+  }
+
   // 13. signOut
   async function signOut() {
     var bridge = getBridge();
@@ -1220,6 +1239,8 @@
       withdrawNotification: withdrawNotification,
       listDriveSuggestions: listDriveSuggestions,
       dismissDriveSuggestion: dismissDriveSuggestion,
+      listAcademicNodes: listAcademicNodes,
+      createAcademicNode: createAcademicNode,
       signOut: signOut
     });
   }
