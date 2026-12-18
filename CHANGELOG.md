@@ -2,6 +2,12 @@
 
 GitHub commits and PR diffs remain the detailed source of truth.
 
+## 2026-12-18 — V2-R01 live Supabase review (Fel7o6)
+
+- Connected to electronics-materials-staging (qgcabhbwlzalvfqpdzfl), ACTIVE_HEALTHY, and completed read-only schema, RLS, SECURITY DEFINER, views, extensions, Edge Function, cron, catalog and Drive scanner review.
+- Found empty live migration history despite 19 repo migrations; critical RLS-disabled public._test_table; anon/authenticated SECURITY DEFINER grants; disabled leaked-password protection; policy/performance findings; no Storage buckets; 50/50 registered Drive scan sources and 3 pending suggestions.
+- Added V2_R01_SUPABASE_REVIEW.md. No database, secrets, function, cron or production settings changed.
+
 ## 2026-12-18 — V2-R01 partial review
 
 - Recursively inventoried 58 folders in the published term Drive root; 126 non-folder entries, 96 PDFs and ~347 MB of reported sizes.
