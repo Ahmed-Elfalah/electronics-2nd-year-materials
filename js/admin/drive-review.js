@@ -210,7 +210,7 @@
         if(!locked) message((op?'تمت استعادة العملية ':'تم تطبيق العملية ')+result.operation+' · '+result.count+' عناصر');
       } catch(err) {
         failure(err,true);
-        if(['55000','40001','23505','23514','22023'].includes(err?.code))
+        if(['55000','PT409','23505','23514','22023'].includes(err?.code))
           message('لم يتغيّر أي عنصر. راجع التعارضات وترتيب المجلدات وحدّث النتائج.',true);
       } finally {lock(false);}
     }
@@ -237,7 +237,7 @@
         check(result?.id && ['queued','running'].includes(result.state));
       } catch (err) {
         failure(err);
-        if (!['40001','42501','55000'].includes(err?.code))
+        if (!['PT409','42501','55000'].includes(err?.code))
           message('لم نتأكد من استلام طلب الفحص. حدّث النتائج قبل المحاولة من جديد.',true);
         scan.hidden=true;
         lock(false);
@@ -261,7 +261,7 @@
         scan.hidden=true; progress.textContent=''; monitor.replaceChildren();
         stamp.textContent = warning.textContent = '';
         message('تعذّر تأكيد صلاحية المشرف. سجّل الدخول من جديد.',true);
-      } else if (['40001','55000'].includes(err?.code)) {
+      } else if (['PT409','55000'].includes(err?.code)) {
         message('تغيّرت النتائج أو عدّل مشرف آخر القرار. حدّث النتائج قبل المتابعة.',true);
       } else {
         message(writing ? 'لم نتأكد من حفظ القرار. حدّث النتائج للتحقق قبل تكرار المحاولة.' :
