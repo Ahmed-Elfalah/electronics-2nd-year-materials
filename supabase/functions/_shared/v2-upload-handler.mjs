@@ -67,7 +67,7 @@ export function createUploadHandler({authorize,rpc,drive,keyLookup,activeKey}){
   }catch(e){
    if(e?.code==='PT429')return response({error:'RATE_LIMIT'},429);
    if(e?.code==='42501')return response({error:'FORBIDDEN'},403);
-   if(e?.code==='55000'||e?.code==='40001'||e?.code==='RECONCILE_REQUIRED')return response({error:'RECONCILE_REQUIRED'},409);
+   if(e?.code==='55000'||e?.code==='PT409'||e?.code==='RECONCILE_REQUIRED')return response({error:'RECONCILE_REQUIRED'},409);
    if(e?.code==='22023'||e?.code==='INVALID_REQUEST')return response({error:'INVALID_REQUEST'},400);
    if(e?.code==='BODY_LIMIT')return response({error:'BODY_LIMIT'},413);
    return response({error:'OPERATION_UNCERTAIN'},503);
