@@ -20,6 +20,7 @@ const fetcher=async(url,options)=>{
  if(url.endsWith('/v2_claim_upload_operation')){
   assert.equal(options.headers.Authorization,'Bearer service-fixture');
   assert.equal(JSON.parse(options.body).p_actor,actor);
+  if(mode==='conflict')return reply({code:'PT409',message:'Stale revision'},409);
   return reply({token:req,operation:'allocate',descriptor:{node_id:node}});
  }
  if(url.startsWith('https://www.googleapis.com/')){
@@ -40,6 +41,11 @@ mode='revoked';assert.equal((await runtime(request())).status,401);
 mode='rate';assert.equal((await runtime(request())).status,429);
 assert(!calls.some(x=>x[0].includes('v2_claim_upload_operation')));
 mode='revoke-second';authCount=0;calls=[];assert.equal((await runtime(request())).status,409);
+assert(!calls.some(x=>x[0].startsWith('https://www.googleapis.com/')));
+mode='conflict';authCount=0;calls=[];
+const conflict=await runtime(request());
+assert.equal(conflict.status,409);
+assert.deepEqual(await conflict.json(),{error:'RECONCILE_REQUIRED'});
 assert(!calls.some(x=>x[0].startsWith('https://www.googleapis.com/')));
 mode='ok';authCount=0;calls=[];const res=await runtime(request());assert.equal(res.status,200);
 assert.equal(res.headers.get('access-control-allow-origin'),origin);
