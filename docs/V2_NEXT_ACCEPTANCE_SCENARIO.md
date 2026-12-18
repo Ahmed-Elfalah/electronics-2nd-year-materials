@@ -2,6 +2,10 @@
 
 **Status: prepared, not executed or approved.** The local synthetic checks passed. The real-provider check remains open.
 
+## Local dry run
+
+`node --test qa/v2-03-04-local/acceptance-fixture.test.mjs` passed **1/1**. The test reads the canonical Git blob, prepares it with the candidate's local upload planner, and checks its name, size and digest. [Output](../qa/v2-03-04-local/acceptance-fixture-results.log). It does not invoke transfer or contact Drive.
+
 ## Test fixture
 
 - Repository file: [v2-acceptance-fixture-01.txt](../qa/v2-03-04-local/fixtures/v2-acceptance-fixture-01.txt).
