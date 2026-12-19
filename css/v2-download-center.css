@@ -1,0 +1,326 @@
+/* V2-07 Smart Download Center — Responsive Modal / Mobile Slide-Up Sheet */
+
+:root {
+  --dl-navy: #0F214D;
+  --dl-primary: #1D4ED8;
+  --dl-primary-hover: #0037B0;
+  --dl-cyan: #22D3EE;
+  --dl-bg: #F8F9FF;
+  --dl-surface: #FFFFFF;
+  --dl-surface-low: #EFF4FF;
+  --dl-border: #C4C5D7;
+  --dl-text: #0B1C30;
+  --dl-muted: #434655;
+  --dl-success-bg: #DCFCE7;
+  --dl-success-text: #14532D;
+  --dl-warning-bg: #FEF3C7;
+  --dl-warning-text: #78350F;
+  --dl-error-bg: #FEE2E2;
+  --dl-error-text: #991B1B;
+  --dl-font-heading: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+  --dl-font-body: "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+  --dl-font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+[data-theme="dark"] {
+  --dl-navy: #0F214D;
+  --dl-bg: #0F172A;
+  --dl-surface: #1E293B;
+  --dl-surface-low: #273549;
+  --dl-border: #334155;
+  --dl-text: #F8FAFC;
+  --dl-muted: #CBD5E1;
+  --dl-cyan: #38BDF8;
+  --dl-primary: #3B82F6;
+  --dl-primary-hover: #60A5FA;
+  --dl-success-bg: #0F3A26;
+  --dl-success-text: #86EFAC;
+  --dl-warning-bg: #3F2A08;
+  --dl-warning-text: #FCD34D;
+  --dl-error-bg: #450A0A;
+  --dl-error-text: #FCA5A5;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--dl-font-body);
+  background: var(--dl-bg);
+  color: var(--dl-text);
+}
+
+.dl-backdrop {
+  min-height: 100vh;
+  background: rgba(11, 28, 48, 0.52);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+}
+
+@media (min-width: 768px) {
+  .dl-backdrop {
+    align-items: center;
+    padding: 20px;
+  }
+}
+
+.dl-dialog {
+  width: 100%;
+  max-width: 580px;
+  max-height: 88vh;
+  background: var(--dl-surface);
+  border: 1px solid var(--dl-border);
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 20px 50px rgba(15, 33, 77, 0.24);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .dl-dialog {
+    border-radius: 16px;
+  }
+}
+
+.dl-handle {
+  background: var(--dl-navy);
+  padding-top: 8px;
+  display: flex;
+  justify-content: center;
+}
+
+.dl-handle span {
+  width: 40px;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+@media (min-width: 768px) {
+  .dl-handle {
+    display: none;
+  }
+}
+
+.dl-header {
+  background: var(--dl-navy);
+  color: #FFFFFF;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dl-title {
+  margin: 0;
+  font-family: var(--dl-font-heading);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.dl-close-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  font-size: 18px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dl-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dl-summary {
+  background: var(--dl-surface-low);
+  border: 1px solid var(--dl-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dl-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dl-badge-info {
+  background: #DBEAFE;
+  color: #1E3A8A;
+}
+
+.dl-badge-success {
+  background: var(--dl-success-bg);
+  color: var(--dl-success-text);
+}
+
+.dl-badge-warning {
+  background: var(--dl-warning-bg);
+  color: var(--dl-warning-text);
+}
+
+.dl-badge-error {
+  background: var(--dl-error-bg);
+  color: var(--dl-error-text);
+}
+
+.dl-badge-muted {
+  background: #E2E8F0;
+  color: #334155;
+}
+
+.dl-mono {
+  font-family: var(--dl-font-mono);
+  font-size: 12px;
+}
+
+.dl-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--dl-muted);
+  background: #F1F5F9;
+  border-right: 3px solid var(--dl-cyan);
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+.dl-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dl-row {
+  border: 1px solid var(--dl-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dl-row-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dl-row-path {
+  font-family: var(--dl-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dl-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dl-row-size {
+  font-family: var(--dl-font-mono);
+  font-size: 11px;
+  color: var(--dl-muted);
+}
+
+.dl-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dl-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.dl-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 9999px;
+  background: var(--dl-surface-low);
+  overflow: hidden;
+}
+
+.dl-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--dl-primary);
+  transition: width 180ms ease;
+}
+
+.dl-footer {
+  border-top: 1px solid var(--dl-border);
+  padding: 14px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.dl-btn {
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--dl-border);
+  background: var(--dl-surface);
+  color: var(--dl-text);
+  font-family: var(--dl-font-body);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dl-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dl-btn-primary {
+  background: var(--dl-primary);
+  border-color: transparent;
+  color: #FFFFFF;
+}
+
+.dl-btn-primary:hover:not(:disabled) {
+  background: var(--dl-primary-hover);
+}
+
+.dl-btn-danger {
+  border-color: #FCA5A5;
+  color: var(--dl-error-text);
+  background: #FEF2F2;
+}

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>منصة مواد هندسة الإلكترونيات — متصفح المواد V2</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="../css/v2-explorer.css">
+</head>
+<body>
+  <div id="v2-explorer-root" class="v2-app" aria-live="polite"></div>
+
+  <noscript>
+    <p style="padding:24px;text-align:center;font-family:sans-serif;">
+      يلزم تفعيل JavaScript لتشغيل متصفح المواد V2.
+    </p>
+  </noscript>
+
+  <script src="../js/v2-explorer-model.js"></script>
+  <script src="../js/v2-explorer-ui.js"></script>
+  <script>
+    (async function boot() {
+      const root = document.getElementById('v2-explorer-root');
+      try {
+        const catalogRes = await fetch('../data/catalog.json', { cache: 'no-store' });
+        if (!catalogRes.ok) throw new Error('Failed to load catalog.json');
+        const catalogData = await catalogRes.json();
+
+        const termKey = catalogData.defaultTerm || 'year-2-t1';
+        const termRes = await fetch('../data/terms/' + encodeURIComponent(termKey) + '.json', { cache: 'no-store' });
+        if (!termRes.ok) throw new Error('Failed to load term JSON');
+        const termData = await termRes.json();
+
+        const termsByKey = {};
+        termsByKey[termData.key] = termData;
+
+        window.V2ExplorerUI.createExplorerApp({
+          container: root,
+          catalogData: catalogData,
+          termsByKey: termsByKey,
+          studentName: 'أحمد',
+          syncHash: true,
+          notifications: [
+            {
+              id: 'n1',
+              context: 'المجالات الكهرومغناطيسية · د. رجب السحيمى',
+              message: 'افتح مجلد Material لعرض كشكول المحاضرات وملخصات القوانين.',
+              subjectId: 'SUB_01_EMF',
+              folderIds: ['SUB_01_EMF_MAT'],
+              unread: true
+            }
+          ]
+        });
+      } catch (err) {
+        const box = document.createElement('div');
+        box.className = 'v2-container v2-main';
+        const card = document.createElement('div');
+        card.className = 'v2-card v2-empty';
+        card.textContent = 'تعذّر تحميل بيانات المواد محليًا. افتح الصفحة عبر خادم محلي (HTTP) بدل file://.';
+        box.appendChild(card);
+        root.appendChild(box);
+      }
+    })();
+  </script>
+</body>
+</html>
