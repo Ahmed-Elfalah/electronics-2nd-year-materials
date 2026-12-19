@@ -67,3 +67,18 @@
    - Active reading duration is **approximate** foreground time.
 4. **Incident handling:** If a Drive upload or sync returns an uncertain result, do **not** retry blindly; run reconciliation/probe first, check `audit history`, and verify SHA-256 parity before re-attempting.
 5. **Credential rotation:** Rotate OAuth refresh tokens or Edge Function secrets periodically inside Supabase Dashboard → Edge Functions → Secrets. Never paste secrets into GitHub issues, PRs, or commits.
+
+---
+
+## 6. Planned Admin Access Control Backlog (Owner Requests — Pending Implementation)
+
+> All rules below must be enforced **server-side** (PostgreSQL RLS + protected Edge Function delivery), never solely in client-side UI.
+
+1. **Delete user with explicit history option:**
+   - Admin chooses between **Remove account & keep anonymized/audit activity history** or **Remove account & purge activity logs**.
+2. **Per-student subject access rules (allowlist / denylist):**
+   - Grant or restrict specific subjects (or terms) per student, enforced server-side in catalog queries, PDF delivery, and ZIP downloads.
+3. **Temporary or permanent suspension (Ban):**
+   - Suspend a student for a chosen duration (**days + hours** -> `suspended_until` timestamp) or indefinitely, with optional internal reason and automatic expiry.
+4. **Account-scoped Maintenance / Empty-state view:**
+   - Optionally return an empty/maintenance state for a specific account while server-side APIs withhold all published subjects, metadata, and file bytes.
