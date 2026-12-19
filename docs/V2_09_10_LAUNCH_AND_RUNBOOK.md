@@ -82,3 +82,14 @@
    - Suspend a student for a chosen duration (**days + hours** -> `suspended_until` timestamp) or indefinitely, with optional internal reason and automatic expiry.
 4. **Account-scoped Maintenance / Empty-state view:**
    - Optionally return an empty/maintenance state for a specific account while server-side APIs withhold all published subjects, metadata, and file bytes.
+
+### Approved Admin Operations Priorities (Owner Selection — 2026-12-19)
+- **Report Issue per file:** Students flag broken/outdated/missing-page files directly into an Admin queue.
+- **Scheduled Publish:** Prepare drafts ahead of time and auto-publish at a chosen date/time.
+- **Helper / Editor Role:** Trusted helpers can upload **drafts only**; only the owner can review, publish, or delete.
+- **One-click Catalog JSON Export:** Download the full platform hierarchy metadata as a single JSON backup.
+- **Orphan / Duplicate (`SHA-256`) Alerts:** Highlight identical files across subjects or uploaded files missing folder assignment.
+
+### Deferred / Optional & Explicitly Out-of-Scope
+- **Optional later:** Student Bookmarks (`★`), Pinned Subject Notes (post-launch), PWA Offline (TBD).
+- **Out of scope:** Per-subject study progress checkboxes (portal is a material library, not an LMS) and a separate "What's New" strip (covered by the Notifications bell).
