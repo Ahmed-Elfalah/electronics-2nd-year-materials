@@ -119,7 +119,7 @@
     "id": "SUB_01_EMF_EXAMS",
     "type": "subfolder",
     "name": "Exams",
-    "desc": "حل الميدترم وملفات الكويزات.",
+    "desc": "حل الميدترم وملفات الكويزات وامتحانات الفاينال.",
     "url": "https://drive.google.com/drive/folders/18rInBwg3HI83y5wf_RTmvjb3Qtp9UrDk",
     "driveId": "18rInBwg3HI83y5wf_RTmvjb3Qtp9UrDk",
     "category": "exams",
@@ -169,6 +169,20 @@
     "desc": "حل كويز 1 وملف كويز 2 لسنة 2025–2026.",
     "url": "https://drive.google.com/drive/folders/1nU7hNmvqFeLpB3TDHfaJFPR9b13sIBqp",
     "driveId": "1nU7hNmvqFeLpB3TDHfaJFPR9b13sIBqp",
+    "category": "exams",
+    "subject": "SUB_01_EMF",
+    "parentKey": "SUB_01_EMF_EXAMS",
+    "termKey": "year-2-t1",
+    "courseSlug": "emf",
+    "parentSubfolder": "SUB_01_EMF_EXAMS"
+  },
+  "SUB_01_EMF_FINALS_FOLDER": {
+    "id": "SUB_01_EMF_FINALS_FOLDER",
+    "type": "chip",
+    "name": "Finals",
+    "desc": "امتحانات الفاينال للمجالات.",
+    "url": "https://drive.google.com/drive/folders/1U5ELBMRQ3-Zwhu_25Ltlwsr34IlAmfdE",
+    "driveId": "1U5ELBMRQ3-Zwhu_25Ltlwsr34IlAmfdE",
     "category": "exams",
     "subject": "SUB_01_EMF",
     "parentKey": "SUB_01_EMF_EXAMS",
@@ -986,7 +1000,7 @@
   "version": "2.0.0",
   "department": "Electronics Engineering",
   "defaultTermKey": "year-2-t1",
-  "totalIndexedEntities": 83,
+  "totalIndexedEntities": 84,
   "totalSubjects": 6
 };
   const terms = [
