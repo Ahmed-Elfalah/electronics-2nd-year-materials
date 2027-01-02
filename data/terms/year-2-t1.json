@@ -88,61 +88,116 @@
             {
               "id": "SUB_01_EMF_EXAMS",
               "name": "Exams",
-              "desc": "حل الميدترم وملفات الكويزات وامتحانات الفاينال.",
+              "desc": "امتحانات المعهد (H.I.E) وامتحانات جامعة كفر الشيخ (كويزات وميدترم وفاينال).",
               "url": "https://drive.google.com/drive/folders/18rInBwg3HI83y5wf_RTmvjb3Qtp9UrDk",
               "driveId": "18rInBwg3HI83y5wf_RTmvjb3Qtp9UrDk",
               "category": "exams",
-              "items": [
-                {
-                  "id": "SUB_01_EMF_EXAMS_MIDTERM",
-                  "title": "حل امتحان الميدترم",
-                  "type": "item",
-                  "display": {
-                    "replacedBy": "SUB_01_EMF_MIDTERMS_FOLDER"
-                  }
-                },
-                {
-                  "id": "SUB_01_EMF_EXAMS_QUIZZES",
-                  "title": "كويز 1 وكويز 2 لعام 2025-2026 بالحل",
-                  "type": "item",
-                  "display": {
-                    "replacedBy": "SUB_01_EMF_QUIZZES_FOLDER"
-                  }
-                }
-              ],
               "display": {
                 "label": "Exams",
                 "icon": "examcheck",
-                "description": "حل الميدترم وملفات الكويزات وامتحانات الفاينال.",
+                "description": "امتحانات المعهد (H.I.E) وامتحانات جامعة كفر الشيخ (كويزات وميدترم وفاينال).",
                 "pill": "فتح الفولدر"
               },
-              "chips": [
+              "subfolders": [
                 {
-                  "id": "SUB_01_EMF_MIDTERMS_FOLDER",
-                  "name": "Midterms",
-                  "url": "https://drive.google.com/drive/folders/1Ei1k0MLENiy2R3xJN__BTVe6eimb2Nr-",
-                  "driveId": "1Ei1k0MLENiy2R3xJN__BTVe6eimb2Nr-",
+                  "id": "SUB_01_EMF_HIE_FOLDER",
+                  "name": "H.I.E",
+                  "desc": "امتحانات المعهد العالي للهندسة والتكنولوجيا بالمنزلة.",
+                  "url": "https://drive.google.com/drive/folders/1uVCWR-eevDF1DT6_8ohLl5tq28tlHmaj",
+                  "driveId": "1uVCWR-eevDF1DT6_8ohLl5tq28tlHmaj",
                   "category": "exams",
-                  "type": "chip",
-                  "desc": "حل ميدترم المجالات."
+                  "display": {
+                    "label": "H.I.E",
+                    "description": "امتحانات المعهد العالي للهندسة والتكنولوجيا بالمنزلة."
+                  },
+                  "items": [
+                    {
+                      "id": "SUB_01_EMF_EXAMS_MIDTERM",
+                      "title": "حل امتحان الميدترم",
+                      "type": "item",
+                      "display": {
+                        "replacedBy": "SUB_01_EMF_MIDTERMS_FOLDER"
+                      }
+                    },
+                    {
+                      "id": "SUB_01_EMF_EXAMS_QUIZZES",
+                      "title": "كويز 1 وكويز 2 لعام 2025-2026 بالحل",
+                      "type": "item",
+                      "display": {
+                        "replacedBy": "SUB_01_EMF_QUIZZES_FOLDER"
+                      }
+                    }
+                  ],
+                  "chips": [
+                    {
+                      "id": "SUB_01_EMF_QUIZZES_FOLDER",
+                      "name": "Quizzes",
+                      "url": "https://drive.google.com/drive/folders/1nU7hNmvqFeLpB3TDHfaJFPR9b13sIBqp",
+                      "driveId": "1nU7hNmvqFeLpB3TDHfaJFPR9b13sIBqp",
+                      "category": "exams",
+                      "type": "chip",
+                      "desc": "حل كويز 1 وملف كويز 2 لسنة 2025–2026."
+                    },
+                    {
+                      "id": "SUB_01_EMF_MIDTERMS_FOLDER",
+                      "name": "Midterms",
+                      "url": "https://drive.google.com/drive/folders/1Ei1k0MLENiy2R3xJN__BTVe6eimb2Nr-",
+                      "driveId": "1Ei1k0MLENiy2R3xJN__BTVe6eimb2Nr-",
+                      "category": "exams",
+                      "type": "chip",
+                      "desc": "امتحانات الميدترم للمجالات (H.I.E)."
+                    },
+                    {
+                      "id": "SUB_01_EMF_FINALS_FOLDER",
+                      "name": "Finals",
+                      "url": "https://drive.google.com/drive/folders/1U5ELBMRQ3-Zwhu_25Ltlwsr34IlAmfdE",
+                      "driveId": "1U5ELBMRQ3-Zwhu_25Ltlwsr34IlAmfdE",
+                      "category": "exams",
+                      "type": "chip",
+                      "desc": "امتحانات الفاينال للمجالات ونماذج الحل (H.I.E)."
+                    }
+                  ]
                 },
                 {
-                  "id": "SUB_01_EMF_QUIZZES_FOLDER",
-                  "name": "Quizzes",
-                  "url": "https://drive.google.com/drive/folders/1nU7hNmvqFeLpB3TDHfaJFPR9b13sIBqp",
-                  "driveId": "1nU7hNmvqFeLpB3TDHfaJFPR9b13sIBqp",
+                  "id": "SUB_01_EMF_KFS_FOLDER",
+                  "name": "Kafr El-Sheikh University",
+                  "desc": "امتحانات المجالات السابقة — جامعة كفر الشيخ.",
+                  "url": "https://drive.google.com/drive/folders/1_JCsUIKViKDlMP2dE_-8fsnMvOpAXA2K",
+                  "driveId": "1_JCsUIKViKDlMP2dE_-8fsnMvOpAXA2K",
                   "category": "exams",
-                  "type": "chip",
-                  "desc": "حل كويز 1 وملف كويز 2 لسنة 2025–2026."
-                },
-                {
-                  "id": "SUB_01_EMF_FINALS_FOLDER",
-                  "name": "Finals",
-                  "url": "https://drive.google.com/drive/folders/1U5ELBMRQ3-Zwhu_25Ltlwsr34IlAmfdE",
-                  "driveId": "1U5ELBMRQ3-Zwhu_25Ltlwsr34IlAmfdE",
-                  "category": "exams",
-                  "type": "chip",
-                  "desc": "امتحانات الفاينال للمجالات."
+                  "display": {
+                    "label": "Kafr El-Sheikh University",
+                    "description": "امتحانات المجالات السابقة — جامعة كفر الشيخ."
+                  },
+                  "chips": [
+                    {
+                      "id": "SUB_01_EMF_KFS_QUIZZES_FOLDER",
+                      "name": "Quizzes",
+                      "url": "https://drive.google.com/drive/folders/16yobAf61X--UUvb1w5jd6RzusvesPt-3",
+                      "driveId": "16yobAf61X--UUvb1w5jd6RzusvesPt-3",
+                      "category": "exams",
+                      "type": "chip",
+                      "desc": "كويزات المجالات — جامعة كفر الشيخ (قريبًا)."
+                    },
+                    {
+                      "id": "SUB_01_EMF_KFS_MIDTERMS_FOLDER",
+                      "name": "Midterms",
+                      "url": "https://drive.google.com/drive/folders/1uT5_tHmCF21e3vI6itiH4s1NherbbKxK",
+                      "driveId": "1uT5_tHmCF21e3vI6itiH4s1NherbbKxK",
+                      "category": "exams",
+                      "type": "chip",
+                      "desc": "ميدترم المجالات — جامعة كفر الشيخ (قريبًا)."
+                    },
+                    {
+                      "id": "SUB_01_EMF_KFS_FINALS_FOLDER",
+                      "name": "Finals",
+                      "url": "https://drive.google.com/drive/folders/1qLGmeVOfzwlcMPrge5oPTOayIowNcLDs",
+                      "driveId": "1qLGmeVOfzwlcMPrge5oPTOayIowNcLDs",
+                      "category": "exams",
+                      "type": "chip",
+                      "desc": "امتحانات فاينال المجالات السابقة — جامعة كفر الشيخ."
+                    }
+                  ]
                 }
               ]
             }

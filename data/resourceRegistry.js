@@ -119,7 +119,7 @@
     "id": "SUB_01_EMF_EXAMS",
     "type": "subfolder",
     "name": "Exams",
-    "desc": "حل الميدترم وملفات الكويزات وامتحانات الفاينال.",
+    "desc": "امتحانات المعهد (H.I.E) وامتحانات جامعة كفر الشيخ (كويزات وميدترم وفاينال).",
     "url": "https://drive.google.com/drive/folders/18rInBwg3HI83y5wf_RTmvjb3Qtp9UrDk",
     "driveId": "18rInBwg3HI83y5wf_RTmvjb3Qtp9UrDk",
     "category": "exams",
@@ -128,39 +128,38 @@
     "termKey": "year-2-t1",
     "courseSlug": "emf"
   },
+  "SUB_01_EMF_HIE_FOLDER": {
+    "id": "SUB_01_EMF_HIE_FOLDER",
+    "type": "subfolder",
+    "name": "H.I.E",
+    "desc": "امتحانات المعهد العالي للهندسة والتكنولوجيا بالمنزلة.",
+    "url": "https://drive.google.com/drive/folders/1uVCWR-eevDF1DT6_8ohLl5tq28tlHmaj",
+    "driveId": "1uVCWR-eevDF1DT6_8ohLl5tq28tlHmaj",
+    "category": "exams",
+    "subject": "SUB_01_EMF",
+    "parentKey": "SUB_01_EMF_EXAMS",
+    "termKey": "year-2-t1",
+    "courseSlug": "emf"
+  },
   "SUB_01_EMF_EXAMS_MIDTERM": {
     "id": "SUB_01_EMF_EXAMS_MIDTERM",
     "type": "item",
     "title": "حل امتحان الميدترم",
     "subject": "SUB_01_EMF",
-    "parentKey": "SUB_01_EMF_EXAMS",
+    "parentKey": "SUB_01_EMF_HIE_FOLDER",
     "termKey": "year-2-t1",
     "courseSlug": "emf",
-    "parentSubfolder": "SUB_01_EMF_EXAMS"
+    "parentSubfolder": "SUB_01_EMF_HIE_FOLDER"
   },
   "SUB_01_EMF_EXAMS_QUIZZES": {
     "id": "SUB_01_EMF_EXAMS_QUIZZES",
     "type": "item",
     "title": "كويز 1 وكويز 2 لعام 2025-2026 بالحل",
     "subject": "SUB_01_EMF",
-    "parentKey": "SUB_01_EMF_EXAMS",
+    "parentKey": "SUB_01_EMF_HIE_FOLDER",
     "termKey": "year-2-t1",
     "courseSlug": "emf",
-    "parentSubfolder": "SUB_01_EMF_EXAMS"
-  },
-  "SUB_01_EMF_MIDTERMS_FOLDER": {
-    "id": "SUB_01_EMF_MIDTERMS_FOLDER",
-    "type": "chip",
-    "name": "Midterms",
-    "desc": "حل ميدترم المجالات.",
-    "url": "https://drive.google.com/drive/folders/1Ei1k0MLENiy2R3xJN__BTVe6eimb2Nr-",
-    "driveId": "1Ei1k0MLENiy2R3xJN__BTVe6eimb2Nr-",
-    "category": "exams",
-    "subject": "SUB_01_EMF",
-    "parentKey": "SUB_01_EMF_EXAMS",
-    "termKey": "year-2-t1",
-    "courseSlug": "emf",
-    "parentSubfolder": "SUB_01_EMF_EXAMS"
+    "parentSubfolder": "SUB_01_EMF_HIE_FOLDER"
   },
   "SUB_01_EMF_QUIZZES_FOLDER": {
     "id": "SUB_01_EMF_QUIZZES_FOLDER",
@@ -171,24 +170,93 @@
     "driveId": "1nU7hNmvqFeLpB3TDHfaJFPR9b13sIBqp",
     "category": "exams",
     "subject": "SUB_01_EMF",
-    "parentKey": "SUB_01_EMF_EXAMS",
+    "parentKey": "SUB_01_EMF_HIE_FOLDER",
     "termKey": "year-2-t1",
     "courseSlug": "emf",
-    "parentSubfolder": "SUB_01_EMF_EXAMS"
+    "parentSubfolder": "SUB_01_EMF_HIE_FOLDER"
+  },
+  "SUB_01_EMF_MIDTERMS_FOLDER": {
+    "id": "SUB_01_EMF_MIDTERMS_FOLDER",
+    "type": "chip",
+    "name": "Midterms",
+    "desc": "امتحانات الميدترم للمجالات (H.I.E).",
+    "url": "https://drive.google.com/drive/folders/1Ei1k0MLENiy2R3xJN__BTVe6eimb2Nr-",
+    "driveId": "1Ei1k0MLENiy2R3xJN__BTVe6eimb2Nr-",
+    "category": "exams",
+    "subject": "SUB_01_EMF",
+    "parentKey": "SUB_01_EMF_HIE_FOLDER",
+    "termKey": "year-2-t1",
+    "courseSlug": "emf",
+    "parentSubfolder": "SUB_01_EMF_HIE_FOLDER"
   },
   "SUB_01_EMF_FINALS_FOLDER": {
     "id": "SUB_01_EMF_FINALS_FOLDER",
     "type": "chip",
     "name": "Finals",
-    "desc": "امتحانات الفاينال للمجالات.",
+    "desc": "امتحانات الفاينال للمجالات ونماذج الحل (H.I.E).",
     "url": "https://drive.google.com/drive/folders/1U5ELBMRQ3-Zwhu_25Ltlwsr34IlAmfdE",
     "driveId": "1U5ELBMRQ3-Zwhu_25Ltlwsr34IlAmfdE",
     "category": "exams",
     "subject": "SUB_01_EMF",
-    "parentKey": "SUB_01_EMF_EXAMS",
+    "parentKey": "SUB_01_EMF_HIE_FOLDER",
     "termKey": "year-2-t1",
     "courseSlug": "emf",
-    "parentSubfolder": "SUB_01_EMF_EXAMS"
+    "parentSubfolder": "SUB_01_EMF_HIE_FOLDER"
+  },
+  "SUB_01_EMF_KFS_FOLDER": {
+    "id": "SUB_01_EMF_KFS_FOLDER",
+    "type": "subfolder",
+    "name": "Kafr El-Sheikh University",
+    "desc": "امتحانات المجالات السابقة — جامعة كفر الشيخ.",
+    "url": "https://drive.google.com/drive/folders/1_JCsUIKViKDlMP2dE_-8fsnMvOpAXA2K",
+    "driveId": "1_JCsUIKViKDlMP2dE_-8fsnMvOpAXA2K",
+    "category": "exams",
+    "subject": "SUB_01_EMF",
+    "parentKey": "SUB_01_EMF_EXAMS",
+    "termKey": "year-2-t1",
+    "courseSlug": "emf"
+  },
+  "SUB_01_EMF_KFS_QUIZZES_FOLDER": {
+    "id": "SUB_01_EMF_KFS_QUIZZES_FOLDER",
+    "type": "chip",
+    "name": "Quizzes",
+    "desc": "كويزات المجالات — جامعة كفر الشيخ (قريبًا).",
+    "url": "https://drive.google.com/drive/folders/16yobAf61X--UUvb1w5jd6RzusvesPt-3",
+    "driveId": "16yobAf61X--UUvb1w5jd6RzusvesPt-3",
+    "category": "exams",
+    "subject": "SUB_01_EMF",
+    "parentKey": "SUB_01_EMF_KFS_FOLDER",
+    "termKey": "year-2-t1",
+    "courseSlug": "emf",
+    "parentSubfolder": "SUB_01_EMF_KFS_FOLDER"
+  },
+  "SUB_01_EMF_KFS_MIDTERMS_FOLDER": {
+    "id": "SUB_01_EMF_KFS_MIDTERMS_FOLDER",
+    "type": "chip",
+    "name": "Midterms",
+    "desc": "ميدترم المجالات — جامعة كفر الشيخ (قريبًا).",
+    "url": "https://drive.google.com/drive/folders/1uT5_tHmCF21e3vI6itiH4s1NherbbKxK",
+    "driveId": "1uT5_tHmCF21e3vI6itiH4s1NherbbKxK",
+    "category": "exams",
+    "subject": "SUB_01_EMF",
+    "parentKey": "SUB_01_EMF_KFS_FOLDER",
+    "termKey": "year-2-t1",
+    "courseSlug": "emf",
+    "parentSubfolder": "SUB_01_EMF_KFS_FOLDER"
+  },
+  "SUB_01_EMF_KFS_FINALS_FOLDER": {
+    "id": "SUB_01_EMF_KFS_FINALS_FOLDER",
+    "type": "chip",
+    "name": "Finals",
+    "desc": "امتحانات فاينال المجالات السابقة — جامعة كفر الشيخ.",
+    "url": "https://drive.google.com/drive/folders/1qLGmeVOfzwlcMPrge5oPTOayIowNcLDs",
+    "driveId": "1qLGmeVOfzwlcMPrge5oPTOayIowNcLDs",
+    "category": "exams",
+    "subject": "SUB_01_EMF",
+    "parentKey": "SUB_01_EMF_KFS_FOLDER",
+    "termKey": "year-2-t1",
+    "courseSlug": "emf",
+    "parentSubfolder": "SUB_01_EMF_KFS_FOLDER"
   },
   "SUB_02_LOGIC": {
     "id": "SUB_02_LOGIC",
@@ -1000,7 +1068,7 @@
   "version": "2.0.0",
   "department": "Electronics Engineering",
   "defaultTermKey": "year-2-t1",
-  "totalIndexedEntities": 84,
+  "totalIndexedEntities": 89,
   "totalSubjects": 6
 };
   const terms = [
