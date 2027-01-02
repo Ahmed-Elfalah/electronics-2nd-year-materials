@@ -45,13 +45,37 @@
     bell.setAttribute('aria-label', unread ? `الإشعارات، ${unread} غير مقروء` : 'الإشعارات');
   }
 
+  function findFolderAnchor(folderKey) {
+    if (!folderKey) return null;
+    return [...document.querySelectorAll('a[data-resource-id]')]
+      .find(anchor => anchor.dataset.resourceId === folderKey) || null;
+  }
+
+  function resolveFolderTarget(item) {
+    const mapped = notificationTargets.get(item.id);
+    if (mapped && findFolderAnchor(mapped.folderKey)) return mapped;
+
+    const candidates = [item.resource_key, null, item.parent_key];
+    if (item.url) {
+      const normalized = String(item.url).trim().replace(/\/+$/, '');
+      for (const [id, folder] of folders) {
+        if (folder.url && folder.url.replace(/\/+$/, '') === normalized) {
+          candidates[1] = id;
+          break;
+        }
+      }
+    }
+    const matchedKey = candidates.find(key => key && folders.has(key) && findFolderAnchor(key));
+    return matchedKey ? { folderKey: matchedKey, label: 'عرض المجلد ↓' } : null;
+  }
+
   function jumpToFolder(folderKey) {
     const search = document.querySelector('input[type="search"]');
     if (search && search.value) {
       search.value = '';
       search.dispatchEvent(new Event('input', { bubbles: true }));
     }
-    const anchor = document.querySelector(`a[data-resource-id="${folderKey}"]`);
+    const anchor = findFolderAnchor(folderKey);
     if (!anchor) return false;
     const target = anchor.closest('li') || anchor.closest('.sub') || anchor;
     if (entryDialog.open) entryDialog.close();
@@ -110,8 +134,8 @@
       row.append(link);
     }
     if (!url) {
-      const target = notificationTargets.get(item.id);
-      if (target && document.querySelector(`a[data-resource-id="${target.folderKey}"]`)) {
+      const target = resolveFolderTarget(item);
+      if (target) {
         const view = element('button', 'material-notice-link', target.label);
         view.type = 'button';
         view.addEventListener('click', () => {
