@@ -119,7 +119,7 @@
     "id": "SUB_01_EMF_EXAMS",
     "type": "subfolder",
     "name": "Exams",
-    "desc": "حل الميدترم وملفات الكويزات وامتحانات الفاينال.",
+    "desc": "حل الميدترم وملفات الكويزات وامتحانات الفاينال وامتحانات جامعة كفر الشيخ.",
     "url": "https://drive.google.com/drive/folders/18rInBwg3HI83y5wf_RTmvjb3Qtp9UrDk",
     "driveId": "18rInBwg3HI83y5wf_RTmvjb3Qtp9UrDk",
     "category": "exams",
@@ -183,6 +183,20 @@
     "desc": "امتحانات الفاينال للمجالات.",
     "url": "https://drive.google.com/drive/folders/1U5ELBMRQ3-Zwhu_25Ltlwsr34IlAmfdE",
     "driveId": "1U5ELBMRQ3-Zwhu_25Ltlwsr34IlAmfdE",
+    "category": "exams",
+    "subject": "SUB_01_EMF",
+    "parentKey": "SUB_01_EMF_EXAMS",
+    "termKey": "year-2-t1",
+    "courseSlug": "emf",
+    "parentSubfolder": "SUB_01_EMF_EXAMS"
+  },
+  "SUB_01_EMF_KFS_FOLDER": {
+    "id": "SUB_01_EMF_KFS_FOLDER",
+    "type": "chip",
+    "name": "Kafr El-Sheikh University",
+    "desc": "امتحانات المجالات السابقة — جامعة كفر الشيخ.",
+    "url": "https://drive.google.com/drive/folders/1_JCsUIKViKDlMP2dE_-8fsnMvOpAXA2K",
+    "driveId": "1_JCsUIKViKDlMP2dE_-8fsnMvOpAXA2K",
     "category": "exams",
     "subject": "SUB_01_EMF",
     "parentKey": "SUB_01_EMF_EXAMS",
@@ -1000,7 +1014,7 @@
   "version": "2.0.0",
   "department": "Electronics Engineering",
   "defaultTermKey": "year-2-t1",
-  "totalIndexedEntities": 84,
+  "totalIndexedEntities": 85,
   "totalSubjects": 6
 };
   const terms = [

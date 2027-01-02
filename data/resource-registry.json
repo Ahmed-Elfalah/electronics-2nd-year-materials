@@ -87,7 +87,7 @@
             {
               "id": "SUB_01_EMF_EXAMS",
               "name": "Exams",
-              "desc": "حل الميدترم وملفات الكويزات وامتحانات الفاينال.",
+              "desc": "حل الميدترم وملفات الكويزات وامتحانات الفاينال وامتحانات جامعة كفر الشيخ.",
               "url": "https://drive.google.com/drive/folders/18rInBwg3HI83y5wf_RTmvjb3Qtp9UrDk",
               "driveId": "18rInBwg3HI83y5wf_RTmvjb3Qtp9UrDk",
               "category": "exams",
@@ -112,7 +112,7 @@
               "display": {
                 "label": "Exams",
                 "icon": "examcheck",
-                "description": "حل الميدترم وملفات الكويزات وامتحانات الفاينال.",
+                "description": "حل الميدترم وملفات الكويزات وامتحانات الفاينال وامتحانات جامعة كفر الشيخ.",
                 "pill": "فتح الفولدر"
               },
               "chips": [
@@ -142,6 +142,15 @@
                   "category": "exams",
                   "type": "chip",
                   "desc": "امتحانات الفاينال للمجالات."
+                },
+                {
+                  "id": "SUB_01_EMF_KFS_FOLDER",
+                  "name": "Kafr El-Sheikh University",
+                  "url": "https://drive.google.com/drive/folders/1_JCsUIKViKDlMP2dE_-8fsnMvOpAXA2K",
+                  "driveId": "1_JCsUIKViKDlMP2dE_-8fsnMvOpAXA2K",
+                  "category": "exams",
+                  "type": "chip",
+                  "desc": "امتحانات المجالات السابقة — جامعة كفر الشيخ."
                 }
               ]
             }
@@ -1035,7 +1044,7 @@
       "id": "SUB_01_EMF_EXAMS",
       "type": "subfolder",
       "name": "Exams",
-      "desc": "حل الميدترم وملفات الكويزات وامتحانات الفاينال.",
+      "desc": "حل الميدترم وملفات الكويزات وامتحانات الفاينال وامتحانات جامعة كفر الشيخ.",
       "url": "https://drive.google.com/drive/folders/18rInBwg3HI83y5wf_RTmvjb3Qtp9UrDk",
       "driveId": "18rInBwg3HI83y5wf_RTmvjb3Qtp9UrDk",
       "category": "exams",
@@ -1099,6 +1108,20 @@
       "desc": "امتحانات الفاينال للمجالات.",
       "url": "https://drive.google.com/drive/folders/1U5ELBMRQ3-Zwhu_25Ltlwsr34IlAmfdE",
       "driveId": "1U5ELBMRQ3-Zwhu_25Ltlwsr34IlAmfdE",
+      "category": "exams",
+      "subject": "SUB_01_EMF",
+      "parentKey": "SUB_01_EMF_EXAMS",
+      "termKey": "year-2-t1",
+      "courseSlug": "emf",
+      "parentSubfolder": "SUB_01_EMF_EXAMS"
+    },
+    "SUB_01_EMF_KFS_FOLDER": {
+      "id": "SUB_01_EMF_KFS_FOLDER",
+      "type": "chip",
+      "name": "Kafr El-Sheikh University",
+      "desc": "امتحانات المجالات السابقة — جامعة كفر الشيخ.",
+      "url": "https://drive.google.com/drive/folders/1_JCsUIKViKDlMP2dE_-8fsnMvOpAXA2K",
+      "driveId": "1_JCsUIKViKDlMP2dE_-8fsnMvOpAXA2K",
       "category": "exams",
       "subject": "SUB_01_EMF",
       "parentKey": "SUB_01_EMF_EXAMS",
@@ -1912,5 +1935,5 @@
       "parentSubfolder": "SUB_06_HUMANITIES_PRESENTATIONS"
     }
   },
-  "totalIndexedEntities": 84
+  "totalIndexedEntities": 85
 }
