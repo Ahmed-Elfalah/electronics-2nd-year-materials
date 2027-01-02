@@ -16,6 +16,12 @@
   const folders = new Map(root.MaterialCatalog.folders(termKey).map(folder => [folder.id, folder]));
   const dates = new Intl.DateTimeFormat('ar-EG', { dateStyle: 'medium', timeZone: 'Africa/Cairo' });
   const pending = new Set();
+  const notificationTargets = new Map([
+    ['c1000000-0000-4000-8000-000000000010', {
+      folderKey: 'SUB_01_EMF_KFS_FINALS_FOLDER',
+      label: 'عرض الامتحانات ↓'
+    }]
+  ]);
   let userId = null;
   let session = 0;
   let fetchVersion = 0;
@@ -37,6 +43,26 @@
     count.hidden = !unread;
     count.textContent = unread > 99 ? '+99' : String(unread);
     bell.setAttribute('aria-label', unread ? `الإشعارات، ${unread} غير مقروء` : 'الإشعارات');
+  }
+
+  function jumpToFolder(folderKey) {
+    const search = document.querySelector('input[type="search"]');
+    if (search && search.value) {
+      search.value = '';
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    const anchor = document.querySelector(`a[data-resource-id="${folderKey}"]`);
+    if (!anchor) return false;
+    const target = anchor.closest('li') || anchor.closest('.sub') || anchor;
+    if (entryDialog.open) entryDialog.close();
+    if (dialog.open) dialog.close();
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    target.classList.remove('notification-target-highlight');
+    void target.offsetWidth;
+    target.classList.add('notification-target-highlight');
+    anchor.focus({ preventScroll: true });
+    root.setTimeout(() => target.classList.remove('notification-target-highlight'), 2800);
+    return true;
   }
 
   function renderItem(item, inInbox) {
@@ -83,11 +109,22 @@
       link.addEventListener('click', () => { if (!item.read_at) updateReceipts([item.id], true); });
       row.append(link);
     }
-    if (!url && !item.read_at) {
-      const read = element('button', 'material-notice-link', 'تمت القراءة');
-      read.type = 'button';
-      read.addEventListener('click', () => updateReceipts([item.id], true));
-      row.append(read);
+    if (!url) {
+      const target = notificationTargets.get(item.id);
+      if (target && document.querySelector(`a[data-resource-id="${target.folderKey}"]`)) {
+        const view = element('button', 'material-notice-link', target.label);
+        view.type = 'button';
+        view.addEventListener('click', () => {
+          if (!item.read_at) updateReceipts([item.id], true);
+          jumpToFolder(target.folderKey);
+        });
+        row.append(view);
+      } else if (!item.read_at) {
+        const read = element('button', 'material-notice-link', 'تمت القراءة');
+        read.type = 'button';
+        read.addEventListener('click', () => updateReceipts([item.id], true));
+        row.append(read);
+      }
     }
     return row;
   }
